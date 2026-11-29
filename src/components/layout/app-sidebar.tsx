@@ -8,6 +8,7 @@ import {
   Calculator,
   ChevronDown,
   CircleHelp,
+  ClipboardCheck,
   Users,
   Search,
 } from "lucide-react";
@@ -29,6 +30,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useTranslations } from "@/lib/i18n";
+import { LOCAL_EDIT_ENABLED } from "@/constants/video-edit";
 
 type MenuItem = {
   titleKey: string;
@@ -51,6 +53,16 @@ const menuItems: MenuItem[] = [
       { titleKey: "common.scoreCalculator", url: "/calculator/score" },
     ],
   },
+  // The review page exists only on a local server.
+  ...(LOCAL_EDIT_ENABLED
+    ? [
+        {
+          titleKey: "videoAnalysis.review.title",
+          url: "/video-analysis/review",
+          icon: ClipboardCheck,
+        },
+      ]
+    : []),
 ];
 
 export function AppSidebar() {
