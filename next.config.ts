@@ -9,13 +9,6 @@ export default function nextConfig(phase: string): NextConfig {
     // Stops next dev writing AGENTS.md and CLAUDE.md into the repo root.
     agentRules: false,
     // output: 'standalone',
-    // The video list became part of the party search; the query, such as
-    // ?raid=, passes through to the destination.
-    async redirects() {
-      return [
-        { source: "/video-analysis", destination: "/party", permanent: true },
-      ];
-    },
     images: {
       dangerouslyAllowLocalIP: servesLocalCDN,
       remotePatterns: [

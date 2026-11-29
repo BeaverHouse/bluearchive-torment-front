@@ -41,7 +41,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type ResultList = "party" | "video";
+export type ResultList = "party" | "video";
 
 // Index of the entry whose score is nearest the target; the first on a tie.
 function closestScoreIndex(scores: number[], target: number): number {
@@ -304,6 +304,8 @@ function SearchLayout({
   videoLabel,
   renderParties,
   renderVideos,
+  shownList,
+  setShownList,
 }: {
   panel: React.ReactNode;
   activeCount: number;
@@ -311,8 +313,9 @@ function SearchLayout({
   videoLabel: string;
   renderParties: RenderList | null;
   renderVideos: RenderList;
+  shownList: ResultList;
+  setShownList: (list: ResultList) => void;
 }) {
-  const [shownList, setShownList] = useState<ResultList>("party");
   // Tailwind's lg: room for the conditions beside the results.
   const hasRail = useMediaQuery("(min-width: 1024px)");
   const listTitle = renderParties ? (
@@ -357,11 +360,16 @@ const RaidSearch = ({
   studentSearchMap,
   rankingPublished,
   videoEmptyKey,
+  resultList,
+  onResultListChange,
 }: RaidComponentProps & {
   /** False for a raid that has videos but no ranking yet. */
   rankingPublished: boolean;
   /** Message key for a raid that has no video the search keeps. */
   videoEmptyKey: string;
+  /** Which list the results show, parties or videos. */
+  resultList: ResultList;
+  onResultListChange: (list: ResultList) => void;
 }) => {
   const { t } = useTranslations();
   const [PartyCountRange, setPartyCountRange] = useState([0, 99]);
@@ -620,6 +628,7 @@ const RaidSearch = ({
   );
   const renderVideos = (heading: React.ReactNode) => (
     <VideoResults
+      raidId={season}
       videos={videoResults}
       ranking={data.parties}
       heading={heading}
@@ -660,6 +669,8 @@ const RaidSearch = ({
       )}
       renderParties={rankingPublished ? renderParties : null}
       renderVideos={renderVideos}
+      shownList={resultList}
+      setShownList={onResultListChange}
     />
   );
 };

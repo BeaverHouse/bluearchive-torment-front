@@ -501,6 +501,7 @@
   "videoAnalysis.queue.statusPending": "Pending",
   "videoAnalysis.queue.title": "Analysis Queue Status",
   "videoAnalysis.queue.urlLabel": "URL: {n}",
+  "videoAnalysis.youtubeSearchTitle": "Search on YouTube",
   "wiki.doc.back": "Back",
   "wiki.doc.koOnly": "This record is written in Korean.",
   "wiki.doc.koOnlyAsk": "Ask Arona if you need a translation.",

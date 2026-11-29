@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import useBAStore from "@/store/useBAStore";
 import RaidSearch from "@/components/features/raid/raid-search";
 import RaidSummary from "@/components/features/raid/raid-summary";
@@ -19,6 +20,8 @@ import { useTranslations } from "@/lib/i18n";
 import { trackEvent } from "@/utils/analytics";
 import type { RaidComponentProps, RaidInfo } from "@/types/raid";
 import { RecentVideos } from "@/components/features/video/recent-videos";
+import { RESULT_LIST_PARAM } from "@/constants/video-list";
+import type { ResultList } from "@/components/features/raid/raid-search";
 
 const TAB =
   "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground";
@@ -54,6 +57,31 @@ function videoEmptyKey(raid: RaidInfo, now: number): string {
   return status === "upcoming" || status === "ongoing"
     ? `videoAnalysis.empty.${status}`
     : "videoAnalysis.empty.default";
+}
+
+/**
+ * Opens what a link asks for: a student's related records link
+ * /party?season=S89-0 to that season's summary, and the video menu links the
+ * video list. The query is cleared once read, so the same link works again
+ * from this page.
+ */
+function DeepLinks({ onVideoList }: { onVideoList: () => void }) {
+  const params = useSearchParams();
+  const { setV3Season, setPartyTab } = useBAStore();
+  useEffect(() => {
+    if (params.size === 0) return;
+    const season = params.get("season");
+    if (season) {
+      setV3Season(season);
+      setPartyTab("summary");
+    }
+    if (params.get(RESULT_LIST_PARAM) === "video") {
+      setPartyTab("search");
+      onVideoList();
+    }
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [params, setV3Season, setPartyTab, onVideoList]);
+  return null;
 }
 
 function SummaryTab({
@@ -110,25 +138,8 @@ export default function PartyPage() {
   const [summaryLevel, setSummaryLevel] = useState<"T" | "L">("T");
   const { t, locale } = useTranslations();
   const [now] = useState(() => Date.now());
-
-  // Deep-links: a student's related records open /party?season=S89-0 on the
-  // summary tab, and old video list links arrive as /party?raid=S89-0 for the
-  // search. Read from location (client-only) to avoid the useSearchParams
-  // Suspense requirement at build time.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const season = params.get("season");
-    const raid = params.get("raid");
-    if (season) {
-      setV3Season(season);
-      setPartyTab("summary");
-    } else if (raid) {
-      setV3Season(raid);
-      setPartyTab("search");
-    }
-    // run once on mount for the incoming link
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const [resultList, setResultList] = useState<ResultList>("party");
+  const showVideoList = useCallback(() => setResultList("video"), []);
 
   const raidInfos = raids.map((raid) => ({
     value: raid.id,
@@ -171,6 +182,8 @@ export default function PartyPage() {
       level="NOUSE"
       rankingPublished={currentRaid.party_updated}
       videoEmptyKey={videoEmptyKey(currentRaid, now)}
+      resultList={resultList}
+      onResultListChange={setResultList}
     />
   );
 
@@ -180,6 +193,9 @@ export default function PartyPage() {
       onValueChange={(v) => setPartyTab(v as "search" | "summary" | "trends")}
       className={`mx-auto w-full gap-4 ${isWide ? "max-w-[1400px]" : "max-w-[800px]"}`}
     >
+      <Suspense>
+        <DeepLinks onVideoList={showVideoList} />
+      </Suspense>
       <div className="flex flex-wrap items-center gap-2">
         <SingleSelect
           options={[

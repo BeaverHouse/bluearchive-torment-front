@@ -156,6 +156,8 @@ function VideoCard({
 }
 
 interface VideoResultsProps {
+  /** The raid whose videos these are. */
+  raidId: string;
   /** The videos the search keeps, highest score first. */
   videos: VideoListItem[];
   /** The raid's ranking, highest score first; empty before it is published. */
@@ -168,6 +170,7 @@ interface VideoResultsProps {
 
 /** The raid's verified videos the search keeps, a page at a time. */
 export function VideoResults({
+  raidId,
   videos,
   ranking,
   heading,
@@ -198,7 +201,7 @@ export function VideoResults({
       note={
         <>
           {t("party.video.unverifiedNote")}
-          <VideoRequestButtons />
+          <VideoRequestButtons raidId={raidId} />
         </>
       }
       emptyMessage={emptyMessage}

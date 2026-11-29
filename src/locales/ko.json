@@ -501,6 +501,7 @@
   "videoAnalysis.queue.statusPending": "대기중",
   "videoAnalysis.queue.title": "분석 큐 상태",
   "videoAnalysis.queue.urlLabel": "URL: {n}",
+  "videoAnalysis.youtubeSearchTitle": "YouTube에서 검색",
   "wiki.doc.back": "이전 화면으로",
   "wiki.doc.koOnly": "이 기록은 한국어로 작성돼 있어요.",
   "wiki.doc.koOnlyAsk": "번역이 필요하면 아로나에게 물어보세요.",

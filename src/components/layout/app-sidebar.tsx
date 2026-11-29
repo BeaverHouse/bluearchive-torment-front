@@ -11,6 +11,7 @@ import {
   ClipboardCheck,
   Users,
   Search,
+  Video,
 } from "lucide-react";
 import {
   Sidebar,
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/collapsible";
 import { useTranslations } from "@/lib/i18n";
 import { LOCAL_EDIT_ENABLED } from "@/constants/video-edit";
+import { VIDEO_LIST_URL } from "@/constants/video-list";
 
 type MenuItem = {
   titleKey: string;
@@ -44,6 +46,7 @@ const menuItems: MenuItem[] = [
   { titleKey: "nav.home", url: "/", icon: Home },
   { titleKey: "common.aronaArchive", url: "/guide", image: "/arona.webp" },
   { titleKey: "common.partyFinder", url: "/party", icon: Search },
+  { titleKey: "common.videos", url: VIDEO_LIST_URL, icon: Video },
   { titleKey: "common.students", url: "/students", icon: Users },
   { titleKey: "common.siteGuide", url: "/help", icon: CircleHelp },
   {
