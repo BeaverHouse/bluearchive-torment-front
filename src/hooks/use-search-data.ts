@@ -162,6 +162,7 @@ export function useSearchData(season: string, rankingPublished: boolean) {
   return {
     data,
     videos,
+    videosFailed: videoQuery.isError,
     filterData,
     isLoading: [partyQuery, filterQuery, videoQuery, videoFilterQuery].some(
       (query) => query.isLoading,

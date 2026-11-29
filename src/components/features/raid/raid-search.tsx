@@ -412,6 +412,7 @@ const RaidSearch = ({
   const {
     data,
     videos,
+    videosFailed,
     filterData,
     isLoading,
     highUsageStudentIds,
@@ -632,7 +633,7 @@ const RaidSearch = ({
       videos={videoResults}
       ranking={data.parties}
       heading={heading}
-      emptyMessage={t(videoEmptyKey)}
+      emptyMessage={t(videosFailed ? "ui.errorPage.title" : videoEmptyKey)}
     />
   );
   const renderParties = (heading: React.ReactNode) => (
@@ -663,10 +664,15 @@ const RaidSearch = ({
         t("party.partyResults").replace("{n}", displayCount.toLocaleString()) +
         (groupedResults ? ` (${results.length.toLocaleString()})` : "")
       }
-      videoLabel={t("party.videoResults").replace(
-        "{n}",
-        videoResults.length.toLocaleString(),
-      )}
+      // A list that failed to load has no count to give.
+      videoLabel={
+        videosFailed
+          ? t("common.videos")
+          : t("party.videoResults").replace(
+              "{n}",
+              videoResults.length.toLocaleString(),
+            )
+      }
       renderParties={rankingPublished ? renderParties : null}
       renderVideos={renderVideos}
       shownList={resultList}

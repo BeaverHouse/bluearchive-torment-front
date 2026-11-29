@@ -139,7 +139,11 @@ export default function PartyPage() {
   const { t, locale } = useTranslations();
   const [now] = useState(() => Date.now());
   const [resultList, setResultList] = useState<ResultList>("party");
-  const showVideoList = useCallback(() => setResultList("video"), []);
+  const showVideoList = useCallback(() => {
+    setResultList("video");
+    // The all-raid list has no video tab, so the menu opens the newest raid's.
+    if (V3Season === RECENT_VIDEOS) setV3Season(selectedRaid(raids, "").id);
+  }, [V3Season, setV3Season, raids]);
 
   const raidInfos = raids.map((raid) => ({
     value: raid.id,

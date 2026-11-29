@@ -22,9 +22,9 @@ const PLACED_RANKS = 20000;
 
 /**
  * Where a video stands in the ranking, which runs highest score first: the
- * rank of the entry it is linked to, else the two entries its score falls
- * between. A raid without a ranking, or a score below its first 20,000, has no
- * place to give.
+ * rank of the entry it is linked to, else the entries its score falls
+ * between, a tie counting as the entry above. A raid without a ranking, or a
+ * score below its first 20,000, has no place to give.
  */
 function rankLabel(
   ranking: PartyData[],
@@ -34,20 +34,22 @@ function rankLabel(
 ): string | undefined {
   if (linkedRank) return t("common.rank").replace("{n}", String(linkedRank));
   if (ranking.length === 0) return undefined;
-  // The first entry scoring no more than the video, found by halving.
+  // The first entry scoring less than the video, found by halving.
   let low = 0;
   let high = ranking.length;
   while (low < high) {
     const mid = Math.floor((low + high) / 2);
-    if (ranking[mid].score > score) low = mid + 1;
+    if (ranking[mid].score >= score) low = mid + 1;
     else high = mid;
   }
   if (low === 0) return t("party.video.aboveFirst");
-  if (low === ranking.length || ranking[low - 1].rank >= PLACED_RANKS) {
-    return undefined;
+  const above = ranking[low - 1].rank;
+  if (above >= PLACED_RANKS) return undefined;
+  if (low === ranking.length) {
+    return t("party.video.belowLast").replace("{n}", String(above));
   }
   return t("party.video.between")
-    .replace("{above}", String(ranking[low - 1].rank))
+    .replace("{above}", String(above))
     .replace("{below}", String(ranking[low].rank));
 }
 
