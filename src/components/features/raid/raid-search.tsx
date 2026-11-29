@@ -112,7 +112,8 @@ function useSearchModeContext(): SearchModeContext {
   ]);
 }
 
-// The raid's verified videos the filter keeps, each judged by its own party.
+// The raid's videos the filter keeps, each judged by its own party, highest
+// score first as the ranking is.
 function filterVideos(
   videos: VideoListItem[],
   scoreRange: [number, number] | undefined,
@@ -155,7 +156,7 @@ function filterVideos(
       videos.filter((video) => video.party_data.length === 0),
       [0, 99],
     ),
-  ];
+  ].sort((a, b) => b.score - a.score);
 }
 
 function ModeUI({
@@ -620,6 +621,7 @@ const RaidSearch = ({
   const renderVideos = (heading: React.ReactNode) => (
     <VideoResults
       videos={videoResults}
+      ranking={data.parties}
       heading={heading}
       emptyMessage={t(videoEmptyKey)}
     />

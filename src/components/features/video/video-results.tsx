@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,15 +14,56 @@ import {
   buildVideoUrl,
   platformFromVideoId,
 } from "@/types/video";
+import type { PartyData } from "@/types/raid";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
+
+const PLACED_RANKS = 20000;
+
+/**
+ * Where a video stands in the ranking, which runs highest score first: the
+ * rank of the entry it is linked to, else the two entries its score falls
+ * between. A raid without a ranking, or a score below its first 20,000, has no
+ * place to give.
+ */
+function rankLabel(
+  ranking: PartyData[],
+  linkedRank: number | undefined,
+  score: number,
+  t: (key: string) => string,
+): string | undefined {
+  if (linkedRank) return t("common.rank").replace("{n}", String(linkedRank));
+  if (ranking.length === 0) return undefined;
+  // The first entry scoring no more than the video, found by halving.
+  let low = 0;
+  let high = ranking.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (ranking[mid].score > score) low = mid + 1;
+    else high = mid;
+  }
+  if (low === 0) return t("party.video.aboveFirst");
+  if (low === ranking.length || ranking[low - 1].rank >= PLACED_RANKS) {
+    return undefined;
+  }
+  return t("party.video.between")
+    .replace("{above}", String(ranking[low - 1].rank))
+    .replace("{below}", String(ranking[low].rank));
+}
 
 /**
  * One video as a search result. Its thumbnail and title open the video itself.
  * A verified video's parties show as a ranking entry's do; one not verified
- * yet has no party, so it shows its score alone.
+ * yet has no party, so it shows its score alone. Either shows where it stands
+ * in the ranking.
  */
-function VideoCard({ video }: { video: VideoListItem }) {
+function VideoCard({
+  video,
+  standing,
+}: {
+  video: VideoListItem;
+  standing?: string;
+}) {
   const { t } = useTranslations();
   const scoreSuffix = t("party.filter.score").replace("{n}", "").trim();
   const videoLink = {
@@ -82,15 +123,23 @@ function VideoCard({ video }: { video: VideoListItem }) {
           <PartyCard
             embedded
             rank={-1}
+            rankLabel={standing}
             value={video.score}
             valueSuffix={scoreSuffix}
             parties={video.party_data}
           />
         ) : (
           <div className="flex items-center justify-between">
-            <Badge variant="outline">
-              {t("videoAnalysis.edit.unverified")}
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline">
+                {t("videoAnalysis.edit.unverified")}
+              </Badge>
+              {standing && (
+                <Badge variant="outline" className="font-medium">
+                  {standing}
+                </Badge>
+              )}
+            </div>
             <span>
               <span className="text-lg font-bold text-sky-500">
                 {video.score}
@@ -107,8 +156,10 @@ function VideoCard({ video }: { video: VideoListItem }) {
 }
 
 interface VideoResultsProps {
-  /** The videos the search keeps, verified ones first. */
+  /** The videos the search keeps, highest score first. */
   videos: VideoListItem[];
+  /** The raid's ranking, highest score first; empty before it is published. */
+  ranking: PartyData[];
   /** The switch between parties and videos, or the title of a raid with videos alone. */
   heading: React.ReactNode;
   /** Message shown when no video is left. */
@@ -118,10 +169,20 @@ interface VideoResultsProps {
 /** The raid's verified videos the search keeps, a page at a time. */
 export function VideoResults({
   videos,
+  ranking,
   heading,
   emptyMessage,
 }: VideoResultsProps) {
   const { t } = useTranslations();
+  const rankByVideo = useMemo(
+    () =>
+      new Map(
+        ranking.flatMap((party) =>
+          party.video_id ? [[party.video_id, party.rank] as const] : [],
+        ),
+      ),
+    [ranking],
+  );
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   // A narrower search can leave fewer pages than the one being shown.
@@ -148,7 +209,16 @@ export function VideoResults({
       onPageSizeChange={setPageSize}
     >
       {videos.slice(start, start + pageSize).map((video) => (
-        <VideoCard key={video.video_id} video={video} />
+        <VideoCard
+          key={video.video_id}
+          video={video}
+          standing={rankLabel(
+            ranking,
+            rankByVideo.get(video.video_id),
+            video.score,
+            t,
+          )}
+        />
       ))}
     </ResultColumn>
   );
