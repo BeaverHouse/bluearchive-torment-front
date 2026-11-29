@@ -21,10 +21,10 @@ import { useTranslations } from "@/lib/i18n";
 const PLACED_RANKS = 20000;
 
 /**
- * Where a video stands in the ranking, which runs highest score first: the
- * rank of the entry it is linked to, else the entries its score falls
- * between, a tie counting as the entry above. A raid without a ranking, or a
- * score below its first 20,000, has no place to give.
+ * Where a video stands in a published ranking, which runs highest score first:
+ * the rank of the entry it is linked to, else the entry its score ties or the
+ * entries it falls between. A score below the first 20,000 has no place to
+ * give.
  */
 function rankLabel(
   ranking: PartyData[],
@@ -33,24 +33,21 @@ function rankLabel(
   t: (key: string) => string,
 ): string | undefined {
   if (linkedRank) return t("common.rank").replace("{n}", String(linkedRank));
-  if (ranking.length === 0) return undefined;
-  // The first entry scoring less than the video, found by halving.
-  let low = 0;
-  let high = ranking.length;
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    if (ranking[mid].score >= score) low = mid + 1;
-    else high = mid;
-  }
-  if (low === 0) return t("party.video.aboveFirst");
-  const above = ranking[low - 1].rank;
-  if (above >= PLACED_RANKS) return undefined;
-  if (low === ranking.length) {
-    return t("party.video.belowLast").replace("{n}", String(above));
+  // The first entry scoring no more than the video; the list stops early for
+  // the high scores videos hold.
+  const found = ranking.findIndex((entry) => entry.score <= score);
+  const next = found === -1 ? ranking.length : found;
+  const tie = ranking[next]?.score === score;
+  const above = ranking[tie ? next : next - 1];
+  if (!above) return t("party.video.aboveFirst");
+  if (above.rank >= PLACED_RANKS) return undefined;
+  if (tie) return t("party.video.tied").replace("{n}", String(above.rank));
+  if (next === ranking.length) {
+    return t("party.video.belowLast").replace("{n}", String(above.rank));
   }
   return t("party.video.between")
-    .replace("{above}", String(above))
-    .replace("{below}", String(ranking[low].rank));
+    .replace("{above}", String(above.rank))
+    .replace("{below}", String(ranking[next].rank));
 }
 
 /**
@@ -217,12 +214,16 @@ export function VideoResults({
         <VideoCard
           key={video.video_id}
           video={video}
-          standing={rankLabel(
-            ranking,
-            rankByVideo.get(video.video_id),
-            video.score,
-            t,
-          )}
+          standing={
+            ranking.length > 0
+              ? rankLabel(
+                  ranking,
+                  rankByVideo.get(video.video_id),
+                  video.score,
+                  t,
+                )
+              : undefined
+          }
         />
       ))}
     </ResultColumn>
