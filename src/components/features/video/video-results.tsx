@@ -23,8 +23,8 @@ const PLACED_RANKS = 20000;
 /**
  * Where a video stands in a published ranking, which runs highest score first:
  * the rank of the entry it is linked to, else the entry its score ties or the
- * entries it falls between. A score below the first 20,000 has no place to
- * give.
+ * entries it falls between. A video that would rank past 20,000 has no place
+ * to give.
  */
 function rankLabel(
   ranking: PartyData[],
@@ -40,7 +40,8 @@ function rankLabel(
   const tie = ranking[next]?.score === score;
   const above = ranking[tie ? next : next - 1];
   if (!above) return t("party.video.aboveFirst");
-  if (above.rank >= PLACED_RANKS) return undefined;
+  // The rank the video would take: the tied entry's, or the next one down.
+  if (above.rank + (tie ? 0 : 1) > PLACED_RANKS) return undefined;
   if (tie) return t("party.video.tied").replace("{n}", String(above.rank));
   if (next === ranking.length) {
     return t("party.video.belowLast").replace("{n}", String(above.rank));
