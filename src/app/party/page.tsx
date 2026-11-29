@@ -9,8 +9,99 @@ import { SeasonNoteCard } from "@/components/features/wiki/season-note-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SingleSelect } from "@/components/ui/custom/single-select";
 import { useStudentMaps } from "@/hooks/use-student-maps";
-import { useRaids, getRaidName } from "@/hooks/use-raids";
+import {
+  useRaids,
+  getRaidName,
+  getRaidStatus,
+  getRaidStatusText,
+} from "@/hooks/use-raids";
 import { useTranslations } from "@/lib/i18n";
+import { trackEvent } from "@/utils/analytics";
+import type { RaidComponentProps, RaidInfo } from "@/types/raid";
+import { RecentVideos } from "@/components/features/video/recent-videos";
+
+const TAB =
+  "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground";
+
+// The raid select's choice for every raid's newest videos instead of one raid.
+const RECENT_VIDEOS = "all";
+
+// The saved choice, or the newest raid with a ranking when nothing fits it.
+function selectedRaid(raids: RaidInfo[], id: string): RaidInfo {
+  return (
+    raids.find((raid) => raid.id === id) ??
+    raids.find((raid) => raid.party_updated) ??
+    raids[0]
+  );
+}
+
+// What the page shows: every raid's recent videos, one raid's videos alone
+// while its ranking is not published, or the raid's search, summary and trends.
+function viewOf(choice: string, raid: RaidInfo): "recent" | "videos" | "tabs" {
+  if (choice === RECENT_VIDEOS) return "recent";
+  return raid.party_updated ? "tabs" : "videos";
+}
+
+// The search needs the full grid; the summary and trends read best in a column,
+// so the header narrows with them and stays aligned.
+function usesFullWidth(view: string, tab: string): boolean {
+  return view !== "tabs" || tab === "search";
+}
+
+// Why a raid shows no video: it has not started, is still running, or none fits.
+function videoEmptyKey(raid: RaidInfo, now: number): string {
+  const status = getRaidStatus(raid, now);
+  return status === "upcoming" || status === "ongoing"
+    ? `videoAnalysis.empty.${status}`
+    : "videoAnalysis.empty.default";
+}
+
+function SummaryTab({
+  raid,
+  label,
+  summaryLevel,
+  onSummaryLevelChange,
+  studentsMap,
+  studentSearchMap,
+}: Pick<RaidComponentProps, "studentsMap" | "studentSearchMap"> & {
+  raid: RaidInfo;
+  label: string;
+  summaryLevel: "T" | "L";
+  onSummaryLevelChange: (level: "T" | "L") => void;
+}) {
+  // Only a season with Lunatic offers the choice between the two levels.
+  const hasLunatic = raid.top_level === "L";
+  const summary = (
+    <RaidSummary
+      season={raid.id}
+      seasonDescription={label}
+      seasonNameKo={raid.name_ko ?? raid.name}
+      studentsMap={studentsMap}
+      studentSearchMap={studentSearchMap}
+      level={hasLunatic ? summaryLevel : raid.top_level}
+    />
+  );
+  return (
+    <>
+      <SeasonNoteCard raidId={raid.id} />
+      {hasLunatic ? (
+        <Tabs
+          value={summaryLevel}
+          onValueChange={(v) => onSummaryLevelChange(v as "T" | "L")}
+          className="w-full"
+        >
+          <TabsList className="grid w-full grid-cols-2 mb-4">
+            <TabsTrigger value="T">Torment</TabsTrigger>
+            <TabsTrigger value="L">Lunatic</TabsTrigger>
+          </TabsList>
+          {summary}
+        </Tabs>
+      ) : (
+        summary
+      )}
+    </>
+  );
+}
 
 export default function PartyPage() {
   const { V3Season, setV3Season, PartyTab, setPartyTab } = useBAStore();
@@ -18,30 +109,35 @@ export default function PartyPage() {
   const { raids, isLoading } = useRaids();
   const [summaryLevel, setSummaryLevel] = useState<"T" | "L">("T");
   const { t, locale } = useTranslations();
+  const [now] = useState(() => Date.now());
 
-  // Deep-link from a student's related records: /party?season=S89-0 opens the
-  // summary tab for that season. Read from location (client-only) to avoid the
-  // useSearchParams Suspense requirement at build time.
+  // Deep-links: a student's related records open /party?season=S89-0 on the
+  // summary tab, and old video list links arrive as /party?raid=S89-0 for the
+  // search. Read from location (client-only) to avoid the useSearchParams
+  // Suspense requirement at build time.
   useEffect(() => {
-    const season = new URLSearchParams(window.location.search).get("season");
+    const params = new URLSearchParams(window.location.search);
+    const season = params.get("season");
+    const raid = params.get("raid");
     if (season) {
       setV3Season(season);
       setPartyTab("summary");
+    } else if (raid) {
+      setV3Season(raid);
+      setPartyTab("search");
     }
     // run once on mount for the incoming link
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const raidInfos = raids
-    .filter((raid) => raid.party_updated)
-    .map((raid) => ({
-      value: raid.id,
-      label: getRaidName(raid, locale),
-      topLevel: raid.top_level,
-    }));
+  const raidInfos = raids.map((raid) => ({
+    value: raid.id,
+    label: getRaidName(raid, locale),
+    badge: getRaidStatusText(raid, t, now),
+  }));
 
   // 로딩 중이거나 데이터가 없으면 로딩 화면 표시
-  if (isLoading || raidInfos.length === 0) {
+  if (isLoading || raids.length === 0) {
     return (
       <div
         className="App"
@@ -63,130 +159,76 @@ export default function PartyPage() {
     );
   }
 
-  const season = raidInfos.map((raid) => raid.value).includes(V3Season)
-    ? V3Season
-    : raidInfos[0].value;
-
-  const currentRaid = raidInfos.find((raid) => raid.value === season)!;
-  const seasonDescription = currentRaid.label;
-  const seasonNameKo = raids.find((r) => r.id === season)?.name_ko
-    ?? raids.find((r) => r.id === season)?.name
-    ?? "";
-
-  const seasonTopLevel = currentRaid.topLevel;
-
-  const hasLunatic = seasonTopLevel === "L";
-  // Lunatic 미지원 시즌이면 강제로 T로 폴백
-  const effectiveSummaryLevel: "T" | "I" | "L" = hasLunatic
-    ? summaryLevel
-    : seasonTopLevel === "L"
-      ? "T"
-      : (seasonTopLevel as "T" | "I");
+  const currentRaid = selectedRaid(raids, V3Season);
+  const view = viewOf(V3Season, currentRaid);
+  const isWide = usesFullWidth(view, PartyTab);
+  const season = currentRaid.id;
+  const search = (
+    <RaidSearch
+      season={season}
+      studentsMap={studentsMap}
+      studentSearchMap={studentSearchMap}
+      level="NOUSE"
+      rankingPublished={currentRaid.party_updated}
+      videoEmptyKey={videoEmptyKey(currentRaid, now)}
+    />
+  );
 
   return (
-    <div
-      className="App"
-      style={{
-        width: "100%",
-        maxWidth: 800,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        textAlign: "center",
-        margin: "0 auto",
-        padding: "4px",
-      }}
+    <Tabs
+      value={PartyTab}
+      onValueChange={(v) => setPartyTab(v as "search" | "summary" | "trends")}
+      className={`mx-auto w-full gap-4 ${isWide ? "max-w-[1400px]" : "max-w-[800px]"}`}
     >
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "center",
-          textAlign: "center",
-          width: "90%",
-        }}
-      >
+      <div className="flex flex-wrap items-center gap-2">
         <SingleSelect
-          options={raidInfos.map((raid) => ({
-            value: raid.value,
-            label: raid.label,
-          }))}
-          value={season}
-          onChange={setV3Season}
+          options={[
+            ...raidInfos,
+            { value: RECENT_VIDEOS, label: t("party.recentVideos") },
+          ]}
+          value={view === "recent" ? RECENT_VIDEOS : season}
+          onChange={(value) => {
+            setV3Season(value);
+            trackEvent("party_search_raid", { raid_filter: value });
+          }}
           placeholder={t("common.raidSelectPlaceholder")}
         />
+        {view === "tabs" && (
+          <TabsList
+            className={`grid h-10 w-full grid-cols-3 rounded-xl bg-primary/10 p-1 ${isWide ? "sm:w-80" : "sm:flex-1"}`}
+          >
+            <TabsTrigger value="search" className={TAB}>
+              {t("party.tab.search")}
+            </TabsTrigger>
+            <TabsTrigger value="summary" className={TAB}>
+              {t("party.tab.summary")}
+            </TabsTrigger>
+            <TabsTrigger value="trends" className={TAB}>
+              {t("party.tab.trends")}
+            </TabsTrigger>
+          </TabsList>
+        )}
       </div>
-      <br />
-      <Tabs
-        value={PartyTab}
-        onValueChange={(v) => setPartyTab(v as "search" | "summary" | "trends")}
-        className="w-full max-w-4xl"
-      >
-        <TabsList className="grid h-11 w-full grid-cols-3 rounded-xl bg-primary/10 p-1">
-          <TabsTrigger
-            value="search"
-            className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
-          >
-            {t("party.tab.search")}
-          </TabsTrigger>
-          <TabsTrigger
-            value="summary"
-            className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
-          >
-            {t("party.tab.summary")}
-          </TabsTrigger>
-          <TabsTrigger
-            value="trends"
-            className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
-          >
-            {t("party.tab.trends")}
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="search">
-          <RaidSearch
-            season={season}
-            studentsMap={studentsMap}
-            studentSearchMap={studentSearchMap}
-            level="NOUSE"
-          />
-        </TabsContent>
-        <TabsContent value="trends">
-          <SeasonTrends />
-        </TabsContent>
-        <TabsContent value="summary">
-          <SeasonNoteCard raidId={season} />
-          {hasLunatic ? (
-            <Tabs
-              value={summaryLevel}
-              onValueChange={(v) => setSummaryLevel(v as "T" | "L")}
-              className="w-full"
-            >
-              <TabsList className="grid w-full grid-cols-2 mb-4">
-                <TabsTrigger value="T">Torment</TabsTrigger>
-                <TabsTrigger value="L">Lunatic</TabsTrigger>
-              </TabsList>
-              <RaidSummary
-                season={season}
-                seasonDescription={seasonDescription}
-                seasonNameKo={seasonNameKo}
-                studentsMap={studentsMap}
-                studentSearchMap={studentSearchMap}
-                level={effectiveSummaryLevel}
-              />
-            </Tabs>
-          ) : (
-            <RaidSummary
-              season={season}
-              seasonDescription={seasonDescription}
-              seasonNameKo={seasonNameKo}
+      {view === "recent" && <RecentVideos />}
+      {view === "videos" && search}
+      {view === "tabs" && (
+        <>
+          <TabsContent value="search">{search}</TabsContent>
+          <TabsContent value="trends" className="text-center">
+            <SeasonTrends />
+          </TabsContent>
+          <TabsContent value="summary" className="text-center">
+            <SummaryTab
+              raid={currentRaid}
+              label={getRaidName(currentRaid, locale)}
+              summaryLevel={summaryLevel}
+              onSummaryLevelChange={setSummaryLevel}
               studentsMap={studentsMap}
               studentSearchMap={studentSearchMap}
-              level={effectiveSummaryLevel}
             />
-          )}
-        </TabsContent>
-      </Tabs>
-    </div>
+          </TabsContent>
+        </>
+      )}
+    </Tabs>
   );
 }

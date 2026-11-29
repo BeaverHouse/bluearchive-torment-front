@@ -1,37 +1,367 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { SlidersHorizontal, Users } from "lucide-react";
+import { Youtube } from "@/components/ui/brand-icons";
 import useBAStore from "@/store/useBAStore";
 import useStudentPoolStore from "@/store/useStudentPoolStore";
 import useSearchModeStore from "@/store/useSearchModeStore";
 import {
   filteredPartys,
   getFilters,
+  type FilteredPartyResult,
   type SearchModeContext,
 } from "@/lib/party-filters";
-import { createCDNQueryOptions } from "@/lib/queries";
-import { getCanonicalCode, getModeLabel } from "@/constants/student-aliases";
+import { getModeLabel } from "@/constants/student-aliases";
+import { useSearchData } from "@/hooks/use-search-data";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import PartyCard from "./party-card";
 import GroupedPartyCard from "./grouped-party-card";
-import { groupByComposition } from "@/lib/composition-grouping";
 import {
-  RaidData,
-  FilterData,
-  FilterOption,
-  RaidComponentProps,
-} from "@/types/raid";
-import { Pagination } from "../../shared/pagination";
+  groupByComposition,
+  type CompositionGroup,
+} from "@/lib/composition-grouping";
+import { FilterData, FilterOption, RaidComponentProps } from "@/types/raid";
 import Loading from "../../common/loading";
-import { PartyFilterSection } from "./party-filter-section";
+import { SearchPanel, countActiveFilters } from "./search-panel";
+import { ResultColumn } from "./result-column";
 import { PartyFilterState } from "@/types/filter";
-import SearchModeSelector from "./search-mode-selector";
 import PoolFilterToggle from "@/components/features/pool/pool-filter-toggle";
 import ComboSelector from "@/components/features/combo/combo-selector";
 import { useTranslations } from "@/lib/i18n";
+import { VideoResults } from "@/components/features/video/video-results";
+import type { VideoListItem } from "@/types/video";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const RaidSearch = ({ season, studentsMap, studentSearchMap }: RaidComponentProps) => {
+type ResultList = "party" | "video";
+
+// Index of the entry whose score is nearest the target; the first on a tie.
+function closestScoreIndex(scores: number[], target: number): number {
+  let closestIndex = 0;
+  scores.forEach((score, index) => {
+    if (Math.abs(score - target) < Math.abs(scores[closestIndex] - target)) {
+      closestIndex = index;
+    }
+  });
+  return closestIndex;
+}
+
+function isIncludeAvailable(item: number[], filters: FilterData["filters"]) {
+  const grades = filters[item[0]];
+  if (!grades) return false;
+  return item.length === 1 || grades[item[1].toString()] > 0;
+}
+
+function isAssistAvailable(
+  assist: number[] | undefined,
+  assistFilters: FilterData["assistFilters"],
+) {
+  if (!assist) return true;
+  const grades = assistFilters[assist[0]];
+  if (!grades) return false;
+  return assist.length === 1 || grades[assist[1].toString()] > 0;
+}
+
+function useSearchModeContext(): SearchModeContext {
+  const { IncludeList, ExcludeList, HardExclude } = useBAStore();
+  const poolStudents = useStudentPoolStore((state) => state.pool.students);
+  const poolPolicy = useStudentPoolStore((state) => state.filter.policy);
+  const poolMaxMissing = useStudentPoolStore(
+    (state) => state.filter.maxMissing,
+  );
+  const searchMode = useSearchModeStore((s) => s.mode);
+  const comboCodes = useSearchModeStore((s) => s.comboCodes);
+
+  return useMemo(() => {
+    if (searchMode === "pool") {
+      return {
+        kind: "pool",
+        pool: {
+          pool: { students: poolStudents },
+          policy: poolPolicy,
+          maxMissing: poolMaxMissing,
+        },
+      };
+    }
+    if (searchMode === "single") {
+      return { kind: "single", codes: new Set(comboCodes) };
+    }
+    return {
+      kind: "filter",
+      includeArray: IncludeList,
+      excludeArray: ExcludeList,
+      hardExclude: HardExclude,
+    };
+  }, [
+    searchMode,
+    poolStudents,
+    poolPolicy,
+    poolMaxMissing,
+    comboCodes,
+    IncludeList,
+    ExcludeList,
+    HardExclude,
+  ]);
+}
+
+// The raid's verified videos the filter keeps, each judged by its own party.
+function filterVideos(
+  videos: VideoListItem[],
+  scoreRange: [number, number] | undefined,
+  assist: number[] | undefined,
+  partyCountRange: number[],
+  allowDuplicate: boolean,
+  searchMode: SearchModeContext,
+): VideoListItem[] {
+  const kept = (list: VideoListItem[], countRange: number[]) => {
+    const ids = new Set(
+      filteredPartys(
+        {
+          parties: list.map((video) => ({
+            rank: 0,
+            score: video.score,
+            partyData: video.party_data,
+            video_id: video.video_id,
+          })),
+          minPartys: 0,
+          maxPartys: 0,
+        },
+        scoreRange,
+        assist,
+        countRange,
+        allowDuplicate,
+        false,
+        searchMode,
+      ).map(({ party }) => party.video_id),
+    );
+    return list.filter((video) => ids.has(video.video_id));
+  };
+  // Only a checked video has a party. One not checked yet has none to count or
+  // to hold a student, so it shows only while no student is asked for.
+  return [
+    ...kept(
+      videos.filter((video) => video.party_data.length > 0),
+      partyCountRange,
+    ),
+    ...kept(
+      videos.filter((video) => video.party_data.length === 0),
+      [0, 99],
+    ),
+  ];
+}
+
+function ModeUI({
+  highUsageStudentIds,
+  highUsageLunaticStudentIds,
+}: {
+  highUsageStudentIds: ReadonlySet<number>;
+  highUsageLunaticStudentIds: ReadonlySet<number>;
+}) {
+  const searchMode = useSearchModeStore((s) => s.mode);
+  if (searchMode === "pool") {
+    return (
+      <PoolFilterToggle
+        highUsageStudentIds={highUsageStudentIds}
+        highUsageLunaticStudentIds={highUsageLunaticStudentIds}
+      />
+    );
+  }
+  if (searchMode === "single") {
+    return (
+      <div className="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+        <ComboSelector />
+      </div>
+    );
+  }
+  return null;
+}
+
+function PartyPage({
+  results,
+  groupedResults,
+  season,
+  page,
+  pageSize,
+}: {
+  results: FilteredPartyResult[];
+  groupedResults: CompositionGroup[] | null;
+  season: string;
+  page: number;
+  pageSize: number;
+}) {
+  const { t } = useTranslations();
+  const start = (page - 1) * pageSize;
+  if (groupedResults) {
+    return groupedResults
+      .slice(start, start + pageSize)
+      .map((group, idx) => (
+        <GroupedPartyCard key={idx} group={group} season={season} />
+      ));
+  }
+  return results
+    .slice(start, start + pageSize)
+    .map(({ party, matchedSubPartyIndexes, missingCodes }) => (
+      <PartyCard
+        key={party.rank}
+        rank={party.rank}
+        value={party.score}
+        valueSuffix={t("party.filter.score").replace("{n}", "").trim()}
+        parties={party.partyData}
+        skillOrders={party.skillOrders}
+        video_id={party.video_id}
+        raid_id={party.video_id ? party.raid_id || season : undefined}
+        matchedSubPartyIndexes={matchedSubPartyIndexes}
+        missingCodes={missingCodes}
+      />
+    ));
+}
+
+// Picks which list the results show; each tab carries its own count.
+function ResultListSwitch({
+  shown,
+  onChange,
+  partyLabel,
+  videoLabel,
+}: {
+  shown: ResultList;
+  onChange: (list: ResultList) => void;
+  partyLabel: string;
+  videoLabel: string;
+}) {
+  return (
+    <Tabs
+      value={shown}
+      onValueChange={(value) => onChange(value as ResultList)}
+    >
+      <TabsList className="h-9">
+        <TabsTrigger value="party" className="gap-1.5 px-2.5">
+          <Users className="h-4 w-4" />
+          {partyLabel}
+        </TabsTrigger>
+        <TabsTrigger value="video" className="gap-1.5 px-2.5">
+          <Youtube className="h-4 w-4" />
+          {videoLabel}
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
+}
+
+// The search conditions behind a button, for a screen without room for the rail.
+function FilterDialog({
+  activeCount,
+  children,
+}: {
+  activeCount: number;
+  children: React.ReactNode;
+}) {
+  const { t } = useTranslations();
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 shrink-0 gap-1.5"
+          aria-label={t("party.search.filter")}
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          <span className="max-sm:hidden">{t("party.search.filter")}</span>
+          {activeCount > 0 && <Badge variant="secondary">{activeCount}</Badge>}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90vh] overflow-y-auto pt-10">
+        <DialogTitle className="sr-only">
+          {t("party.search.filter")}
+        </DialogTitle>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type RenderList = (heading: React.ReactNode) => React.ReactNode;
+
+/**
+ * The search screen: the conditions on the left and one results area beside
+ * them, whose tabs switch between parties and videos. A screen without room
+ * for the conditions opens them from a button. A raid without a ranking has
+ * no party list, so its results are its videos alone.
+ */
+function SearchLayout({
+  panel,
+  activeCount,
+  partyLabel,
+  videoLabel,
+  renderParties,
+  renderVideos,
+}: {
+  panel: React.ReactNode;
+  activeCount: number;
+  partyLabel: string;
+  videoLabel: string;
+  renderParties: RenderList | null;
+  renderVideos: RenderList;
+}) {
+  const [shownList, setShownList] = useState<ResultList>("party");
+  // Tailwind's lg: room for the conditions beside the results.
+  const hasRail = useMediaQuery("(min-width: 1024px)");
+  const listTitle = renderParties ? (
+    <ResultListSwitch
+      shown={shownList}
+      onChange={setShownList}
+      partyLabel={partyLabel}
+      videoLabel={videoLabel}
+    />
+  ) : (
+    <h2 className="text-sm font-semibold">{videoLabel}</h2>
+  );
+  // Without the rail, the conditions button shares the row with the list tabs.
+  const heading = (
+    <>
+      {!hasRail && (
+        <FilterDialog activeCount={activeCount}>{panel}</FilterDialog>
+      )}
+      {listTitle}
+    </>
+  );
+
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+      {hasRail && (
+        <aside className="sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto">
+          {panel}
+        </aside>
+      )}
+      <div className="min-w-0">
+        {renderParties && shownList === "party"
+          ? renderParties(heading)
+          : renderVideos(heading)}
+      </div>
+    </div>
+  );
+}
+
+const RaidSearch = ({
+  season,
+  studentsMap,
+  studentSearchMap,
+  rankingPublished,
+  videoEmptyKey,
+}: RaidComponentProps & {
+  /** False for a raid that has videos but no ranking yet. */
+  rankingPublished: boolean;
+  /** Message key for a raid that has no video the search keeps. */
+  videoEmptyKey: string;
+}) => {
   const { t } = useTranslations();
   const [PartyCountRange, setPartyCountRange] = useState([0, 99]);
   const [Page, setPage] = useState(1);
@@ -54,49 +384,8 @@ const RaidSearch = ({ season, studentsMap, studentSearchMap }: RaidComponentProp
     setYoutubeOnly,
     removeFilters,
   } = useBAStore();
-
-  const poolStudents = useStudentPoolStore((state) => state.pool.students);
-  const poolPolicy = useStudentPoolStore((state) => state.filter.policy);
-  const poolMaxMissing = useStudentPoolStore((state) => state.filter.maxMissing);
-
   const searchMode = useSearchModeStore((s) => s.mode);
-  const comboCodes = useSearchModeStore((s) => s.comboCodes);
-
-  const comboCodesSet = useMemo(
-    () => new Set(comboCodes),
-    [comboCodes]
-  );
-
-  const searchModeContext: SearchModeContext = useMemo(() => {
-    if (searchMode === "pool") {
-      return {
-        kind: "pool",
-        pool: {
-          pool: { students: poolStudents },
-          policy: poolPolicy,
-          maxMissing: poolMaxMissing,
-        },
-      };
-    }
-    if (searchMode === "single") {
-      return { kind: "single", codes: comboCodesSet };
-    }
-    return {
-      kind: "filter",
-      includeArray: IncludeList,
-      excludeArray: ExcludeList,
-      hardExclude: HardExclude,
-    };
-  }, [
-    searchMode,
-    poolStudents,
-    poolPolicy,
-    poolMaxMissing,
-    comboCodesSet,
-    IncludeList,
-    ExcludeList,
-    HardExclude,
-  ]);
+  const searchModeContext = useSearchModeContext();
 
   useEffect(() => {
     setPage(1);
@@ -111,134 +400,47 @@ const RaidSearch = ({ season, studentsMap, studentSearchMap }: RaidComponentProp
     searchModeContext,
   ]);
 
-  const getPartyDataQuery = useQuery(createCDNQueryOptions<RaidData>("party", season));
-  const getFilterDataQuery = useQuery(createCDNQueryOptions<FilterData>("filter", season));
+  const {
+    data,
+    videos,
+    filterData,
+    isLoading,
+    highUsageStudentIds,
+    highUsageLunaticStudentIds,
+  } = useSearchData(season, rankingPublished);
 
-  const getSummaryDataQuery = useQuery({
-    queryKey: ["getSummaryData", season],
-    queryFn: async () => {
-      const url = `${process.env.NEXT_PUBLIC_CDN_URL}/batorment/v3/summary/${season}.json`;
-      const response = await fetch(url);
-      if (!response.ok) return null;
-      return response.json() as Promise<{
-        torment?: { clearCount?: number };
-        lunatic?: { clearCount?: number };
-      }>;
-    },
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 10,
-  });
-
-  const getLunaticFilterDataQuery = useQuery({
-    queryKey: ["getLunaticFilterData", season],
-    queryFn: async () => {
-      const url = `${process.env.NEXT_PUBLIC_CDN_URL}/batorment/v3/lunatic-filter/${season}.json`;
-      const response = await fetch(url);
-      if (!response.ok) return null;
-      return response.json() as Promise<FilterData>;
-    },
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 10,
-  });
-
-  // 현재 시즌의 전체(파티 데이터 기준) 사용률 ≥ 10% 학생 ID 집합
-  // alias(secondary) 코드는 canonical로 합산
-  const highUsageStudentIds = useMemo<ReadonlySet<number>>(() => {
-    const parties = getPartyDataQuery.data?.parties ?? [];
-    if (parties.length === 0) return new Set<number>();
-    const counts: Record<number, number> = {};
-    for (const party of parties) {
-      const codeSet = new Set<number>();
-      for (const num of party.partyData.flat()) {
-        if (num % 10 === 1) continue;
-        codeSet.add(getCanonicalCode(Math.floor(num / 1000)));
-      }
-      for (const code of codeSet) {
-        counts[code] = (counts[code] || 0) + 1;
-      }
-    }
-    const threshold = parties.length * 0.1;
-    const result = new Set<number>();
-    for (const [code, count] of Object.entries(counts)) {
-      if (count >= threshold) result.add(Number(code));
-    }
-    return result;
-  }, [getPartyDataQuery.data?.parties]);
-
-  // 루나틱 사용률 ≥ 10%
-  // alias(secondary) 코드는 canonical로 합산
-  const highUsageLunaticStudentIds = useMemo<ReadonlySet<number>>(() => {
-    const filters = getLunaticFilterDataQuery.data?.filters;
-    const clearCount = getSummaryDataQuery.data?.lunatic?.clearCount ?? 0;
-    if (!filters || clearCount === 0) return new Set<number>();
-    const totals: Record<number, number> = {};
-    for (const [code, gradeCounts] of Object.entries(filters)) {
-      const total = Object.values(gradeCounts as Record<string, number>).reduce(
-        (a, b) => a + b,
-        0
-      );
-      const canonical = getCanonicalCode(Number(code));
-      totals[canonical] = (totals[canonical] || 0) + total;
-    }
-    const result = new Set<number>();
-    for (const [code, total] of Object.entries(totals)) {
-      if (total / clearCount >= 0.1) result.add(Number(code));
-    }
-    return result;
-  }, [
-    getLunaticFilterDataQuery.data?.filters,
-    getSummaryDataQuery.data?.lunatic,
-  ]);
-
-  // data가 변경될 때마다 필터 값을 업데이트
+  // Drop selections the loaded raid cannot satisfy, and start the party count
+  // range at the raid's own bounds.
   useEffect(() => {
-    const data = getPartyDataQuery.data as RaidData;
-    const filterData = getFilterDataQuery.data as FilterData;
-    if (!data || !filterData) return;
+    if (isLoading) return;
 
-    if (PartyCountRange[0] === 0 && PartyCountRange[1] === 99) {
+    if (
+      rankingPublished &&
+      PartyCountRange[0] === 0 &&
+      PartyCountRange[1] === 99
+    ) {
       setPartyCountRange([data.minPartys, data.maxPartys]);
     }
-
     const validIncludeList = IncludeList.filter((item) =>
-      Object.keys(filterData?.filters || {}).some((key) => {
-        if (Number(key) !== item[0]) {
-          return false;
-        }
-        if (item.length > 1) {
-          const gradeKey = item[1].toString();
-          return filterData.filters[key][gradeKey] > 0;
-        }
-        return true;
-      })
+      isIncludeAvailable(item, filterData.filters),
     );
-
-    const validExcludeList = ExcludeList.filter((item) =>
-      Object.keys(filterData?.filters || {}).includes(item.toString())
-    );
-
-    const isAssistValid =
-      !Assist ||
-      (filterData.assistFilters[Assist[0]] &&
-        (Assist.length === 1
-          ? true
-          : (() => {
-              const gradeKey = Assist[1].toString();
-              return filterData.assistFilters[Assist[0]][gradeKey] > 0;
-            })()));
-
     if (validIncludeList.length !== IncludeList.length) {
       setIncludeList(validIncludeList);
     }
+    const validExcludeList = ExcludeList.filter(
+      (code) => filterData.filters[code],
+    );
     if (validExcludeList.length !== ExcludeList.length) {
       setExcludeList(validExcludeList);
     }
-    if (!isAssistValid) {
+    if (!isAssistAvailable(Assist, filterData.assistFilters)) {
       setAssist(undefined);
     }
   }, [
-    getPartyDataQuery.data,
-    getFilterDataQuery.data,
+    isLoading,
+    rankingPublished,
+    data,
+    filterData,
     IncludeList,
     ExcludeList,
     Assist,
@@ -248,28 +450,14 @@ const RaidSearch = ({ season, studentsMap, studentSearchMap }: RaidComponentProp
     setAssist,
   ]);
 
-  const partyData = getPartyDataQuery.data;
-  const filterData = getFilterDataQuery.data;
-
-  const data: RaidData = useMemo(() => ({
-    parties: partyData?.parties || [],
-    minPartys: partyData?.minPartys || 1,
-    maxPartys: partyData?.maxPartys || 10,
-  }), [partyData]);
-
-  const combinedFilterData: FilterData = useMemo(() => ({
-    filters: filterData?.filters || {},
-    assistFilters: filterData?.assistFilters || {},
-  }), [filterData]);
-
   const filterOptions = useMemo(
-    () => getFilters(combinedFilterData.filters, studentsMap, t) as FilterOption[],
-    [combinedFilterData.filters, studentsMap, t]
+    () => getFilters(filterData.filters, studentsMap, t) as FilterOption[],
+    [filterData.filters, studentsMap, t],
   );
 
   const excludeOptions = useMemo(
     () =>
-      Object.keys(combinedFilterData.filters).map((key) => {
+      Object.keys(filterData.filters).map((key) => {
         const code = parseInt(key);
         const mode = getModeLabel(code, t);
         return {
@@ -277,38 +465,84 @@ const RaidSearch = ({ season, studentsMap, studentSearchMap }: RaidComponentProp
           label: mode ? `${studentsMap[key]} (${mode})` : studentsMap[key],
         };
       }),
-    [combinedFilterData.filters, studentsMap, t]
+    [filterData.filters, studentsMap, t],
   );
 
   const assistOptions = useMemo(
-    () => getFilters(combinedFilterData.assistFilters, studentsMap, t) as FilterOption[],
-    [combinedFilterData.assistFilters, studentsMap, t]
+    () =>
+      getFilters(filterData.assistFilters, studentsMap, t) as FilterOption[],
+    [filterData.assistFilters, studentsMap, t],
   );
 
-  const handleFilterChange = useCallback((updates: Partial<PartyFilterState>) => {
-    if ('scoreRange' in updates) setScoreRange(updates.scoreRange);
-    if ('includeList' in updates && updates.includeList !== undefined) setIncludeList(updates.includeList);
-    if ('excludeList' in updates && updates.excludeList !== undefined) setExcludeList(updates.excludeList);
-    if ('assist' in updates) setAssist(updates.assist);
-    if ('hardExclude' in updates && updates.hardExclude !== undefined) setHardExclude(updates.hardExclude);
-    if ('allowDuplicate' in updates && updates.allowDuplicate !== undefined) setAllowDuplicate(updates.allowDuplicate);
-    if ('youtubeOnly' in updates && updates.youtubeOnly !== undefined) setYoutubeOnly(updates.youtubeOnly);
-    if ('partyCountRange' in updates && updates.partyCountRange !== undefined) setPartyCountRange(updates.partyCountRange);
-  }, [setScoreRange, setIncludeList, setExcludeList, setAssist, setHardExclude, setAllowDuplicate, setYoutubeOnly]);
+  const handleFilterChange = useCallback(
+    (updates: Partial<PartyFilterState>) => {
+      if ("scoreRange" in updates) setScoreRange(updates.scoreRange);
+      if ("assist" in updates) setAssist(updates.assist);
+      if (updates.includeList !== undefined)
+        setIncludeList(updates.includeList);
+      if (updates.excludeList !== undefined)
+        setExcludeList(updates.excludeList);
+      if (updates.hardExclude !== undefined)
+        setHardExclude(updates.hardExclude);
+      if (updates.allowDuplicate !== undefined)
+        setAllowDuplicate(updates.allowDuplicate);
+      if (updates.youtubeOnly !== undefined)
+        setYoutubeOnly(updates.youtubeOnly);
+      if (updates.partyCountRange !== undefined)
+        setPartyCountRange(updates.partyCountRange);
+    },
+    [
+      setScoreRange,
+      setIncludeList,
+      setExcludeList,
+      setAssist,
+      setHardExclude,
+      setAllowDuplicate,
+      setYoutubeOnly,
+    ],
+  );
 
-  const handleLoadPreset = useCallback((preset: Partial<PartyFilterState>) => {
-    handleFilterChange(preset);
-  }, [handleFilterChange]);
+  const results = useMemo(
+    () =>
+      filteredPartys(
+        data,
+        ScoreRange,
+        Assist,
+        PartyCountRange,
+        AllowDuplicate,
+        YoutubeOnly,
+        searchModeContext,
+      ),
+    [
+      data,
+      ScoreRange,
+      Assist,
+      PartyCountRange,
+      AllowDuplicate,
+      YoutubeOnly,
+      searchModeContext,
+    ],
+  );
 
-  const results = useMemo(() => filteredPartys(
-    data,
-    ScoreRange,
-    Assist,
-    PartyCountRange,
-    AllowDuplicate,
-    YoutubeOnly,
-    searchModeContext
-  ), [data, ScoreRange, Assist, PartyCountRange, AllowDuplicate, YoutubeOnly, searchModeContext]);
+  const videoResults = useMemo(
+    () =>
+      filterVideos(
+        videos ?? [],
+        ScoreRange,
+        Assist,
+        PartyCountRange,
+        AllowDuplicate,
+        searchModeContext,
+      ),
+    [
+      videos,
+      ScoreRange,
+      Assist,
+      PartyCountRange,
+      AllowDuplicate,
+      searchModeContext,
+    ],
+  );
 
   const groupedResults = useMemo(() => {
     if (searchModeContext.kind !== "pool") return null;
@@ -316,140 +550,115 @@ const RaidSearch = ({ season, studentsMap, studentSearchMap }: RaidComponentProp
   }, [results, searchModeContext.kind]);
 
   const displayCount = groupedResults?.length ?? results.length;
-  const resultSummary = `${t("common.searchResults").replace("{n}", String(displayCount))}${groupedResults ? ` (${results.length})` : ""}`;
 
-  const handleScoreJump = useCallback((targetScore: number) => {
-    if (groupedResults) {
-      if (groupedResults.length === 0) return;
-      let closestIndex = 0;
-      let closestDiff = Math.abs(groupedResults[0].representative.party.score - targetScore);
-      groupedResults.forEach((group, index) => {
-        const diff = Math.abs(group.representative.party.score - targetScore);
-        if (diff < closestDiff) {
-          closestDiff = diff;
-          closestIndex = index;
-        }
-      });
-      setPage(Math.floor(closestIndex / PageSize) + 1);
-    } else {
-      if (results.length === 0) return;
-      let closestIndex = 0;
-      let closestDiff = Math.abs(results[0].party.score - targetScore);
-      results.forEach(({ party }, index) => {
-        const diff = Math.abs(party.score - targetScore);
-        if (diff < closestDiff) {
-          closestDiff = diff;
-          closestIndex = index;
-        }
-      });
-      setPage(Math.floor(closestIndex / PageSize) + 1);
-    }
-  }, [results, groupedResults, PageSize]);
-
-  const currentFilters: PartyFilterState = useMemo(() => ({
-    scoreRange: ScoreRange,
-    includeList: IncludeList,
-    excludeList: ExcludeList,
-    assist: Assist,
-    partyCountRange: PartyCountRange as [number, number],
-    hardExclude: HardExclude,
-    allowDuplicate: AllowDuplicate,
-    youtubeOnly: YoutubeOnly,
-  }), [ScoreRange, IncludeList, ExcludeList, Assist, PartyCountRange, HardExclude, AllowDuplicate, YoutubeOnly]);
-
-  if (getPartyDataQuery.isLoading || getFilterDataQuery.isLoading || !studentSearchMap)
-    return <Loading />;
-
-  const renderModeUI = () => {
-    if (searchMode === "pool") {
-      return (
-        <PoolFilterToggle
-          highUsageStudentIds={highUsageStudentIds}
-          highUsageLunaticStudentIds={highUsageLunaticStudentIds}
-        />
+  const handleScoreJump = useCallback(
+    (targetScore: number) => {
+      const scores = groupedResults
+        ? groupedResults.map((group) => group.representative.party.score)
+        : results.map(({ party }) => party.score);
+      if (scores.length === 0) return;
+      setPage(
+        Math.floor(closestScoreIndex(scores, targetScore) / PageSize) + 1,
       );
-    }
-    if (searchMode === "single") {
-      return (
-        <div className="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-          <ComboSelector />
-        </div>
-      );
-    }
-    return null;
-  };
+    },
+    [results, groupedResults, PageSize],
+  );
+
+  const currentFilters: PartyFilterState = useMemo(
+    () => ({
+      scoreRange: ScoreRange,
+      includeList: IncludeList,
+      excludeList: ExcludeList,
+      assist: Assist,
+      partyCountRange: PartyCountRange as [number, number],
+      hardExclude: HardExclude,
+      allowDuplicate: AllowDuplicate,
+      youtubeOnly: YoutubeOnly,
+    }),
+    [
+      ScoreRange,
+      IncludeList,
+      ExcludeList,
+      Assist,
+      PartyCountRange,
+      HardExclude,
+      AllowDuplicate,
+      YoutubeOnly,
+    ],
+  );
+
+  if (isLoading || !studentSearchMap) return <Loading />;
+
+  const usesStudentLists = searchMode === "filter";
+  const activeCount = countActiveFilters(
+    currentFilters,
+    data.minPartys,
+    data.maxPartys,
+    usesStudentLists,
+  );
+  const panel = (
+    <SearchPanel
+      filters={currentFilters}
+      onFilterChange={handleFilterChange}
+      onReset={removeFilters}
+      filterOptions={filterOptions}
+      excludeOptions={excludeOptions}
+      assistOptions={assistOptions}
+      minPartys={data.minPartys}
+      maxPartys={data.maxPartys}
+      studentSearchMap={studentSearchMap}
+      usesStudentLists={usesStudentLists}
+      activeCount={activeCount}
+      onScoreJump={handleScoreJump}
+    >
+      <ModeUI
+        highUsageStudentIds={highUsageStudentIds}
+        highUsageLunaticStudentIds={highUsageLunaticStudentIds}
+      />
+    </SearchPanel>
+  );
+  const renderVideos = (heading: React.ReactNode) => (
+    <VideoResults
+      videos={videoResults}
+      heading={heading}
+      emptyMessage={t(videoEmptyKey)}
+    />
+  );
+  const renderParties = (heading: React.ReactNode) => (
+    <ResultColumn
+      heading={heading}
+      emptyMessage={t("party.filter.noResults")}
+      total={displayCount}
+      page={Page}
+      pageSize={PageSize}
+      onPageChange={setPage}
+      onPageSizeChange={setPageSize}
+    >
+      <PartyPage
+        results={results}
+        groupedResults={groupedResults}
+        season={season}
+        page={Page}
+        pageSize={PageSize}
+      />
+    </ResultColumn>
+  );
 
   return (
-    <>
-      <SearchModeSelector />
-      {renderModeUI()}
-      <PartyFilterSection
-        filters={currentFilters}
-        onFilterChange={handleFilterChange}
-        onReset={removeFilters}
-        filterOptions={filterOptions}
-        excludeOptions={excludeOptions}
-        assistOptions={assistOptions}
-        minPartys={data.minPartys}
-        maxPartys={data.maxPartys}
-        studentSearchMap={studentSearchMap}
-        defaultOpen
-        showYoutubeOnly
-        showPresetPopover={searchMode === "filter"}
-        onScoreJump={handleScoreJump}
-        onLoadPreset={handleLoadPreset}
-        hideIncludeExclude={searchMode !== "filter"}
-        resultSummary={resultSummary}
-      />
-      <div className="mx-auto mb-5 hidden w-full sm:block">
-        {resultSummary}
-      </div>
-      <div className="mb-5">
-        <Pagination
-          currentPage={Page}
-          totalItems={displayCount}
-          pageSize={PageSize}
-          onPageChange={setPage}
-          onPageSizeChange={setPageSize}
-          pageSizeOptions={[10, 20]}
-        />
-      </div>
-      <div className="w-full mx-auto mt-5">
-        {displayCount > 0 ? (
-          groupedResults
-            ? groupedResults
-                .slice((Page - 1) * PageSize, Page * PageSize)
-                .map((group, idx) => (
-                  <GroupedPartyCard
-                    key={idx}
-                    group={group}
-                    season={season}
-                  />
-                ))
-            : results
-                .slice((Page - 1) * PageSize, Page * PageSize)
-                .map(({ party, matchedSubPartyIndexes, missingCodes }, idx) => (
-                  <PartyCard
-                    key={idx}
-                    rank={party.rank}
-                    value={party.score}
-                    valueSuffix={t("party.filter.score").replace("{n}", "").trim()}
-                    parties={party.partyData}
-                    skillOrders={party.skillOrders}
-                    video_id={party.video_id}
-                    raid_id={party.video_id ? (party.raid_id || season) : undefined}
-                    matchedSubPartyIndexes={matchedSubPartyIndexes}
-                    missingCodes={missingCodes}
-                  />
-                ))
-        ) : (
-          <div className="flex flex-col items-center justify-center py-12">
-            <Image src="/empty.webp" alt="Empty" width={192} height={192} className="mb-4" />
-            <p className="text-gray-500 dark:text-gray-400">{t("party.filter.noResults")}</p>
-          </div>
-        )}
-      </div>
-    </>
+    <SearchLayout
+      panel={panel}
+      activeCount={activeCount}
+      partyLabel={
+        t("party.partyResults").replace("{n}", displayCount.toLocaleString()) +
+        (groupedResults ? ` (${results.length.toLocaleString()})` : "")
+      }
+      videoLabel={t("party.videoResults").replace(
+        "{n}",
+        videoResults.length.toLocaleString(),
+      )}
+      renderParties={rankingPublished ? renderParties : null}
+      renderVideos={renderVideos}
+    />
   );
 };
 

@@ -1,21 +1,13 @@
 "use client";
 
-import { useState, useCallback, memo, useMemo } from "react";
-import { Button } from "@/components/ui/button";
+import { useCallback, memo, useMemo } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Cascader } from "@/components/shared/cascader";
 import { MultiSelect } from "@/components/shared/multi-select";
 import { FilterOption } from "@/types/raid";
 import { PartyFilterState } from "@/types/filter";
 import { scoreInfo } from "@/constants/score";
 import { StudentSearchData } from "@/utils/search";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Crosshair } from "lucide-react";
 import { RangeChip } from "@/components/ui/range-chip";
 import { ScoreChip } from "@/components/ui/score-chip";
 import { useTranslations } from "@/lib/i18n";
@@ -36,9 +28,6 @@ interface PartyFilterProps {
   // Optional 기능
   showYoutubeOnly?: boolean; // Youtube 옵션 표시 여부
   showScoreButtons?: boolean; // 점수 버튼 표시 여부
-
-  // 점수 이동 핸들러
-  onScoreJump?: (score: number) => void;
 
   // 다른 검색 모드(풀/조합) 활성 시 include/exclude/hardExclude UI 숨김
   hideIncludeExclude?: boolean;
@@ -84,124 +73,95 @@ function PartyFilterComponent({
   studentSearchMap,
   showYoutubeOnly = false,
   showScoreButtons = true,
-  onScoreJump,
   hideIncludeExclude = false,
 }: PartyFilterProps) {
   const { t } = useTranslations();
-  const [jumpScore, setJumpScore] = useState("");
-  const [jumpPopoverOpen, setJumpPopoverOpen] = useState(false);
-
-  const handleScoreJump = useCallback(() => {
-    const score = parseInt(jumpScore);
-    if (!isNaN(score) && onScoreJump) {
-      onScoreJump(score);
-      setJumpPopoverOpen(false);
-      setJumpScore("");
-    }
-  }, [jumpScore, onScoreJump]);
-
   // 콜백 함수들 메모이제이션
-  const handleScoreRangeChange = useCallback((range: [number, number] | undefined) => {
-    onFilterChange({ scoreRange: range });
-  }, [onFilterChange]);
+  const handleScoreRangeChange = useCallback(
+    (range: [number, number] | undefined) => {
+      onFilterChange({ scoreRange: range });
+    },
+    [onFilterChange],
+  );
 
-  const handlePartyCountChange = useCallback((min: number, max: number) => {
-    onFilterChange({ partyCountRange: [min, max] });
-  }, [onFilterChange]);
+  const handlePartyCountChange = useCallback(
+    (min: number, max: number) => {
+      onFilterChange({ partyCountRange: [min, max] });
+    },
+    [onFilterChange],
+  );
 
-  const handleIncludeChange = useCallback((value: number[][]) => {
-    onFilterChange({ includeList: value });
-  }, [onFilterChange]);
+  const handleIncludeChange = useCallback(
+    (value: number[][]) => {
+      onFilterChange({ includeList: value });
+    },
+    [onFilterChange],
+  );
 
-  const handleExcludeChange = useCallback((value: (string | number)[]) => {
-    onFilterChange({ excludeList: value as number[] });
-  }, [onFilterChange]);
+  const handleExcludeChange = useCallback(
+    (value: (string | number)[]) => {
+      onFilterChange({ excludeList: value as number[] });
+    },
+    [onFilterChange],
+  );
 
-  const handleAssistChange = useCallback((value: number[][]) => {
-    const newAssist = value.length > 0 ? value[0] : undefined;
-    onFilterChange({ assist: newAssist });
-  }, [onFilterChange]);
+  const handleAssistChange = useCallback(
+    (value: number[][]) => {
+      const newAssist = value.length > 0 ? value[0] : undefined;
+      onFilterChange({ assist: newAssist });
+    },
+    [onFilterChange],
+  );
 
-  const handleHardExcludeChange = useCallback((checked: boolean | "indeterminate") => {
-    onFilterChange({ hardExclude: !!checked });
-  }, [onFilterChange]);
+  const handleHardExcludeChange = useCallback(
+    (checked: boolean | "indeterminate") => {
+      onFilterChange({ hardExclude: !!checked });
+    },
+    [onFilterChange],
+  );
 
-  const handleAllowDuplicateChange = useCallback((checked: boolean | "indeterminate") => {
-    onFilterChange({ allowDuplicate: !!checked });
-  }, [onFilterChange]);
+  const handleAllowDuplicateChange = useCallback(
+    (checked: boolean | "indeterminate") => {
+      onFilterChange({ allowDuplicate: !!checked });
+    },
+    [onFilterChange],
+  );
 
-  const handleYoutubeOnlyChange = useCallback((checked: boolean | "indeterminate") => {
-    onFilterChange({ youtubeOnly: !!checked });
-  }, [onFilterChange]);
+  const handleYoutubeOnlyChange = useCallback(
+    (checked: boolean | "indeterminate") => {
+      onFilterChange({ youtubeOnly: !!checked });
+    },
+    [onFilterChange],
+  );
 
   // 조력자 value 메모이제이션
-  const assistValue = useMemo(() =>
-    filters.assist !== undefined ? [filters.assist] : [],
-    [filters.assist]
+  const assistValue = useMemo(
+    () => (filters.assist !== undefined ? [filters.assist] : []),
+    [filters.assist],
   );
 
   return (
     <>
-      {/* 필터 칩들 - 모바일: 2줄(점수 / 파티+이동), PC: 1줄 */}
-      <div className="flex flex-col sm:flex-row gap-2 items-center justify-center mb-6">
-        {/* 점수 범위 칩 */}
+      <div className="mb-4 grid grid-cols-2 gap-2">
         {showScoreButtons && (
           <ScoreChip
             label={t("common.score")}
             presets={SCORE_PRESETS}
             scoreRange={filters.scoreRange}
             onChange={handleScoreRangeChange}
-            className="w-full sm:w-auto"
+            className="w-full"
           />
         )}
-
-        {/* 파티 수 + 점수 이동 */}
-        <div className="flex gap-2 items-center w-full sm:w-auto">
-          <RangeChip
-            label={t("party.search.tab.filter")}
-            min={minPartys}
-            max={maxPartys}
-            minValue={filters.partyCountRange[0]}
-            maxValue={filters.partyCountRange[1]}
-            onChange={handlePartyCountChange}
-            suffix=""
-            className="flex-1 sm:flex-none"
-          />
-
-          {/* 점수 이동 버튼 */}
-          {onScoreJump && (
-            <Popover open={jumpPopoverOpen} onOpenChange={setJumpPopoverOpen}>
-              <PopoverTrigger asChild>
-                <Button variant="secondary" size="sm" className="gap-1.5 h-8 flex-1 sm:flex-none">
-                  <Crosshair className="h-4 w-4" />
-                  <span>{t("party.filter.scoreMove")}</span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-64" align="end">
-              <div className="space-y-3">
-                <p className="text-sm font-medium">{t("party.filter.scoreMove")}</p>
-                <Input
-                  type="number"
-                  placeholder={t("common.score")}
-                  value={jumpScore}
-                  onChange={(e) => setJumpScore(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleScoreJump();
-                  }}
-                />
-                <Button
-                  className="w-full"
-                  size="sm"
-                  onClick={handleScoreJump}
-                  disabled={!jumpScore}
-                >
-                  {t("video.add.existing.go")}
-                </Button>
-              </div>
-            </PopoverContent>
-          </Popover>
-          )}
-        </div>
+        <RangeChip
+          label={t("party.filter.partyCount")}
+          min={minPartys}
+          max={maxPartys}
+          minValue={filters.partyCountRange[0]}
+          maxValue={filters.partyCountRange[1]}
+          onChange={handlePartyCountChange}
+          suffix=""
+          className="w-full"
+        />
       </div>
 
       {/* 포함/제외/hardExclude: 필터 모드일 때만 노출 */}
@@ -218,7 +178,7 @@ function PartyFilterComponent({
               value={filters.includeList}
               onChange={handleIncludeChange}
               placeholder={t("party.filter.includePlaceholder")}
-              className="w-full"
+              className="w-full px-2"
               allowClear
               showSearch
               studentSearchMap={studentSearchMap}
@@ -235,7 +195,7 @@ function PartyFilterComponent({
               value={filters.excludeList}
               onChange={handleExcludeChange}
               placeholder={t("party.filter.excludePlaceholder")}
-              className="w-full"
+              className="w-full px-2"
               allowClear
               showSearch
               studentSearchMap={studentSearchMap}
@@ -257,13 +217,15 @@ function PartyFilterComponent({
 
       {/* 조력자 Filter */}
       <div className="mb-4">
-        <label className="text-sm font-medium mb-2 block">{t("common.assist")}</label>
+        <label className="text-sm font-medium mb-2 block">
+          {t("common.assist")}
+        </label>
         <Cascader
           options={assistOptions}
           value={assistValue}
           onChange={handleAssistChange}
           placeholder={t("party.filter.assistPlaceholder")}
-          className="w-full"
+          className="w-full px-2"
           allowClear
           showSearch
           studentSearchMap={studentSearchMap}

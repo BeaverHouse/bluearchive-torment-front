@@ -64,7 +64,11 @@ export function AddVideoDialog({ raids }: AddVideoDialogProps) {
 
     try {
       setSubmitting(true);
-      const result = await addVideoToQueue(raidId, videoReference.video_id, videoReference.platform);
+      const result = await addVideoToQueue(
+        raidId,
+        videoReference.video_id,
+        videoReference.platform,
+      );
 
       if (result.existingVideo) {
         const { videoId, raidId: existingRaidId } = result.existingVideo;
@@ -122,7 +126,9 @@ export function AddVideoDialog({ raids }: AddVideoDialogProps) {
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <label className="text-sm font-medium mb-2 block">{t("video.add.raidLabel")}</label>
+            <label className="text-sm font-medium mb-2 block">
+              {t("video.add.raidLabel")}
+            </label>
             <Select value={raidId} onValueChange={setRaidId}>
               <SelectTrigger>
                 <SelectValue placeholder={t("video.add.raidPlaceholder")} />
@@ -141,7 +147,9 @@ export function AddVideoDialog({ raids }: AddVideoDialogProps) {
             </Select>
           </div>
           <div>
-            <label className="text-sm font-medium mb-2 block">{t("video.add.urlLabel")}</label>
+            <label className="text-sm font-medium mb-2 block">
+              {t("video.add.urlLabel")}
+            </label>
             <Input
               value={videoInput}
               onChange={(e) => setVideoInput(e.target.value)}

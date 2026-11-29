@@ -5,7 +5,6 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Home,
-  Video,
   Calculator,
   ChevronDown,
   CircleHelp,
@@ -44,12 +43,13 @@ const menuItems: MenuItem[] = [
   { titleKey: "common.aronaArchive", url: "/guide", image: "/arona.webp" },
   { titleKey: "common.partyFinder", url: "/party", icon: Search },
   { titleKey: "common.students", url: "/students", icon: Users },
-  { titleKey: "common.videos", url: "/video-analysis", icon: Video },
   { titleKey: "common.siteGuide", url: "/help", icon: CircleHelp },
   {
     titleKey: "nav.calculator",
     icon: Calculator,
-    subItems: [{ titleKey: "common.scoreCalculator", url: "/calculator/score" }],
+    subItems: [
+      { titleKey: "common.scoreCalculator", url: "/calculator/score" },
+    ],
   },
 ];
 
@@ -123,7 +123,15 @@ export function AppSidebar() {
                 const Icon = item.icon;
                 return (
                   <SidebarMenuItem key={item.titleKey}>
-                    <SidebarMenuButton asChild isActive={item.url === "/" ? pathname === "/" : pathname === item.url || pathname.startsWith(`${item.url}/`)}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={
+                        item.url === "/"
+                          ? pathname === "/"
+                          : pathname === item.url ||
+                            pathname.startsWith(`${item.url}/`)
+                      }
+                    >
                       <Link href={item.url!} onClick={handleMenuClick}>
                         {item.image ? (
                           <Image
