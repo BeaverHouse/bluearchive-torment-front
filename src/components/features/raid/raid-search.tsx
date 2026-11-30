@@ -265,8 +265,22 @@ function FilterDialog({
   children: React.ReactNode;
 }) {
   const { t } = useTranslations();
+  const [open, setOpen] = useState(false);
+  // Back closes the conditions instead of leaving the page: opening adds a
+  // history entry, and every close goes back over it.
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    window.addEventListener("popstate", close);
+    return () => window.removeEventListener("popstate", close);
+  }, [open]);
+  const changeOpen = (next: boolean) => {
+    if (!next) return window.history.back();
+    window.history.pushState(null, "", window.location.href);
+    setOpen(true);
+  };
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
         <Button
           variant="outline"
