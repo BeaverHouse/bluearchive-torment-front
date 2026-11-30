@@ -114,7 +114,7 @@ function GuideContent() {
         <section
           role="tabpanel"
           className={cn(
-            "h-[calc(100dvh-200px)] lg:block lg:h-[calc(100dvh-160px)] lg:min-h-[420px]",
+            "h-[calc(100dvh-184px)] lg:block lg:h-[calc(100dvh-160px)] lg:min-h-[420px]",
             view === "ask" ? "block" : "hidden",
           )}
         >
