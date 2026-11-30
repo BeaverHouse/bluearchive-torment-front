@@ -29,6 +29,8 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  // Android Chrome otherwise lays the keyboard over the page, hiding the chat input.
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({

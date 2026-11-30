@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Trash2, Key } from "lucide-react";
 import { ApiKeyModal } from "./ApiKeyModal";
 import { ChatMessages } from "./ChatMessages";
@@ -44,7 +41,6 @@ async function fetchPrompt(
 }
 
 interface AISearchChatProps {
-  embedded?: boolean;
   /** A question asked elsewhere (the home page), sent once the prompts load. */
   initialQuestion?: string;
   /** Called after initialQuestion was sent, so the caller can drop it. */
@@ -52,7 +48,6 @@ interface AISearchChatProps {
 }
 
 export function AISearchChat({
-  embedded,
   initialQuestion,
   onInitialQuestionSent,
 }: AISearchChatProps) {
@@ -137,116 +132,72 @@ export function AISearchChat({
 
   const isEmpty = messages.length === 0 && !currentAnswer && !isLoading;
   const keyLabel = apiKey ? t("arona.keyChange") : t("arona.keySet");
+  const toolbarButton = "h-8 px-2 text-xs text-muted-foreground";
 
+  // The conversation between a toolbar and the input row, with no frame of its
+  // own, in a column narrow enough to read on a wide screen.
   return (
-    <div
-      className={
-        embedded
-          ? "flex flex-col h-[calc(100dvh-330px)] min-h-[420px]"
-          : "flex flex-col h-[calc(100vh-200px)] max-w-4xl mx-auto"
-      }
-    >
-      {!embedded && (
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/arona.webp"
-              alt="ARONA"
-              width={48}
-              height={48}
-              className="rounded-full object-cover"
-            />
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold text-sky-600 dark:text-sky-400">
-                  A.R.O.N.A
-                </h1>
-                <Badge variant="secondary" className="text-xs">
-                  Beta
-                </Badge>
-              </div>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={openApiKeyModal}>
-              <Key className="h-4 w-4 mr-1" />
-              {keyLabel}
-            </Button>
-            {messages.length > 0 && (
-              <Button variant="outline" size="sm" onClick={clearChat}>
-                <Trash2 className="h-4 w-4 mr-1" />
-                {t("arona.reset")}
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-
-      <Card className="flex-1 mb-4 overflow-hidden border-sky-200 dark:border-sky-800">
-        <CardContent className="p-0 h-full">
-          <div className="h-full overflow-y-auto p-4" ref={scrollAreaRef}>
-            {isEmpty ? (
-              <EmptyState
-                hasApiKey={!!apiKey}
-                onSetupApiKey={openApiKeyModal}
-                showSetupAction={!embedded}
-              />
-            ) : (
-              <ChatMessages
-                messages={messages}
-                currentAnswer={currentAnswer}
-                currentItemResults={currentItemResults}
-                currentSourceResults={currentSourceResults}
-                currentStatus={currentStatus}
-                error={error}
-                creditExhausted={creditExhausted}
-              />
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      <ChatInput
-        input={input}
-        onInputChange={setInput}
-        onSubmit={handleSendMessage}
-        onStop={stopGeneration}
-        isLoading={isLoading}
-        placeholder={t("arona.placeholder.ready")}
-        submitLabel={t("home.ask.submit")}
-      />
-
-      <p className="mt-2 text-xs text-muted-foreground">
-        {t("arona.notice")}{" "}
-        <Link
-          href="/legal/privacy"
-          prefetch={false}
-          className="underline underline-offset-2"
+    <div className="mx-auto flex h-full w-full max-w-3xl flex-col">
+      <div className="flex items-center justify-end gap-1 pb-2">
+        <PyroxeneBadge />
+        <Button
+          variant="ghost"
+          size="sm"
+          className={toolbarButton}
+          onClick={openApiKeyModal}
         >
-          {t("arona.noticeLink")}
-        </Link>
-      </p>
-
-      <div className="mt-2 flex min-h-8 items-center justify-between gap-3 text-xs text-muted-foreground">
-        {embedded ? (
-          <div className="flex items-center gap-2">
-            <PyroxeneBadge />
-            <Button variant="ghost" size="sm" onClick={openApiKeyModal}>
-              <Key className="mr-1 h-4 w-4" />
-              {keyLabel}
-            </Button>
-            {messages.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={clearChat}>
-                <Trash2 className="mr-1 h-4 w-4" />
-                {t("arona.reset")}
-              </Button>
-            )}
-          </div>
-        ) : (
-          <PyroxeneBadge />
+          <Key className="h-4 w-4" />
+          {keyLabel}
+        </Button>
+        {messages.length > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className={toolbarButton}
+            onClick={clearChat}
+          >
+            <Trash2 className="h-4 w-4" />
+            {t("arona.reset")}
+          </Button>
         )}
-        <span>
-          Powered by{" "}
+      </div>
+
+      <div className="flex-1 overflow-y-auto py-2" ref={scrollAreaRef}>
+        {isEmpty ? (
+          <EmptyState />
+        ) : (
+          <ChatMessages
+            messages={messages}
+            currentAnswer={currentAnswer}
+            currentItemResults={currentItemResults}
+            currentSourceResults={currentSourceResults}
+            currentStatus={currentStatus}
+            error={error}
+            creditExhausted={creditExhausted}
+          />
+        )}
+      </div>
+
+      <div className="pt-2">
+        <ChatInput
+          input={input}
+          onInputChange={setInput}
+          onSubmit={handleSendMessage}
+          onStop={stopGeneration}
+          isLoading={isLoading}
+          placeholder={t("arona.placeholder.ready")}
+          submitLabel={t("home.ask.submit")}
+        />
+        <p className="mt-1.5 px-1 text-[11px] leading-snug text-muted-foreground">
+          {t("arona.notice")}{" "}
+          <Link
+            href="/legal/privacy"
+            prefetch={false}
+            className="underline underline-offset-2"
+          >
+            {t("arona.noticeLink")}
+          </Link>
+          {" · "}Powered by{" "}
           <a
             href="https://tinyclover.com"
             target="_blank"
@@ -255,7 +206,7 @@ export function AISearchChat({
           >
             🍀 Tiny Clover
           </a>
-        </span>
+        </p>
       </div>
 
       <ApiKeyModal

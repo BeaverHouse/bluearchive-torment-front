@@ -1,18 +1,40 @@
-import { cn } from "@/lib/utils";
+"use client";
 
-// The slanted name tag over Arona's dialogue window, borrowed from Blue
-// Archive's in-game UI. The slant is a skew on the frame, undone on the
-// content so the text stays upright. Buttons keep the site's own shape.
+import Image from "next/image";
+import type { ReactNode } from "react";
+import { useTranslations } from "@/lib/i18n";
 
-export function AronaNameTag({ className }: { className?: string }) {
+/**
+ * Arona's side of a MomoTalk chat: her portrait and name beside a slate
+ * bubble whose corner points at her. What she attaches, such as sources, sits
+ * under the bubble, as MomoTalk shows a picture.
+ */
+export function AronaMessage({
+  children,
+  below,
+}: {
+  children: ReactNode;
+  below?: ReactNode;
+}) {
+  const { t } = useTranslations();
   return (
-    <span
-      className={cn(
-        "inline-block -skew-x-12 rounded-sm bg-gradient-to-r from-sky-500 to-cyan-400 px-3 py-0.5 shadow-sm",
-        className,
-      )}
-    >
-      <span className="inline-block skew-x-12 text-xs font-bold tracking-wider text-white">A.R.O.N.A</span>
-    </span>
+    <div className="flex gap-2.5">
+      <Image
+        src="/arona.webp"
+        alt=""
+        width={36}
+        height={36}
+        className="size-9 shrink-0 rounded-full bg-sky-100 object-cover"
+      />
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <span className="text-xs font-semibold text-muted-foreground">
+          {t("arona.name")}
+        </span>
+        <div className="max-w-full rounded-2xl rounded-tl-sm bg-momo-student px-3.5 py-2.5 text-sm leading-relaxed text-white">
+          {children}
+        </div>
+        {below}
+      </div>
+    </div>
   );
 }
