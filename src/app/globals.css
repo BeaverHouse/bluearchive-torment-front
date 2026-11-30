@@ -53,6 +53,12 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* MomoTalk, Blue Archive's in-game messenger, which the Arona chat copies. */
+@theme {
+  --color-momo-student: #4c5b70;
+  --color-momo-sensei: #4a8aca;
+}
+
 body {
   transition: background-color 0.3s, color 0.3s;
 }

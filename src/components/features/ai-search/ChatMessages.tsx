@@ -21,6 +21,7 @@ import {
 } from "@/components/features/ai-search/item-cards/registry";
 import { useTranslations } from "@/lib/i18n";
 import type { ChatMessage, ItemCardData, SourceData } from "@/types/ai-search";
+import { AronaMessage } from "./ba-style";
 
 // <item-ref id="..."/> (데이터 카드) 와 <source-ref id="..."/> (웹 출처, B3).
 const REF_TAG =
@@ -131,14 +132,28 @@ function hasItemCard(data: ItemCardData | undefined): boolean {
   return !!data && !!resolveItemCard(data.tool);
 }
 
-function AssistantMarkdown({
+// The site has no typography plugin, so the answer's Markdown is styled here,
+// in light ink for the slate bubble.
+const BUBBLE_MARKDOWN =
+  "[&_p:not(:first-child)]:mt-2 [&_ul]:mt-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mt-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mt-0.5 [&_:is(h1,h2,h3,h4)]:mt-3 [&_:is(h1,h2,h3,h4)]:font-bold [&_table]:my-2 [&_table]:block [&_table]:overflow-x-auto [&_:is(th,td)]:border [&_:is(th,td)]:border-white/25 [&_:is(th,td)]:px-2 [&_:is(th,td)]:py-1 [&_code]:rounded [&_code]:bg-white/15 [&_code]:px-1 [&_hr]:my-3 [&_hr]:border-white/25 [&_blockquote]:border-l-2 [&_blockquote]:border-white/40 [&_blockquote]:pl-3";
+
+/**
+ * One answer from Arona: its text in her bubble, opened by `lead` (the steps
+ * taken or the step under way), with the cited cards, the sources and the
+ * copy button under it.
+ */
+function AronaAnswer({
   content,
   itemResults,
   sourceResults,
+  lead,
+  copyable,
 }: {
   content: string;
   itemResults?: Record<string, ItemCardData>;
   sourceResults?: Record<string, SourceData>;
+  lead?: ReactNode;
+  copyable?: boolean;
 }) {
   const { t } = useTranslations();
   const anchor = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -163,7 +178,7 @@ function AssistantMarkdown({
     return (
       <a
         href={`#${target}`}
-        className="not-prose mx-0.5 inline-flex items-center align-super text-[0.7em] font-medium text-blue-600 dark:text-blue-400 no-underline hover:underline"
+        className="mx-0.5 inline-flex items-center align-super text-[0.7em] font-medium text-sky-200 hover:underline"
       >
         {label}
       </a>
@@ -176,7 +191,7 @@ function AssistantMarkdown({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 underline underline-offset-2 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
+        className="inline-flex items-center gap-1 font-medium text-sky-200 underline underline-offset-2 hover:text-white"
       >
         {children}
         <ExternalLink className="h-3 w-3 flex-shrink-0" />
@@ -205,7 +220,7 @@ function AssistantMarkdown({
     if (entries.length === 0) return null;
     const compact = entries.length >= COMPACT_REFS_THRESHOLD;
     return (
-      <section className="not-prose mt-4 border-t border-border/60 pt-3">
+      <section>
         <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t("arona.refs.title")}
         </h4>
@@ -322,7 +337,7 @@ function AssistantMarkdown({
     const cited = entries.filter((e) => citedSet.has(e.id));
     const uncited = entries.filter((e) => !citedSet.has(e.id));
     return (
-      <section className="not-prose mt-4 border-t border-border/60 pt-3">
+      <section>
         <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t("common.sources")}
         </h4>
@@ -357,20 +372,33 @@ function AssistantMarkdown({
     );
   })();
 
-  return (
-    <div className="prose prose-sm dark:prose-invert max-w-none">
-      {processed.trim() && (
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeRaw]}
-          components={components}
-        >
-          {fixCjkStrongEmphasis(processed)}
-        </ReactMarkdown>
+  const below = (
+    <>
+      {(references || sources) && (
+        <div className="w-full max-w-xl space-y-4 rounded-2xl border bg-card p-3 text-card-foreground">
+          {references}
+          {sources}
+        </div>
       )}
-      {references}
-      {sources}
-    </div>
+      {copyable && content && <CopyAnswerButton text={content} />}
+    </>
+  );
+
+  return (
+    <AronaMessage below={below}>
+      {lead}
+      {processed.trim() && (
+        <div className={`not-first:mt-2 ${BUBBLE_MARKDOWN}`}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeRaw]}
+            components={components}
+          >
+            {fixCjkStrongEmphasis(processed)}
+          </ReactMarkdown>
+        </div>
+      )}
+    </AronaMessage>
   );
 }
 
@@ -381,11 +409,11 @@ function CollapsedSteps({ titles }: { titles: string[] }) {
   const [open, setOpen] = useState(false);
   if (titles.length === 0) return null;
   return (
-    <div className="mb-2">
+    <div>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        className="flex items-center gap-1 text-xs text-white/70 transition-colors hover:text-white"
         aria-expanded={open}
       >
         {open ? (
@@ -402,9 +430,9 @@ function CollapsedSteps({ titles }: { titles: string[] }) {
           {titles.map((title, i) => (
             <div
               key={`step-${i}`}
-              className="flex items-start gap-2 text-xs text-muted-foreground"
+              className="flex items-start gap-2 text-xs text-white/70"
             >
-              <Check className="h-3.5 w-3.5 text-green-500 mt-0.5 shrink-0" />
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-300" />
               <span>{title}</span>
             </div>
           ))}
@@ -436,79 +464,40 @@ export function ChatMessages({
 }: ChatMessagesProps) {
   return (
     <div className="space-y-4">
-      {messages.map((msg, idx) => (
-        <div
-          key={idx}
-          className={
-            msg.role === "user"
-              ? "flex justify-end"
-              : "flex flex-col items-start gap-1 sm:flex-row sm:gap-2"
-          }
-        >
-          {/* 좁은 화면에서는 아바타를 답변 위에 두어 답변이 폭을 다 쓰고 근거 카드의 학생 얼굴이 보이게 한다. */}
-          {msg.role === "assistant" && (
-            <Image
-              src="/arona.webp"
-              alt="ARONA"
-              width={32}
-              height={32}
-              className="w-8 h-8 rounded-full flex-shrink-0 mt-1 object-cover"
-            />
-          )}
-          <div
-            className={`rounded-2xl px-4 py-2.5 ${
-              msg.role === "user"
-                ? "max-w-[85%] rounded-br-md border border-border bg-muted text-foreground shadow-sm"
-                : "max-w-full rounded-bl-md border border-l-4 border-sky-200 border-l-sky-400 bg-card shadow-sm sm:max-w-[85%] dark:border-sky-800 dark:border-l-sky-500"
-            }`}
-          >
-            {msg.role === "assistant" ? (
-              <>
-                <CollapsedSteps titles={msg.steps ?? []} />
-                <AssistantMarkdown
-                  content={msg.content}
-                  itemResults={msg.itemResults}
-                  sourceResults={msg.sourceResults}
-                />
-                {msg.content && (
-                  <div className="flex items-center gap-1 mt-2">
-                    <CopyAnswerButton text={msg.content} />
-                  </div>
-                )}
-              </>
-            ) : (
-              <p className="whitespace-pre-wrap">{msg.content}</p>
-            )}
+      {messages.map((msg, idx) =>
+        msg.role === "assistant" ? (
+          <AronaAnswer
+            key={idx}
+            content={msg.content}
+            itemResults={msg.itemResults}
+            sourceResults={msg.sourceResults}
+            lead={<CollapsedSteps titles={msg.steps ?? []} />}
+            copyable
+          />
+        ) : (
+          <div key={idx} className="flex justify-end">
+            <p className="max-w-[80%] rounded-2xl rounded-tr-sm bg-momo-sensei px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-white">
+              {msg.content}
+            </p>
           </div>
-        </div>
-      ))}
+        ),
+      )}
 
       {/* 현재 스트리밍 중인 답변 */}
       {(currentAnswer || currentStatus) && (
-        <div className="flex flex-col items-start gap-1 sm:flex-row sm:gap-2">
-          <Image
-            src="/arona.webp"
-            alt="ARONA"
-            width={32}
-            height={32}
-            className="w-8 h-8 rounded-full flex-shrink-0 mt-1 object-cover"
-          />
-          <div className="max-w-full rounded-2xl rounded-bl-md border border-l-4 border-sky-200 border-l-sky-400 bg-card px-4 py-2.5 shadow-sm sm:max-w-[85%] dark:border-sky-800 dark:border-l-sky-500">
-            {currentStatus && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+        <AronaAnswer
+          content={currentAnswer}
+          itemResults={currentItemResults}
+          sourceResults={currentSourceResults}
+          lead={
+            currentStatus && (
+              <div className="flex items-center gap-2 text-white/80">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {currentStatus}
               </div>
-            )}
-            {currentAnswer && (
-              <AssistantMarkdown
-                content={currentAnswer}
-                itemResults={currentItemResults}
-                sourceResults={currentSourceResults}
-              />
-            )}
-          </div>
-        </div>
+            )
+          }
+        />
       )}
 
       {/* 무료 크레딧 소진: 지친 아로나가 직접 말한다 */}

@@ -24,7 +24,7 @@ export function CopyTextCard({ text }: CopyTextCardProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className="not-prose mx-0.5 inline-flex max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-sm font-mono align-middle hover:bg-muted/80 transition-colors"
+      className="not-prose mx-0.5 inline-flex max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-sm font-mono text-foreground align-middle hover:bg-muted/80 transition-colors"
     >
       <span className="truncate">{text}</span>
       {copied ? (
