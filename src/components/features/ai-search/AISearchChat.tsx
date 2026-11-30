@@ -137,7 +137,7 @@ export function AISearchChat({
   // The conversation between a toolbar and the input row, with no frame of its
   // own, in a column narrow enough to read on a wide screen.
   return (
-    <div className="mx-auto flex h-full w-full max-w-3xl flex-col">
+    <div className="mx-auto flex h-full w-full max-w-3xl flex-col [container-type:size]">
       <div className="flex items-center justify-end gap-1 pb-2">
         <PyroxeneBadge />
         <Button

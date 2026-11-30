@@ -1,6 +1,12 @@
 "use client";
 
-import { Suspense, useCallback, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, MessageCircle } from "lucide-react";
@@ -34,6 +40,26 @@ function GuideContent() {
     () => router.replace("/guide", { scroll: false }),
     [router],
   );
+
+  // The panels fill the screen below whatever stands above them, the update
+  // banner included, and follow it as the banner closes or a keyboard opens.
+  const panelsRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const panels = panelsRef.current;
+    if (!panels) return;
+    const fit = () => {
+      const top = panels.getBoundingClientRect().top + window.scrollY;
+      panels.style.height = `${window.innerHeight - top - 16}px`;
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(document.body);
+    window.addEventListener("resize", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -92,12 +118,14 @@ function GuideContent() {
         </button>
       </div>
 
-      {/* Both panels fill the screen below the page header, so neither scrolls the page. */}
-      <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
+      <div
+        ref={panelsRef}
+        className="min-h-40 lg:grid lg:min-h-[420px] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6"
+      >
         <aside
           role="tabpanel"
           className={cn(
-            "overflow-y-auto lg:block lg:h-[calc(100dvh-160px)] lg:min-h-[420px] lg:border-r lg:pr-4",
+            "h-full overflow-y-auto lg:block lg:border-r lg:pr-4",
             view === "records" ? "block" : "hidden",
           )}
         >
@@ -113,10 +141,7 @@ function GuideContent() {
 
         <section
           role="tabpanel"
-          className={cn(
-            "h-[calc(100dvh-184px)] lg:block lg:h-[calc(100dvh-160px)] lg:min-h-[420px]",
-            view === "ask" ? "block" : "hidden",
-          )}
+          className={cn("h-full lg:block", view === "ask" ? "block" : "hidden")}
         >
           <AISearchChat
             initialQuestion={question}

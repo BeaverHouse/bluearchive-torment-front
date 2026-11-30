@@ -59,8 +59,8 @@ export function ChatInput({
     >
       {/* 16px text keeps iOS from zooming in when the box gets focus. The
           placeholder stays on one line, since the box grows to fit it too.
-          The box stops growing 300px short of the screen, what the archive's
-          header, toolbar and notice take, so a keyboard leaving little room
+          In the chat, the box stops growing 8.5rem short of the chat's height,
+          what its toolbar and notice take, so a keyboard leaving little room
           still shows the send button. */}
       <Textarea
         ref={textareaRef}
@@ -72,7 +72,7 @@ export function ChatInput({
         enterKeyHint="enter"
         disabled={isLoading}
         rows={1}
-        className="max-h-[min(12rem,calc(100dvh-300px))] min-h-9 resize-none border-0 bg-transparent px-0 py-1.5 text-base shadow-none placeholder:truncate focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="max-h-[min(12rem,calc(100cqh-8.5rem))] min-h-9 resize-none border-0 bg-transparent px-0 py-1.5 text-base shadow-none placeholder:truncate focus-visible:ring-0 focus-visible:ring-offset-0"
       />
       {isLoading ? (
         <Button
