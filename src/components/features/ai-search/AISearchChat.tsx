@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Trash2, Key } from "lucide-react";
@@ -133,12 +134,23 @@ export function AISearchChat({
   const isEmpty = messages.length === 0 && !currentAnswer && !isLoading;
   const keyLabel = apiKey ? t("arona.keyChange") : t("arona.keySet");
   const toolbarButton = "h-8 px-2 text-xs text-muted-foreground";
+  // A phone's toolbar has room for the icons alone; the label stays for screen readers.
+  const toolbarLabel = "max-sm:sr-only";
 
-  // The conversation between a toolbar and the input row, with no frame of its
-  // own, in a column narrow enough to read on a wide screen.
+  // One surface: a toolbar, the conversation, and the input row.
   return (
-    <div className="mx-auto flex h-full w-full max-w-3xl flex-col [container-type:size]">
-      <div className="flex items-center justify-end gap-1 pb-2">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card [container-type:size]">
+      <div className="flex items-center gap-1 border-b px-3 py-1.5">
+        <a
+          href="https://tinyclover.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mr-auto inline-flex shrink-0 items-center gap-1 text-[11px] whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
+        >
+          Powered by
+          <Image src="/tinyclover.svg" alt="" width={14} height={14} />
+          Tiny Clover
+        </a>
         <PyroxeneBadge />
         <Button
           variant="ghost"
@@ -147,7 +159,7 @@ export function AISearchChat({
           onClick={openApiKeyModal}
         >
           <Key className="h-4 w-4" />
-          {keyLabel}
+          <span className={toolbarLabel}>{keyLabel}</span>
         </Button>
         {messages.length > 0 && (
           <Button
@@ -157,12 +169,25 @@ export function AISearchChat({
             onClick={clearChat}
           >
             <Trash2 className="h-4 w-4" />
-            {t("arona.reset")}
+            <span className={toolbarLabel}>{t("arona.reset")}</span>
           </Button>
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto py-2" ref={scrollAreaRef}>
+      <div
+        className="flex-1 overflow-y-auto px-3 py-4 sm:px-5"
+        ref={scrollAreaRef}
+      >
+        <p className="mx-auto mb-4 w-fit max-w-full rounded-2xl bg-muted px-3 py-1 text-center text-[11px] text-muted-foreground">
+          {t("arona.notice")}{" "}
+          <Link
+            href="/legal/privacy"
+            prefetch={false}
+            className="underline underline-offset-2"
+          >
+            {t("arona.noticeLink")}
+          </Link>
+        </p>
         {isEmpty ? (
           <EmptyState />
         ) : (
@@ -178,7 +203,7 @@ export function AISearchChat({
         )}
       </div>
 
-      <div className="pt-2">
+      <div className="border-t p-2 sm:p-3">
         <ChatInput
           input={input}
           onInputChange={setInput}
@@ -188,25 +213,6 @@ export function AISearchChat({
           placeholder={t("arona.placeholder.ready")}
           submitLabel={t("home.ask.submit")}
         />
-        <p className="mt-1.5 px-1 text-[11px] leading-snug text-muted-foreground">
-          {t("arona.notice")}{" "}
-          <Link
-            href="/legal/privacy"
-            prefetch={false}
-            className="underline underline-offset-2"
-          >
-            {t("arona.noticeLink")}
-          </Link>
-          {" · "}Powered by{" "}
-          <a
-            href="https://tinyclover.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 transition-colors hover:text-foreground"
-          >
-            🍀 Tiny Clover
-          </a>
-        </p>
       </div>
 
       <ApiKeyModal
