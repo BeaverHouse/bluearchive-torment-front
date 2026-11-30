@@ -2,6 +2,17 @@
 
 Only what teachers need to know, recorded from October 2026.
 
+## 2026-11-30
+
+### Party Finder and Videos
+
+- Party Finder and the video list are now one page. Switch between the party and video tabs and search both with the same filter.
+- Videos are listed highest score first. A video in the ranking shows its rank; one outside it shows the rank it ties or the ranks it falls between.
+- Videos not checked yet are listed too. Their party appears once the check is done.
+- The Videos item in the sidebar opens the video tab of Party Finder.
+- On phones, the filter opens full screen.
+- The site design will keep changing, a little at a time.
+
 ## 2026-11-20
 
 ### Arona

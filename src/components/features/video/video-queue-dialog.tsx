@@ -33,7 +33,11 @@ export function VideoQueueDialog({ raids }: VideoQueueDialogProps) {
       const response = await getQueueStatus();
       setQueueItems(response.data.data);
     } catch (error) {
-      alert(error instanceof Error ? error.message : t("videoAnalysis.queue.fetchError"));
+      alert(
+        error instanceof Error
+          ? error.message
+          : t("videoAnalysis.queue.fetchError"),
+      );
     } finally {
       setLoading(false);
     }
@@ -74,11 +78,7 @@ export function VideoQueueDialog({ raids }: VideoQueueDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleFetchQueueStatus}
-        >
+        <Button variant="outline" size="sm" onClick={handleFetchQueueStatus}>
           <Clock className="h-4 w-4" />
           {t("videoAnalysis.queue.button")}
         </Button>
@@ -99,15 +99,21 @@ export function VideoQueueDialog({ raids }: VideoQueueDialogProps) {
             onClick={handleFetchQueueStatus}
             disabled={loading}
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
+            />
             {t("videoAnalysis.queue.refresh")}
           </Button>
         </div>
         <div className="space-y-4">
           {loading ? (
-            <div className="text-center py-8 text-muted-foreground">{t("videoAnalysis.queue.loading")}</div>
+            <div className="text-center py-8 text-muted-foreground">
+              {t("videoAnalysis.queue.loading")}
+            </div>
           ) : queueItems.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">{t("videoAnalysis.queue.empty")}</div>
+            <div className="text-center py-8 text-muted-foreground">
+              {t("videoAnalysis.queue.empty")}
+            </div>
           ) : (
             <div className="space-y-3 max-h-96 overflow-y-auto">
               {queueItems.map((item) => {
@@ -117,11 +123,16 @@ export function VideoQueueDialog({ raids }: VideoQueueDialogProps) {
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm font-medium">#{item.id}</span>
+                          <span className="text-sm font-medium">
+                            #{item.id}
+                          </span>
                           {getStatusBadge(item.status)}
                         </div>
                         <div className="text-sm text-muted-foreground mb-1">
-                          {t("videoAnalysis.queue.raidLabel").replace("{n}", getRaidName(item.raid_id))}
+                          {t("videoAnalysis.queue.raidLabel").replace(
+                            "{n}",
+                            getRaidName(item.raid_id),
+                          )}
                         </div>
                         <div className="text-xs text-muted-foreground truncate">
                           {urlPrefix}

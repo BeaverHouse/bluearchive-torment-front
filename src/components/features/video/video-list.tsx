@@ -7,7 +7,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Play, Calendar, Star, Award } from "lucide-react";
 import { VideoListItem, platformFromVideoId } from "@/types/video";
-import { useRaids, getRaidName as getLocalizedRaidName } from "@/hooks/use-raids";
+import {
+  useRaids,
+  getRaidName as getLocalizedRaidName,
+} from "@/hooks/use-raids";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
 
@@ -17,9 +20,9 @@ interface VideoListProps {
 
 // YouTube 썸네일 품질 fallback
 const YOUTUBE_THUMBNAIL_QUALITIES = [
-  'maxresdefault', // 1280x720 - 일부 영상에 없을 수 있음
-  'sddefault',     // 640x480 - 대부분 존재
-  'hqdefault',     // 480x360 - 거의 항상 존재
+  "maxresdefault", // 1280x720 - 일부 영상에 없을 수 있음
+  "sddefault", // 640x480 - 대부분 존재
+  "hqdefault", // 480x360 - 거의 항상 존재
 ] as const;
 
 function ThumbnailFallback() {
@@ -30,7 +33,13 @@ function ThumbnailFallback() {
   );
 }
 
-function YouTubeThumbnail({ videoId, title }: { videoId: string; title: string }) {
+function YouTubeThumbnail({
+  videoId,
+  title,
+}: {
+  videoId: string;
+  title: string;
+}) {
   const [qualityIndex, setQualityIndex] = useState(0);
   const [error, setError] = useState(false);
 
@@ -87,29 +96,53 @@ function BilibiliThumbnail({ url, title }: { url: string; title: string }) {
 // Prefer the backend platform field, but fall back to the id shape (BV-prefixed
 // = Bilibili) so a missing/legacy platform field can't make a Bilibili video try
 // to load a YouTube thumbnail.
-function VideoThumbnail({ video }: { video: VideoListItem }) {
+export function VideoThumbnail({ video }: { video: VideoListItem }) {
   const platform = video.platform ?? platformFromVideoId(video.video_id);
   if (platform === "bilibili") {
-    return <BilibiliThumbnail url={video.thumbnail_url ?? ""} title={video.title} />;
+    return (
+      <BilibiliThumbnail url={video.thumbnail_url ?? ""} title={video.title} />
+    );
   }
   return <YouTubeThumbnail videoId={video.video_id} title={video.title} />;
 }
 
-// PlatformBadge marks each card as YouTube or Bilibili using the brand icons in
-// /public. It sits in the top-right corner of the white card body.
-function PlatformBadge({ video }: { video: VideoListItem }) {
+// PlatformIcon marks a video as YouTube or Bilibili using the brand icons in
+// /public.
+export function PlatformIcon({
+  video,
+  className,
+}: {
+  video: VideoListItem;
+  className: string;
+}) {
   const isBilibili =
     (video.platform ?? platformFromVideoId(video.video_id)) === "bilibili";
   const src = isBilibili ? "/bilibili_icon.png" : "/youtube_icon.png";
   const label = isBilibili ? "Bilibili" : "YouTube";
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={label}
-      title={label}
-      className="absolute top-2 right-2 z-10 h-6 w-auto"
-    />
+    <img src={src} alt={label} title={label} className={className} />
+  );
+}
+
+// VerifyMark shows how far a video's party is checked: a star once it is
+// verified, an award at the level above. An unverified video has no mark.
+export function VerifyMark({
+  level,
+  className,
+}: {
+  level: number;
+  className?: string;
+}) {
+  if (level <= 0) return null;
+  const Icon = level === 1 ? Star : Award;
+  return (
+    <div
+      aria-hidden="true"
+      className={`rounded-full p-1 ${level === 1 ? "bg-orange-500" : "bg-yellow-500"} ${className ?? ""}`}
+    >
+      <Icon className="h-3 w-3 text-white" />
+    </div>
   );
 }
 
@@ -151,7 +184,10 @@ export function VideoList({ videos }: VideoListProps) {
                   </div>
                 </div>
                 <div className="p-3 flex-1 flex flex-col justify-between relative">
-                  <PlatformBadge video={video} />
+                  <PlatformIcon
+                    video={video}
+                    className="absolute top-2 right-2 z-10 h-6 w-auto"
+                  />
                   <div className="pr-7">
                     <h3 className="font-semibold text-card-foreground text-sm leading-tight line-clamp-1">
                       {video.title}
@@ -181,20 +217,10 @@ export function VideoList({ videos }: VideoListProps) {
                       </div>
                     )}
                   </div>
-                  {video.verify_level > 0 && (
-                    <div
-                      aria-hidden="true"
-                      className={`absolute right-1 bottom-1 rounded-full p-1 ${
-                        video.verify_level === 1 ? "bg-orange-500" : "bg-yellow-500"
-                      }`}
-                    >
-                      {video.verify_level === 1 ? (
-                        <Star className="h-3 w-3 text-white" />
-                      ) : (
-                        <Award className="h-3 w-3 text-white" />
-                      )}
-                    </div>
-                  )}
+                  <VerifyMark
+                    level={video.verify_level}
+                    className="absolute right-1 bottom-1"
+                  />
                 </div>
               </Card>
             </Link>

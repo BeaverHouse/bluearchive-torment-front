@@ -16,6 +16,7 @@ import { useTranslations } from "@/lib/i18n";
 import { FeedbackPanel } from "@/components/shared/feedback-form";
 import { submitVideoFeedback } from "@/lib/api";
 import { LOCAL_EDIT_ENABLED } from "@/constants/video-edit";
+import { VIDEO_LIST_URL } from "@/constants/video-list";
 
 interface VideoDetailProps {
   videos: VideoAnalysisData[];
@@ -149,7 +150,7 @@ export function VideoDetail({
   return (
     <div className="space-y-6 min-w-0">
       <div className="flex items-center">
-        <Link href="/video-analysis">
+        <Link href={VIDEO_LIST_URL}>
           <Button variant="ghost">
             <ArrowLeft className="h-4 w-4 mr-2" />
             {t("videoAnalysis.detail.back")}

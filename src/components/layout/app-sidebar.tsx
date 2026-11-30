@@ -5,12 +5,13 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Home,
-  Video,
   Calculator,
   ChevronDown,
   CircleHelp,
+  ClipboardCheck,
   Users,
   Search,
+  Video,
 } from "lucide-react";
 import {
   Sidebar,
@@ -30,6 +31,8 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useTranslations } from "@/lib/i18n";
+import { LOCAL_EDIT_ENABLED } from "@/constants/video-edit";
+import { VIDEO_LIST_URL } from "@/constants/video-list";
 
 type MenuItem = {
   titleKey: string;
@@ -43,14 +46,26 @@ const menuItems: MenuItem[] = [
   { titleKey: "nav.home", url: "/", icon: Home },
   { titleKey: "common.aronaArchive", url: "/guide", image: "/arona.webp" },
   { titleKey: "common.partyFinder", url: "/party", icon: Search },
+  { titleKey: "common.videos", url: VIDEO_LIST_URL, icon: Video },
   { titleKey: "common.students", url: "/students", icon: Users },
-  { titleKey: "common.videos", url: "/video-analysis", icon: Video },
   { titleKey: "common.siteGuide", url: "/help", icon: CircleHelp },
   {
     titleKey: "nav.calculator",
     icon: Calculator,
-    subItems: [{ titleKey: "common.scoreCalculator", url: "/calculator/score" }],
+    subItems: [
+      { titleKey: "common.scoreCalculator", url: "/calculator/score" },
+    ],
   },
+  // The review page exists only on a local server.
+  ...(LOCAL_EDIT_ENABLED
+    ? [
+        {
+          titleKey: "videoAnalysis.review.title",
+          url: "/video-analysis/review",
+          icon: ClipboardCheck,
+        },
+      ]
+    : []),
 ];
 
 export function AppSidebar() {
@@ -123,7 +138,15 @@ export function AppSidebar() {
                 const Icon = item.icon;
                 return (
                   <SidebarMenuItem key={item.titleKey}>
-                    <SidebarMenuButton asChild isActive={item.url === "/" ? pathname === "/" : pathname === item.url || pathname.startsWith(`${item.url}/`)}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={
+                        item.url === "/"
+                          ? pathname === "/"
+                          : pathname === item.url ||
+                            pathname.startsWith(`${item.url}/`)
+                      }
+                    >
                       <Link href={item.url!} onClick={handleMenuClick}>
                         {item.image ? (
                           <Image

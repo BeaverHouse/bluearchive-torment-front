@@ -15,16 +15,20 @@ import { Button } from "@/components/ui/button";
 import { AskArona } from "@/components/features/ai-search/AskArona";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
+import { VIDEO_LIST_URL } from "@/constants/video-list";
 
 type Feature = {
   titleKey: string;
   descKey: string;
   href: string;
-  feature: "party_search" | "total_analysis" | "video" | "arona" | "calculator" | "guide";
-} & (
-  | { icon: typeof Search }
-  | { image: string; badge: string }
-);
+  feature:
+    | "party_search"
+    | "total_analysis"
+    | "video"
+    | "arona"
+    | "calculator"
+    | "guide";
+} & ({ icon: typeof Search } | { image: string; badge: string });
 
 const features: Feature[] = [
   {
@@ -52,7 +56,7 @@ const features: Feature[] = [
   {
     titleKey: "common.videos",
     descKey: "home.video.desc",
-    href: "/video-analysis",
+    href: VIDEO_LIST_URL,
     feature: "video",
     icon: Video,
   },
@@ -72,7 +76,9 @@ export default function Home() {
     <div className="w-full max-w-4xl mx-auto">
       <div className="text-center mb-6">
         <h1 className="text-3xl sm:text-4xl font-bold mb-3">BA Torment</h1>
-        <p className="text-muted-foreground text-sm sm:text-base">{t("site.tagline")}</p>
+        <p className="text-muted-foreground text-sm sm:text-base">
+          {t("site.tagline")}
+        </p>
       </div>
 
       <AskArona />
@@ -100,9 +106,7 @@ export default function Home() {
                         className="rounded-full object-cover flex-shrink-0"
                       />
                     ) : (
-                      <div
-                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10"
-                      >
+                      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
                         <feature.icon className="h-5 w-5 text-primary" />
                       </div>
                     )}
@@ -115,7 +119,9 @@ export default function Home() {
                       )}
                     </CardTitle>
                   </div>
-                  <CardDescription className="mt-2">{t(feature.descKey)}</CardDescription>
+                  <CardDescription className="mt-2">
+                    {t(feature.descKey)}
+                  </CardDescription>
                 </CardHeader>
               </Card>
             </Link>
@@ -130,15 +136,23 @@ export default function Home() {
         >
           <div className="flex cursor-pointer items-center gap-3 rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 transition-colors hover:bg-primary/15">
             <Sprout className="h-5 w-5 shrink-0 text-primary" />
-            <span className="text-sm font-medium text-primary">{t("home.guide.question")}</span>
-            <span className="ml-auto text-xs text-primary/80">{t("home.guide.cta")}</span>
+            <span className="text-sm font-medium text-primary">
+              {t("home.guide.question")}
+            </span>
+            <span className="ml-auto text-xs text-primary/80">
+              {t("home.guide.cta")}
+            </span>
           </div>
         </Link>
       </div>
 
       <div className="mt-12 flex flex-col items-center gap-3 text-center">
         <SupportModal>
-          <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-1.5 text-muted-foreground hover:text-foreground"
+          >
             <Heart className="w-4 h-4 text-red-500" />
             {t("home.support")}
           </Button>

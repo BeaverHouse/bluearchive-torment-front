@@ -8,31 +8,49 @@ import type { MaxMissing, StarMatchPolicy } from "@/types/pool";
 import PoolEditorDialog from "./pool-editor-dialog";
 import { useTranslations } from "@/lib/i18n";
 
-const POLICY_OPTIONS: { value: StarMatchPolicy; labelKey: string; hintKey: string }[] =
-  [
-    {
-      value: "exact",
-      labelKey: "pool.filter.policy.exact",
-      hintKey: "pool.filter.policy.exactHint",
-    },
-    {
-      value: "atLeast",
-      labelKey: "pool.filter.policy.atLeast",
-      hintKey: "pool.filter.policy.atLeastHint",
-    },
-    {
-      value: "any",
-      labelKey: "pool.filter.policy.any",
-      hintKey: "pool.filter.policy.anyHint",
-    },
-  ];
+const POLICY_OPTIONS: {
+  value: StarMatchPolicy;
+  labelKey: string;
+  hintKey: string;
+}[] = [
+  {
+    value: "exact",
+    labelKey: "pool.filter.policy.exact",
+    hintKey: "pool.filter.policy.exactHint",
+  },
+  {
+    value: "atLeast",
+    labelKey: "pool.filter.policy.atLeast",
+    hintKey: "pool.filter.policy.atLeastHint",
+  },
+  {
+    value: "any",
+    labelKey: "pool.filter.policy.any",
+    hintKey: "pool.filter.policy.anyHint",
+  },
+];
 
-const MAX_MISSING_OPTIONS: { value: MaxMissing; labelKey: string; hintKey: string }[] =
-  [
-    { value: 0, labelKey: "pool.filter.maxMissing.0", hintKey: "pool.filter.maxMissing.0hint" },
-    { value: 1, labelKey: "pool.filter.maxMissing.1", hintKey: "pool.filter.maxMissing.1hint" },
-    { value: 2, labelKey: "pool.filter.maxMissing.2", hintKey: "pool.filter.maxMissing.2hint" },
-  ];
+const MAX_MISSING_OPTIONS: {
+  value: MaxMissing;
+  labelKey: string;
+  hintKey: string;
+}[] = [
+  {
+    value: 0,
+    labelKey: "pool.filter.maxMissing.0",
+    hintKey: "pool.filter.maxMissing.0hint",
+  },
+  {
+    value: 1,
+    labelKey: "pool.filter.maxMissing.1",
+    hintKey: "pool.filter.maxMissing.1hint",
+  },
+  {
+    value: 2,
+    labelKey: "pool.filter.maxMissing.2",
+    hintKey: "pool.filter.maxMissing.2hint",
+  },
+];
 
 interface PoolFilterToggleProps {
   highUsageStudentIds?: ReadonlySet<number>;
@@ -55,11 +73,13 @@ export default function PoolFilterToggle({
   const { policy, maxMissing } = filter;
 
   return (
-    <div className="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+    <div className="mb-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <span className="flex items-center gap-2 text-sm font-medium">
           {t("pool.title")}
-          <Badge variant="secondary">{t("pool.filter.ownedCount").replace("{n}", String(ownedCount))}</Badge>
+          <Badge variant="secondary">
+            {t("pool.filter.ownedCount").replace("{n}", String(ownedCount))}
+          </Badge>
         </span>
         <Button
           type="button"
@@ -95,7 +115,9 @@ export default function PoolFilterToggle({
             ))}
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
-            <span className="text-xs text-muted-foreground mr-1">{t("pool.filter.missingAllowed")}</span>
+            <span className="text-xs text-muted-foreground mr-1">
+              {t("pool.filter.missingAllowed")}
+            </span>
             {MAX_MISSING_OPTIONS.map((opt) => (
               <Button
                 key={opt.value}

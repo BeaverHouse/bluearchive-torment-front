@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils";
 
 interface PartyCardProps {
   rank: number;
+  /** Shown in the rank's place, for a party a video holds. */
+  rankLabel?: string;
   value: number;
   valueSuffix: string;
   parties: number[][];
@@ -31,8 +33,35 @@ interface PartyCardProps {
   embedded?: boolean;
 }
 
+// The card's rank, or the label in its place, and how many students the pool lacks.
+function StandingBadges({
+  rank,
+  rankLabel,
+  missingCodes,
+}: Pick<PartyCardProps, "rank" | "rankLabel" | "missingCodes">) {
+  const { t } = useTranslations();
+  const rankText =
+    rankLabel ??
+    (rank > 0 ? t("common.rank").replace("{n}", String(rank)) : "");
+  return (
+    <div className="flex items-center gap-2">
+      {rankText && (
+        <Badge variant="outline" className="font-medium">
+          {rankText}
+        </Badge>
+      )}
+      {missingCodes && missingCodes.size > 0 && (
+        <Badge variant="destructive" className="font-medium">
+          {t("party.party.missing").replace("{n}", String(missingCodes.size))}
+        </Badge>
+      )}
+    </div>
+  );
+}
+
 const PartyCard: React.FC<PartyCardProps> = ({
   rank,
+  rankLabel,
   value,
   valueSuffix,
   parties,
@@ -47,7 +76,7 @@ const PartyCard: React.FC<PartyCardProps> = ({
   const { t } = useTranslations();
   const matchedSet = React.useMemo(
     () => new Set(matchedSubPartyIndexes ?? []),
-    [matchedSubPartyIndexes]
+    [matchedSubPartyIndexes],
   );
   const handleVideoClick = React.useCallback(() => {
     if (video_id && raid_id) {
@@ -72,18 +101,11 @@ const PartyCard: React.FC<PartyCardProps> = ({
     >
       <CardContent className={embedded ? "px-0" : "px-2"}>
         <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            {rank > 0 && (
-              <Badge variant="outline" className="font-medium">
-                {t("common.rank").replace("{n}", String(rank))}
-              </Badge>
-            )}
-            {missingCodes && missingCodes.size > 0 && (
-              <Badge variant="destructive" className="font-medium">
-                {t("party.party.missing").replace("{n}", String(missingCodes.size))}
-              </Badge>
-            )}
-          </div>
+          <StandingBadges
+            rank={rank}
+            rankLabel={rankLabel}
+            missingCodes={missingCodes}
+          />
           <div className="text-right flex items-center gap-2">
             <div className="flex items-center gap-1">
               <div className="text-lg font-bold text-sky-500">{value}</div>
