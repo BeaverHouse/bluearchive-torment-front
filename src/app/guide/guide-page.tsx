@@ -51,7 +51,10 @@ function GuideContent() {
     if (!panels) return;
     const fit = () => {
       const top = panels.getBoundingClientRect().top + window.scrollY;
-      panels.style.height = `${Math.max(window.innerHeight - top - 16, 160)}px`;
+      const rem = parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+      );
+      panels.style.height = `${Math.max(window.innerHeight - top - 16, 10 * rem)}px`;
     };
     fit();
     const observer = new ResizeObserver(fit);
