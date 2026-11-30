@@ -43,13 +43,15 @@ function GuideContent() {
 
   // The panels fill the screen below whatever stands above them, the update
   // banner included, and follow it as the banner closes or a keyboard opens.
+  // Never below 10rem, where the chat's toolbar and message box still fit;
+  // the panels size from this height, so a CSS min-height would not reach them.
   const panelsRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const panels = panelsRef.current;
     if (!panels) return;
     const fit = () => {
       const top = panels.getBoundingClientRect().top + window.scrollY;
-      panels.style.height = `${window.innerHeight - top - 16}px`;
+      panels.style.height = `${Math.max(window.innerHeight - top - 16, 160)}px`;
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -120,7 +122,7 @@ function GuideContent() {
 
       <div
         ref={panelsRef}
-        className="min-h-40 lg:grid lg:min-h-[420px] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6"
+        className="lg:grid lg:min-h-[420px] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6"
       >
         <aside
           role="tabpanel"
