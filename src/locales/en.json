@@ -1,7 +1,7 @@
 {
   "announce.close": "Close",
-  "announce.item.1": "Arona reads student names and conditions more accurately, and looks up nicknames missing from the records on the web.",
-  "announce.item.2": "Questions and answers with Arona are now stored to improve quality. The Privacy Policy has been updated.",
+  "announce.item.1": "Party Finder and the video list are now one page. You can see where each video ranks, and videos not checked yet.",
+  "announce.item.2": "The site design will keep changing, a little at a time.",
   "announce.release": "See the release notes",
   "announce.update": "Update",
   "apiKey.desc.line1": "Chatting with ARONA requires a Google Gemini API key.",
