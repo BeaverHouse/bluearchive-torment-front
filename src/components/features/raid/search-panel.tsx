@@ -93,8 +93,11 @@ export function SearchPanel({
           <ContextHelp
             label={t("common.contextHelp")}
             title={t("party.help.filter.title")}
-            items={
-              usesStudentLists
+            items={[
+              t("party.help.mode.filter"),
+              t("party.help.mode.pool"),
+              t("party.help.mode.single"),
+              ...(usesStudentLists
                 ? [
                     t("party.help.filter.include"),
                     t("party.help.filter.exclude"),
@@ -105,8 +108,8 @@ export function SearchPanel({
                     t("party.help.filter.scoreMove"),
                     t("party.help.filter.assist"),
                     t("party.help.filter.duplicate"),
-                  ]
-            }
+                  ]),
+            ]}
           />
           {usesStudentLists && (
             <PresetPopover
@@ -135,19 +138,17 @@ export function SearchPanel({
           </Button>
         </div>
       </div>
-      <div className="rounded-xl border bg-card p-3 shadow-sm">
-        <SearchModeSelector />
-        {children}
-        <PartyFilter
-          filters={filters}
-          onFilterChange={onFilterChange}
-          showYoutubeOnly
-          hideIncludeExclude={!usesStudentLists}
-          {...filterProps}
-        />
-        <div className="mt-4 border-t pt-3">
-          <ScoreJump onJump={onScoreJump} />
-        </div>
+      <SearchModeSelector />
+      {children}
+      <PartyFilter
+        filters={filters}
+        onFilterChange={onFilterChange}
+        showYoutubeOnly
+        hideIncludeExclude={!usesStudentLists}
+        {...filterProps}
+      />
+      <div className="mt-4 border-t pt-3">
+        <ScoreJump onJump={onScoreJump} />
       </div>
     </div>
   );

@@ -177,7 +177,7 @@ function ModeUI({
   }
   if (searchMode === "single") {
     return (
-      <div className="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+      <div className="mb-4">
         <ComboSelector />
       </div>
     );
@@ -279,7 +279,8 @@ function FilterDialog({
           {activeCount > 0 && <Badge variant="secondary">{activeCount}</Badge>}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto pt-10">
+      {/* A phone gets the whole screen, so no page shows around the conditions. */}
+      <DialogContent className="max-h-[90vh] overflow-y-auto pt-10 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:border-0">
         <DialogTitle className="sr-only">
           {t("party.search.filter")}
         </DialogTitle>
