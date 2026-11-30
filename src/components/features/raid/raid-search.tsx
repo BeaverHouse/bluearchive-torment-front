@@ -256,6 +256,8 @@ function ResultListSwitch({
   );
 }
 
+const CONDITIONS_OPEN_STATE = "partySearchConditionsOpen";
+
 // The search conditions behind a button, for a screen without room for the rail.
 function FilterDialog({
   activeCount,
@@ -266,17 +268,22 @@ function FilterDialog({
 }) {
   const { t } = useTranslations();
   const [open, setOpen] = useState(false);
-  // Back closes the conditions instead of leaving the page: opening adds a
-  // history entry, and every close goes back over it.
+  // Back closes the conditions instead of leaving the page, and forward opens
+  // them again: opening adds a history entry, and every close goes back over it.
   useEffect(() => {
-    if (!open) return;
-    const close = () => setOpen(false);
-    window.addEventListener("popstate", close);
-    return () => window.removeEventListener("popstate", close);
-  }, [open]);
+    const sync = () =>
+      setOpen(window.history.state?.[CONDITIONS_OPEN_STATE] === true);
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
   const changeOpen = (next: boolean) => {
     if (!next) return window.history.back();
-    window.history.pushState(null, "", window.location.href);
+    window.history.pushState(
+      { ...window.history.state, [CONDITIONS_OPEN_STATE]: true },
+      "",
+      window.location.href,
+    );
     setOpen(true);
   };
   return (
