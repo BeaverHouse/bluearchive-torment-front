@@ -1,7 +1,7 @@
 {
   "announce.close": "Close",
-  "announce.item.1": "Party Finder and the video list are now one page. You can see where each video ranks, and videos not checked yet.",
-  "announce.item.2": "The site design will keep changing, a little at a time.",
+  "announce.item.1": "On phones, the page buttons had moved under the list. They are back above it.",
+  "announce.item.2": "The page buttons stay in view at the top while you scroll the list.",
   "announce.release": "See the release notes",
   "announce.update": "Update",
   "apiKey.desc.line1": "Chatting with ARONA requires a Google Gemini API key.",

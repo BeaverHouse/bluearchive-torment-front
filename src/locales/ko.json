@@ -1,7 +1,7 @@
 {
   "announce.close": "닫기",
-  "announce.item.1": "파티 찾기와 영상 목록을 하나로 합쳤어요. 영상의 등수와 확인 전인 영상도 볼 수 있어요.",
-  "announce.item.2": "앞으로 사이트 디자인을 조금씩 바꿔 나갈 예정이에요.",
+  "announce.item.1": "휴대폰에서 목록 아래로 내려갔던 페이지 이동 버튼을 다시 목록 위로 되돌렸어요.",
+  "announce.item.2": "페이지 이동 버튼이 스크롤을 내려도 화면 위쪽에 계속 보여요.",
   "announce.release": "릴리스 노트 보기",
   "announce.update": "Update",
   "apiKey.desc.line1": "아로나와 대화하려면 Google Gemini API 키가 필요해요.",

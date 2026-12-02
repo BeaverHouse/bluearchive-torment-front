@@ -1,7 +1,7 @@
 {
   "announce.close": "关闭",
-  "announce.item.1": "队伍查找和视频列表合并为一页。可以看到视频的排名，也能看到尚未确认的视频。",
-  "announce.item.2": "今后会逐步调整网站设计。",
+  "announce.item.1": "手机上移到列表下方的翻页按钮已恢复到列表上方。",
+  "announce.item.2": "向下滚动时，翻页按钮会一直显示在页面上方。",
   "announce.release": "查看更新日志",
   "announce.update": "更新",
   "apiKey.desc.line1": "与阿罗娜对话需要 Google Gemini API 密钥。",

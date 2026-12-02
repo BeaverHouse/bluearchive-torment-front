@@ -2,6 +2,13 @@
 
 Only what teachers need to know, recorded from October 2026.
 
+## 2026-12-02
+
+### Party Finder and Videos
+
+- On phones, the page buttons had moved under the list. They are back above it.
+- The page buttons stay in view at the top while you scroll the list.
+
 ## 2026-11-30
 
 ### Party Finder and Videos
