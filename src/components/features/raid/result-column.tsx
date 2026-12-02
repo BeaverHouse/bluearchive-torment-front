@@ -27,8 +27,7 @@ interface ResultColumnProps {
 /**
  * The search results. Parties and videos both show through it, so either list
  * has its switch on the left, its one pagination on the right and its cards
- * below. On a phone the pagination moves under the cards, so the cards start
- * right under the switch.
+ * below. On a phone the pagination takes its own row, still above the cards.
  */
 export function ResultColumn({
   heading,
@@ -42,9 +41,9 @@ export function ResultColumn({
   children,
 }: ResultColumnProps) {
   return (
-    <section className="grid min-w-0 text-left [grid-template-areas:'head'_'note'_'body'_'pager'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'head_pager'_'note_note'_'body_body']">
+    <section className="grid min-w-0 text-left [grid-template-areas:'head'_'pager'_'note'_'body'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'head_pager'_'note_note'_'body_body']">
       <div className={`${COLUMN_HEADER} [grid-area:head]`}>{heading}</div>
-      <div className="mb-4 [grid-area:pager] max-lg:mt-2">
+      <div className="mb-4 [grid-area:pager]">
         <Pagination
           currentPage={page}
           totalItems={total}
