@@ -21,9 +21,9 @@ export function TrustFooter({
   const { t } = useTranslations();
 
   return (
-    <div className="mt-10 space-y-4 rounded-2xl border bg-muted/30 p-5 text-sm">
+    <div className="mt-10 space-y-4 border-t border-rule pt-5 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-700 dark:bg-sky-950 dark:text-sky-300">
+        <span className="ba-tag gap-1.5">
           <Sparkles className="h-3.5 w-3.5" />
           {t("wiki.trust.aiBadge")}
         </span>
@@ -45,7 +45,7 @@ export function TrustFooter({
         </div>
       )}
 
-      <div className="grid gap-3 border-t pt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+      <div className="grid gap-3 border-t border-rule pt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <FeedbackForm
           placeholder={t("feedback.wikiPlaceholder")}
           onSubmit={(input) => submitWikiFeedback({ slug, ...input })}
@@ -53,7 +53,8 @@ export function TrustFooter({
         {askAronaQuery && (
           <Link
             href={`/arona?q=${encodeURIComponent(askAronaQuery)}`}
-            className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 font-medium text-primary transition hover:bg-primary/15"
+            data-tone="primary"
+            className="ba-key w-fit"
           >
             <MessageCircle className="h-4 w-4" />
             {t("common.askArona")}

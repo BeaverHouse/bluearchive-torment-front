@@ -78,9 +78,11 @@ export function StarDistChart({ characterData }: StarDistChartProps) {
 
   if (chartData.length === 0) {
     return (
-      <Card className="md:flex-1 flex flex-col w-full max-w-full overflow-hidden rounded-2xl shadow-sm h-full">
+      <Card className="md:flex-1 flex flex-col w-full max-w-full overflow-hidden h-full">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm">{t("totalAnalysis.starDist.title")}</CardTitle>
+          <CardTitle className="text-sm">
+            {t("totalAnalysis.starDist.title")}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-[200px] text-muted-foreground">
@@ -92,7 +94,7 @@ export function StarDistChart({ characterData }: StarDistChartProps) {
   }
 
   return (
-    <Card className="md:flex-1 flex flex-col max-w-full overflow-hidden rounded-2xl shadow-sm h-full">
+    <Card className="md:flex-1 flex flex-col max-w-full overflow-hidden h-full">
       <CardHeader className="pb-1 px-3">
         <CardTitle className="text-sm flex items-center justify-between">
           <span>{t("totalAnalysis.starDist.title")}</span>
@@ -138,7 +140,12 @@ export function StarDistChart({ characterData }: StarDistChartProps) {
                           {data.name}
                         </p>
                         <p className="text-popover-foreground">
-                          {data.value}% ({t("totalAnalysis.starDist.persons").replace("{n}", data.count.toLocaleString())})
+                          {data.value}% (
+                          {t("totalAnalysis.starDist.persons").replace(
+                            "{n}",
+                            data.count.toLocaleString(),
+                          )}
+                          )
                         </p>
                       </div>
                     );

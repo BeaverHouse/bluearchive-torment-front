@@ -96,11 +96,11 @@ export function Pagination({
   return (
     <div className="flex items-center justify-center gap-4">
       <Button
-        variant="outline"
-        size="sm"
+        variant="secondary"
+        size="icon"
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
         disabled={currentPage === 1}
-        className="h-8 w-8 p-0 rounded-full"
+        className="size-8"
       >
         <ChevronLeft className="h-4 w-4" />
       </Button>
@@ -118,11 +118,11 @@ export function Pagination({
         <span className="text-sm">/ {totalPages}</span>
       </div>
       <Button
-        variant="outline"
-        size="sm"
+        variant="secondary"
+        size="icon"
         onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
         disabled={currentPage >= totalPages}
-        className="h-8 w-8 p-0 rounded-full"
+        className="size-8"
       >
         <ChevronRight className="h-4 w-4" />
       </Button>

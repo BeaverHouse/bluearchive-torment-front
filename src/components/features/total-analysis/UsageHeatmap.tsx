@@ -2,7 +2,12 @@
 
 import { useMemo } from "react";
 import { CharacterAnalysis, RaidAnalysis } from "@/types/total-analysis";
-import { categorizeAssault, ALL_BOSSES, bossDisplayName, subtypeDisplayName } from "@/utils/total-analysis";
+import {
+  categorizeAssault,
+  ALL_BOSSES,
+  bossDisplayName,
+  subtypeDisplayName,
+} from "@/utils/total-analysis";
 import { useRaids } from "@/hooks/use-raids";
 import { useTranslations } from "@/lib/i18n";
 import { getRaidName } from "@/hooks/use-raids";
@@ -55,7 +60,9 @@ export function UsageHeatmap({
       if (!boss || !subcategory) return;
 
       const raidInfo = raids.find((r) => r.id === history.raidId);
-      const raidName = raidInfo ? getRaidName(raidInfo, locale) : history.raidId;
+      const raidName = raidInfo
+        ? getRaidName(raidInfo, locale)
+        : history.raidId;
 
       // 대결전인지 총력전인지 구분
       const isRaid = history.raidId.startsWith("3S");
@@ -149,7 +156,7 @@ export function UsageHeatmap({
 
   // 퍼센트 기준으로 색상 결정
   const getColor = (percent: number, isValid: boolean) => {
-    if (!isValid) return "bg-gray-100 dark:bg-gray-800 opacity-20";
+    if (!isValid) return "bg-muted opacity-20";
     if (percent === 0) return "bg-muted";
     if (percent < 1) return "bg-green-100 dark:bg-green-950";
     if (percent < 10) return "bg-green-200 dark:bg-green-900";
@@ -169,7 +176,7 @@ export function UsageHeatmap({
   ];
 
   return (
-    <Card className="max-w-full overflow-hidden rounded-2xl shadow-sm">
+    <Card className="max-w-full overflow-hidden">
       <CardHeader className="pb-1 px-2 sm:px-3">
         <CardTitle className="text-sm sm:text-base">
           {t("totalAnalysis.usageHeatmap.title")}
@@ -221,25 +228,33 @@ export function UsageHeatmap({
                           {isValid && data && (
                             <TooltipContent>
                               <p className="font-medium">
-                                {bossDisplayName(boss, t)} {subtypeDisplayName(colType, t)}
+                                {bossDisplayName(boss, t)}{" "}
+                                {subtypeDisplayName(colType, t)}
                               </p>
                               {colType === "LUNATIC" ? (
                                 <>
                                   <p>
-                                    {t("totalAnalysis.usageHeatmap.usageCount")}:{" "}
-                                    {data.lunaticUserCount.toLocaleString()}
+                                    {t("totalAnalysis.usageHeatmap.usageCount")}
+                                    : {data.lunaticUserCount.toLocaleString()}
                                   </p>
                                   <p>
-                                    {t("totalAnalysis.usageHeatmap.clearCount")}:{" "}
+                                    {t("totalAnalysis.usageHeatmap.clearCount")}
+                                    :{" "}
                                     {(
                                       lunaticClearMap.get(data.raidId) || 0
                                     ).toLocaleString()}
                                   </p>
                                 </>
                               ) : (
-                                <p>{t("totalAnalysis.usageHeatmap.usageCount")}: {data.userCount.toLocaleString()}</p>
+                                <p>
+                                  {t("totalAnalysis.usageHeatmap.usageCount")}:{" "}
+                                  {data.userCount.toLocaleString()}
+                                </p>
                               )}
-                              <p>{t("totalAnalysis.usageHeatmap.usageRate")}: {percent.toFixed(1)}%</p>
+                              <p>
+                                {t("totalAnalysis.usageHeatmap.usageRate")}:{" "}
+                                {percent.toFixed(1)}%
+                              </p>
                               <p className="text-xs text-muted-foreground mt-1">
                                 {data.raidName.replace(
                                   /^(총력전|대결전)\s+/,

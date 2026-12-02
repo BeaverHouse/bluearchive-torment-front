@@ -24,7 +24,7 @@ export function AronaMessage({
         alt=""
         width={36}
         height={36}
-        className="size-9 shrink-0 rounded-full bg-sky-100 object-cover"
+        className="size-9 shrink-0 rounded-full bg-muted object-cover"
       />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <span className="text-xs font-semibold text-muted-foreground">

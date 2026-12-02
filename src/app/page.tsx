@@ -2,13 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Search, Users, Video, Calculator, Sprout, Heart } from "lucide-react";
 import { SupportModal } from "@/components/common/support-modal";
 import { Button } from "@/components/ui/button";
@@ -83,7 +76,7 @@ export default function Home() {
 
       <AskArona />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 px-2 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((feature) => {
           const title = t(feature.titleKey);
           return (
@@ -93,58 +86,42 @@ export default function Home() {
               onClick={() =>
                 trackEvent("home_feature_click", { feature: feature.feature })
               }
+              className="ba-way"
             >
-              <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer hover:border-primary/50">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-3">
-                    {"image" in feature ? (
-                      <Image
-                        src={feature.image}
-                        alt={title}
-                        width={40}
-                        height={40}
-                        className="rounded-full object-cover flex-shrink-0"
-                      />
-                    ) : (
-                      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                        <feature.icon className="h-5 w-5 text-primary" />
-                      </div>
-                    )}
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      {title}
-                      {"badge" in feature && (
-                        <Badge variant="secondary" className="text-xs">
-                          {feature.badge}
-                        </Badge>
-                      )}
-                    </CardTitle>
-                  </div>
-                  <CardDescription className="mt-2">
-                    {t(feature.descKey)}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+              {"image" in feature ? (
+                <Image
+                  src={feature.image}
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="row-span-2 rounded-full object-cover"
+                />
+              ) : (
+                <feature.icon />
+              )}
+              <b className="flex items-center gap-2">
+                {title}
+                {"badge" in feature && (
+                  <span className="ba-tag">{feature.badge}</span>
+                )}
+              </b>
+              <span className="text-sm text-muted-foreground">
+                {t(feature.descKey)}
+              </span>
             </Link>
           );
         })}
       </div>
 
-      <div className="mt-4">
-        <Link
-          href="/guide/guides/beginner"
-          onClick={() => trackEvent("home_feature_click", { feature: "guide" })}
-        >
-          <div className="flex cursor-pointer items-center gap-3 rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 transition-colors hover:bg-primary/15">
-            <Sprout className="h-5 w-5 shrink-0 text-primary" />
-            <span className="text-sm font-medium text-primary">
-              {t("home.guide.question")}
-            </span>
-            <span className="ml-auto text-xs text-primary/80">
-              {t("home.guide.cta")}
-            </span>
-          </div>
-        </Link>
-      </div>
+      <Link
+        href="/guide/guides/beginner"
+        onClick={() => trackEvent("home_feature_click", { feature: "guide" })}
+        className="ba-notice mt-4 w-full px-4 py-3 text-sm text-foreground"
+      >
+        <Sprout />
+        <p className="font-medium">{t("home.guide.question")}</p>
+        <span className="ba-link text-xs">{t("home.guide.cta")}</span>
+      </Link>
 
       <div className="mt-12 flex flex-col items-center gap-3 text-center">
         <SupportModal>

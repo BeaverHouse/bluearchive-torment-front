@@ -33,7 +33,7 @@ export function PlatinumStats({
   // 사용 가능한 rank 목록
   const rankOptions = useMemo(
     () => platinumCuts.map((cut) => cut.rank).sort((a, b) => a - b),
-    [platinumCuts]
+    [platinumCuts],
   );
 
   // 기본값: 20000등 (있으면), 없으면 첫 번째
@@ -43,19 +43,17 @@ export function PlatinumStats({
   // 선택된 rank의 컷 데이터
   const selectedCut = platinumCuts.find((cut) => cut.rank === selectedRank);
   const selectedPartCut = partPlatinumCuts?.find(
-    (cut) => cut.rank === selectedRank
+    (cut) => cut.rank === selectedRank,
   );
 
   const isHighClearRate = clearPercent > 50;
 
   return (
     <CardWrapper
-      className={`border-l-4 mx-0 gap-3 ${
-        isHighClearRate
-          ? "border-l-amber-400 dark:border-l-amber-700/70"
-          : "border-l-sky-500"
+      className={`grid gap-3 border-l-4 pl-3 ${
+        isHighClearRate ? "border-l-mark" : "border-l-primary"
       }`}
-      icon={<Trophy className="h-5 w-5 text-sky-500" />}
+      icon={<Trophy className="h-5 w-5 text-primary" />}
       title="Platinum"
     >
       <div className="space-y-2 px-2">
@@ -66,9 +64,9 @@ export function PlatinumStats({
           </span>
           <div className="text-right">
             <div
-              className={`text-lg font-bold ${
+              className={`font-heading inline-block text-lg ${
                 isHighClearRate
-                  ? "text-amber-600 dark:text-amber-300"
+                  ? "rounded-sm bg-mark px-1 text-mark-foreground"
                   : ""
               }`}
             >
@@ -77,7 +75,10 @@ export function PlatinumStats({
             </div>
             {lunaticClearPercent !== undefined && lunaticClearPercent > 0 && (
               <div className="text-xs text-muted-foreground">
-                {t("party.summary.platinum.lunatic").replace("{n}", lunaticClearPercent.toFixed(2))}
+                {t("party.summary.platinum.lunatic").replace(
+                  "{n}",
+                  lunaticClearPercent.toFixed(2),
+                )}
               </div>
             )}
           </div>
@@ -96,7 +97,10 @@ export function PlatinumStats({
               <SelectContent className="min-w-0 w-[115px]">
                 {rankOptions.map((rank) => (
                   <SelectItem key={rank} value={rank.toString()}>
-                    {t("party.summary.platinum.rank").replace("{n}", rank.toLocaleString())}
+                    {t("party.summary.platinum.rank").replace(
+                      "{n}",
+                      rank.toLocaleString(),
+                    )}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -104,13 +108,16 @@ export function PlatinumStats({
 
             <div className="text-right">
               {selectedCut && (
-                <div className="text-lg font-bold text-sky-600 dark:text-sky-400">
+                <div className="font-heading text-lg text-primary">
                   {selectedCut.score.toLocaleString()}
                 </div>
               )}
               {selectedPartCut && (
-                <div className="text-xs font-semibold text-amber-600 dark:text-amber-500">
-                  {t("party.summary.platinum.subscore").replace("{n}", selectedPartCut.score.toLocaleString())}
+                <div className="text-xs font-semibold text-muted-foreground">
+                  {t("party.summary.platinum.subscore").replace(
+                    "{n}",
+                    selectedPartCut.score.toLocaleString(),
+                  )}
                 </div>
               )}
             </div>

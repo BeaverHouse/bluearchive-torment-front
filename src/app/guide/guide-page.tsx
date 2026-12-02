@@ -74,10 +74,10 @@ function GuideContent() {
           alt="ARONA"
           width={44}
           height={44}
-          className="size-11 shrink-0 rounded-full bg-sky-100"
+          className="size-11 shrink-0 rounded-full bg-muted"
         />
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-bold sm:text-2xl">
+          <h1 className="ba-heading inline text-xl sm:text-2xl">
             {t("common.aronaArchive")}
           </h1>
           <p className="hidden text-sm text-muted-foreground sm:block">
@@ -89,21 +89,16 @@ function GuideContent() {
       <div
         role="tablist"
         aria-label={t("common.aronaArchive")}
-        className="mb-3 grid grid-cols-2 rounded-lg bg-muted p-1 lg:hidden"
+        className="ba-tabs mb-3 lg:hidden"
       >
         <button
           type="button"
           role="tab"
           aria-selected={view === "ask"}
           onClick={() => setView("ask")}
-          className={cn(
-            "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium transition-colors sm:text-sm",
-            view === "ask"
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground",
-          )}
+          className="ba-tab text-xs sm:text-sm"
         >
-          <MessageCircle className="h-4 w-4" />
+          <MessageCircle />
           {t("guide.tab.ask")}
         </button>
         <button
@@ -111,14 +106,9 @@ function GuideContent() {
           role="tab"
           aria-selected={view === "records"}
           onClick={() => setView("records")}
-          className={cn(
-            "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium transition-colors sm:text-sm",
-            view === "records"
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground",
-          )}
+          className="ba-tab text-xs sm:text-sm"
         >
-          <BookOpen className="h-4 w-4" />
+          <BookOpen />
           {t("guide.tab.records")}
         </button>
       </div>
@@ -136,7 +126,7 @@ function GuideContent() {
         >
           <div className="mb-4 hidden items-center gap-2 lg:flex">
             <BookOpen className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-semibold">{t("guide.tab.records")}</h2>
+            <h2 className="text-sm">{t("guide.tab.records")}</h2>
           </div>
           <p className="mb-4 text-sm text-muted-foreground lg:hidden">
             {t("guide.records.subtitle")}

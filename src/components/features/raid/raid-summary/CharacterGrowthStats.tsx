@@ -20,25 +20,30 @@ export function CharacterGrowthStats({
   studentSearchMap,
 }: CharacterGrowthStatsProps) {
   const { t } = useTranslations();
-  const [selectedCharacter, setSelectedCharacter] = useState<number | null>(null);
+  const [selectedCharacter, setSelectedCharacter] = useState<number | null>(
+    null,
+  );
 
   const characterOptions = Object.keys(filters).map((key) => ({
     value: Number(key),
     label: studentsMap[key] || `Character ${key}`,
   }));
 
-  const characterData = selectedCharacter !== null ? filters[selectedCharacter] : null;
+  const characterData =
+    selectedCharacter !== null ? filters[selectedCharacter] : null;
 
   return (
     <CardWrapper
-      icon={<ChartNoAxesColumn className="h-5 w-5 text-sky-500" />}
+      icon={<ChartNoAxesColumn className="h-5 w-5 text-primary" />}
       title={t("party.summary.growth.title")}
     >
       <div className="mb-4">
         <SearchableSelect
           options={characterOptions}
           value={selectedCharacter?.toString() || ""}
-          onValueChange={(value) => setSelectedCharacter(value ? Number(value) : null)}
+          onValueChange={(value) =>
+            setSelectedCharacter(value ? Number(value) : null)
+          }
           placeholder={t("party.summary.growth.placeholder")}
           className="w-full max-w-sm"
           studentSearchMap={studentSearchMap}
@@ -51,29 +56,31 @@ export function CharacterGrowthStats({
             const sum = Object.values(characterData).reduce((s, c) => s + c, 0);
             const percent = (count / sum) * 100;
             const maxPercent = Math.max(
-              ...Object.values(characterData).map((c) => (c / sum) * 100)
+              ...Object.values(characterData).map((c) => (c / sum) * 100),
             );
 
             return (
               <div key={idx} className="space-y-1">
                 <div className="flex justify-between items-center">
                   <span
-                    className={`font-medium text-sm ${percent > 20 ? "text-red-600" : ""}`}
+                    className={`font-medium text-sm ${percent > 20 ? "text-destructive" : ""}`}
                   >
                     {t(categoryMap[gradeKey])}
                   </span>
                   <span
                     className={`text-xs ${
-                      percent > 20 ? "text-red-600 font-bold" : "text-muted-foreground"
+                      percent > 20
+                        ? "text-destructive font-bold"
+                        : "text-muted-foreground"
                     }`}
                   >
                     {count} ({percent.toFixed(2)}%)
                   </span>
                 </div>
-                <div className="relative h-4 bg-gray-200 rounded overflow-hidden">
+                <div className="relative h-4 bg-muted rounded-sm overflow-hidden">
                   <div
-                    className={`absolute top-0 left-0 h-full flex items-center justify-center text-white text-xs font-medium transition-all ${
-                      percent > 20 ? "bg-red-500" : "bg-sky-500"
+                    className={`absolute top-0 left-0 h-full flex items-center justify-center text-primary-foreground text-xs font-medium transition-all ${
+                      percent > 20 ? "bg-destructive" : "bg-primary"
                     }`}
                     style={{ width: `${(percent / maxPercent) * 100}%` }}
                   >

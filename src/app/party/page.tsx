@@ -23,9 +23,6 @@ import { RecentVideos } from "@/components/features/video/recent-videos";
 import { RESULT_LIST_PARAM } from "@/constants/video-list";
 import type { ResultList } from "@/components/features/raid/raid-search";
 
-const TAB =
-  "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground";
-
 // The raid select's choice for every raid's newest videos instead of one raid.
 const RECENT_VIDEOS = "all";
 
@@ -215,17 +212,11 @@ export default function PartyPage() {
         />
         {view === "tabs" && (
           <TabsList
-            className={`grid h-10 w-full grid-cols-3 rounded-xl bg-primary/10 p-1 ${isWide ? "sm:w-80" : "sm:flex-1"}`}
+            className={`grid w-full grid-cols-3 ${isWide ? "sm:w-80" : "sm:flex-1"}`}
           >
-            <TabsTrigger value="search" className={TAB}>
-              {t("party.tab.search")}
-            </TabsTrigger>
-            <TabsTrigger value="summary" className={TAB}>
-              {t("party.tab.summary")}
-            </TabsTrigger>
-            <TabsTrigger value="trends" className={TAB}>
-              {t("party.tab.trends")}
-            </TabsTrigger>
+            <TabsTrigger value="search">{t("party.tab.search")}</TabsTrigger>
+            <TabsTrigger value="summary">{t("party.tab.summary")}</TabsTrigger>
+            <TabsTrigger value="trends">{t("party.tab.trends")}</TabsTrigger>
           </TabsList>
         )}
       </div>

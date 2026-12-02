@@ -36,7 +36,7 @@ export default function StudentsPage() {
       }))
       .filter((s) => !q || s.name.toLowerCase().includes(q));
     list.sort((a, b) =>
-      sort === "name" ? a.name.localeCompare(b.name, "ko") : a.rank - b.rank
+      sort === "name" ? a.name.localeCompare(b.name, "ko") : a.rank - b.rank,
     );
     return list;
   }, [data, studentsMap, query, sort]);
@@ -51,8 +51,10 @@ export default function StudentsPage() {
 
   return (
     <div className="mx-auto max-w-5xl py-4 sm:px-4 sm:py-6">
-      <h1 className="text-2xl font-bold">{t("common.students")}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t("students.subtitle")}</p>
+      <h1 className="ba-heading inline text-2xl">{t("common.students")}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {t("students.subtitle")}
+      </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <Input
@@ -72,17 +74,19 @@ export default function StudentsPage() {
         </Select>
       </div>
 
-      <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+      <div className="ba-sheet mt-6 grid grid-cols-3 gap-2 p-2 sm:grid-cols-4 md:grid-cols-6">
         {students.map((s) => (
           <Link
             key={s.id}
             href={`/students/${s.id}`}
-            className="group flex flex-col items-center gap-1.5 rounded-xl p-2 transition-colors hover:bg-muted/60"
+            className="group flex flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-muted/60"
           >
-            <div className="overflow-hidden rounded-xl ring-1 ring-transparent transition-all group-hover:ring-primary/40 group-hover:shadow-md">
+            <div className="ba-frame">
               <StudentImage code={s.id} size={72} />
             </div>
-            <span className="w-full truncate text-center text-xs font-medium">{s.name}</span>
+            <span className="font-heading w-full truncate text-center text-xs">
+              {s.name}
+            </span>
           </Link>
         ))}
       </div>

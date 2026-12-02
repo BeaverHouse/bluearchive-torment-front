@@ -38,14 +38,10 @@ export default function SearchModeSelector() {
     >
       <TabsList
         aria-label={t("party.help.mode.title")}
-        className="grid h-10 w-full grid-cols-3 border border-primary/20 bg-primary/5"
+        className="grid w-full grid-cols-3"
       >
         {MODES.map((m) => (
-          <TabsTrigger
-            key={m.value}
-            value={m.value}
-            className="data-[state=active]:border-primary/50 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm dark:data-[state=active]:border-primary/60 dark:data-[state=active]:bg-background dark:data-[state=active]:text-primary"
-          >
+          <TabsTrigger key={m.value} value={m.value}>
             {t(m.tkey)}
           </TabsTrigger>
         ))}

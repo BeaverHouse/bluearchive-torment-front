@@ -13,15 +13,12 @@ import {
   Search,
   Copy,
   Check,
-  ChevronRight,
   ChevronDown,
   Star,
   Award,
 } from "lucide-react";
 import { Youtube } from "@/components/ui/brand-icons";
 import { VideoIcon } from "@radix-ui/react-icons";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   CharTableType,
   EssentialCharacter,
@@ -70,6 +67,17 @@ const SECTION_LABELS: Record<SectionId, string> = {
   character_details: "party.summary.charDetails",
 };
 
+// Where a section stands on a wide window: the key characters run beside the
+// top parties and the party ratio, and everything else spans both columns.
+const SECTION_PLACE: Record<SectionId, string> = {
+  platinum_stats: "lg:col-span-2",
+  key_characters: "lg:row-span-2",
+  top_5_party: "lg:col-start-2",
+  party_composition: "lg:col-start-2",
+  special_clears: "lg:col-span-2",
+  character_details: "lg:col-span-2",
+};
+
 function SummarySection({
   section,
   children,
@@ -79,7 +87,11 @@ function SummarySection({
 }) {
   const ref = useSectionView("summary_section_view", section);
   return (
-    <div id={section} className="scroll-mt-28" ref={ref}>
+    <div
+      id={section}
+      className={`scroll-mt-28 ${SECTION_PLACE[section]}`}
+      ref={ref}
+    >
       {children}
     </div>
   );
@@ -100,31 +112,14 @@ function CollapsibleCard({
   children: React.ReactNode;
   defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
   return (
-    <Card className="mx-0 my-2 gap-3">
-      <CardHeader className="px-3 sm:px-6">
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          className="flex w-full items-center justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-        >
-          <CardTitle className="flex items-center gap-2">
-            {icon}
-            {title}
-          </CardTitle>
-          <ChevronDown
-            className={`h-4 w-4 text-muted-foreground transition-transform ${
-              open ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-      </CardHeader>
-      {open && (
-        <CardContent className="px-3 py-1 sm:px-6">{children}</CardContent>
-      )}
-    </Card>
+    <details className="ba-fold" open={defaultOpen}>
+      <summary>
+        {icon}
+        <b>{title}</b>
+      </summary>
+      <div>{children}</div>
+    </details>
   );
 }
 
@@ -180,7 +175,7 @@ function SummaryNav({
   }, [active]);
 
   return (
-    <nav className="sticky top-14 z-30 -mx-4 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b">
+    <nav className="sticky top-14 z-30 -mx-4 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 border-b">
       <div className="max-w-[800px] mx-auto px-4">
         <div
           ref={navRef}
@@ -200,7 +195,7 @@ function SummaryNav({
               }
               className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                 id === active
-                  ? "bg-sky-500 text-white"
+                  ? "bg-slab text-mark"
                   : "bg-muted text-muted-foreground hover:bg-muted/80"
               }`}
             >
@@ -251,9 +246,9 @@ function SearchKeywordCard({ keyword }: { keyword: string }) {
   };
 
   return (
-    <div className="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+    <div className="mb-4 border-b border-rule pb-4">
       <div className="flex items-center gap-2 mb-2">
-        <Search className="h-4 w-4 text-sky-500" />
+        <Search className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium">{t("party.summary.search")}</span>
       </div>
       <code
@@ -266,7 +261,7 @@ function SearchKeywordCard({ keyword }: { keyword: string }) {
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="secondary"
           onClick={handleCopyKeyword}
           className="flex-1 gap-1"
         >
@@ -286,7 +281,8 @@ function SearchKeywordCard({ keyword }: { keyword: string }) {
           <Button
             type="button"
             size="sm"
-            className="w-full gap-1 border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/45 dark:text-rose-200 dark:hover:bg-rose-950/70"
+            variant="secondary"
+            className="w-full gap-1 text-destructive"
           >
             <Youtube className="h-4 w-4" />
             <span>YouTube</span>
@@ -305,20 +301,13 @@ function VideoLinkButton() {
     <button
       type="button"
       onClick={() => setPartyTab("search")}
-      className="group w-full rounded-lg border-2 border-sky-500 bg-sky-500/5 hover:bg-sky-500/10 transition-colors p-4 text-left flex items-center gap-3"
+      className="ba-way w-full text-left"
     >
-      <div className="rounded-full bg-sky-500 p-2 shrink-0">
-        <VideoIcon className="h-5 w-5 text-white" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="text-base font-semibold text-sky-700 dark:text-sky-300">
-          {t("party.summary.videoLink")}
-        </div>
-        <div className="text-xs text-muted-foreground mt-0.5">
-          {t("party.summary.videoLinkDesc")}
-        </div>
-      </div>
-      <ChevronRight className="h-5 w-5 text-sky-500 shrink-0 group-hover:translate-x-1 transition-transform" />
+      <VideoIcon />
+      <b>{t("party.summary.videoLink")}</b>
+      <span className="text-xs text-muted-foreground">
+        {t("party.summary.videoLinkDesc")}
+      </span>
     </button>
   );
 }
@@ -360,7 +349,7 @@ function EssentialGrid({
   studentsMap: StudentsMap;
 }) {
   return (
-    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+    <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-4">
       {characters.map((char) => (
         <div
           key={char.studentId}
@@ -375,7 +364,7 @@ function EssentialGrid({
           <span className="text-xs font-medium truncate w-full text-center">
             {getCharacterName(char.studentId, studentsMap)}
           </span>
-          <span className="text-xs font-bold text-sky-600 dark:text-sky-400">
+          <span className="text-xs font-bold text-primary">
             {(char.ratio * 100).toFixed(1)}%
           </span>
         </div>
@@ -393,7 +382,7 @@ function HighImpactList({
 }) {
   const { t } = useTranslations();
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-1 lg:gap-0">
       {characters.map((char) => (
         <div
           key={char.studentId}
@@ -437,7 +426,7 @@ function CharRow({ char }: { char: CharTableType }) {
       </Link>
       <div className="flex-1 min-w-0">
         <div className="font-bold text-sm truncate">{char.name}</div>
-        <div className="text-sm font-bold text-sky-600 dark:text-sky-400">
+        <div className="text-sm font-bold text-primary">
           {char.percent.toFixed(1)}%
         </div>
       </div>
@@ -450,7 +439,7 @@ function AssistsList({ assists }: { assists: CharTableType[] }) {
   const [showAll, setShowAll] = useState(false);
   return (
     <div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-1 lg:gap-0">
         {assists.slice(0, 3).map((char) => (
           <CharRow key={char.studentId} char={char} />
         ))}
@@ -460,7 +449,7 @@ function AssistsList({ assists }: { assists: CharTableType[] }) {
           <button
             type="button"
             onClick={() => setShowAll(!showAll)}
-            className="flex items-center gap-1 text-xs text-sky-600 dark:text-sky-400 mt-3 hover:underline"
+            className="flex items-center gap-1 text-xs text-primary mt-3 hover:underline"
           >
             <ChevronDown
               className={`h-3 w-3 transition-transform ${showAll ? "rotate-180" : ""}`}
@@ -473,7 +462,7 @@ function AssistsList({ assists }: { assists: CharTableType[] }) {
                 )}
           </button>
           {showAll && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2">
+            <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-1 lg:gap-0">
               {assists.slice(3).map((char) => (
                 <CharRow key={char.studentId} char={char} />
               ))}
@@ -534,39 +523,22 @@ function KeyCharacters({
     });
   }
 
-  // One panel shows alone; more become tabs, each with its description.
+  // One panel shows alone; more show together, each under its name and description.
   const body =
-    panels.length === 1 ? (
-      panels[0].content
-    ) : (
-      <Tabs defaultValue={panels[0].value} className="w-full">
-        <TabsList
-          className={`grid w-full ${panels.length === 3 ? "grid-cols-3" : "grid-cols-2"} mb-3`}
-        >
-          {panels.map((panel) => (
-            <TabsTrigger
-              key={panel.value}
-              value={panel.value}
-              className="text-xs sm:text-sm"
-            >
-              {panel.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {panels.map((panel) => (
-          <TabsContent key={panel.value} value={panel.value}>
-            <p className="text-xs text-muted-foreground mb-3">
-              {t(panel.descKey)}
-            </p>
+    panels.length === 1
+      ? panels[0].content
+      : panels.map((panel) => (
+          <div key={panel.value} className="ba-group">
+            <h3 className="ba-label text-left">
+              {panel.label} · {t(panel.descKey)}
+            </h3>
             {panel.content}
-          </TabsContent>
-        ))}
-      </Tabs>
-    );
+          </div>
+        ));
 
   return (
     <CardWrapper
-      icon={<Star className="h-5 w-5 text-sky-500" />}
+      icon={<Star className="h-5 w-5 text-primary" />}
       title={t("party.summary.keyChars")}
     >
       {body}
@@ -587,7 +559,7 @@ function TopParties({ top5Partys = [] }: { top5Partys?: [string, number][] }) {
   const { t } = useTranslations();
   return (
     <CardWrapper
-      icon={<Users className="h-5 w-5 text-sky-500" />}
+      icon={<Users className="h-5 w-5 text-primary" />}
       title={t("party.summary.top5")}
       description={t("party.summary.charNoteWeapon")}
     >
@@ -647,13 +619,13 @@ function SpecialClears({
   const { t } = useTranslations();
   return (
     <CollapsibleCard
-      icon={<Award className="h-5 w-5 text-sky-500" />}
+      icon={<Award className="h-5 w-5 text-primary" />}
       title={t("party.summary.specialClears")}
     >
       <div className="space-y-4">
         {minUEUser && (
           <SpecialClear
-            icon={<Target className="h-4 w-4 text-sky-500" />}
+            icon={<Target className="h-4 w-4 text-primary" />}
             title={t("party.summary.minUe.title")}
             note={t("party.summary.minUe.desc").replace(
               "{n}",
@@ -664,7 +636,7 @@ function SpecialClears({
         )}
         {maxPartyUser && (
           <SpecialClear
-            icon={<Users className="h-4 w-4 text-sky-500" />}
+            icon={<Users className="h-4 w-4 text-primary" />}
             title={t("party.summary.maxParty.title")}
             note={t("party.summary.maxParty.desc").replace(
               "{n}",
@@ -689,7 +661,7 @@ function CharacterDetails({
   const clearCount = data.clearCount || 0;
   return (
     <CollapsibleCard
-      icon={<TrendingUp className="h-5 w-5 text-sky-500" />}
+      icon={<TrendingUp className="h-5 w-5 text-primary" />}
       title={t("party.summary.charDetails")}
     >
       <div className="space-y-6">
@@ -800,15 +772,16 @@ function SummaryBody({
   };
 
   return (
-    <div className="container mx-auto py-4 sm:py-8 max-w-7xl">
+    <div className="ba-file container mx-auto max-w-7xl px-4 pb-6">
+      <span className="ba-tabmark">COMBAT REPORT</span>
       <SummaryNav sections={sections} t={t} />
 
-      <div className="mb-4">
+      <div className="my-4 px-2">
         {searchKeyword && <SearchKeywordCard keyword={searchKeyword} />}
         <VideoLinkButton />
       </div>
 
-      <div className="space-y-4">
+      <div className="ba-columns text-left">
         {sections.map((section) => (
           <SummarySection key={section} section={section}>
             {content[section]}
@@ -894,7 +867,7 @@ const RaidSummary = ({
   if (!summaryQuery.data || !filterQuery.data) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900" />
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-foreground" />
       </div>
     );
   }

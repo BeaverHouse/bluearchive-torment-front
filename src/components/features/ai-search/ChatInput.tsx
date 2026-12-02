@@ -77,19 +77,19 @@ export function ChatInput({
       {isLoading ? (
         <Button
           type="button"
-          size="icon"
+          variant="ghost"
           onClick={onStop}
-          className="size-9 shrink-0 rounded-full"
+          className="ba-send rounded-full p-0"
         >
           <Square className="h-3.5 w-3.5 fill-current" />
         </Button>
       ) : (
         <Button
           type="submit"
-          size="icon"
+          variant="ghost"
           disabled={!input.trim()}
           aria-label={submitLabel}
-          className="size-9 shrink-0 rounded-full bg-momo-sensei text-white hover:bg-momo-sensei/90"
+          className="ba-send rounded-full p-0 hover:bg-momo-sensei/90 hover:text-white"
         >
           <ArrowUp className="h-4 w-4" />
         </Button>

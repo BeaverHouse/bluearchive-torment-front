@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, Search, Sprout, Swords, LineChart, Wrench } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Search,
+  Sprout,
+  Swords,
+  LineChart,
+  Wrench,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
@@ -24,7 +32,8 @@ interface HubEntry extends WikiIndexEntry {
   cat: Cat;
 }
 
-const isBasicGuide = (slug: string) => slug.startsWith("guides/") && !isBuildNote(slug);
+const isBasicGuide = (slug: string) =>
+  slug.startsWith("guides/") && !isBuildNote(slug);
 
 function categorize(slug: string): Cat | null {
   if (isRaidGuide(slug)) return "raids";
@@ -57,25 +66,28 @@ export function WikiHub({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     let alive = true;
-    getWikiIndexEntries((slug) => categorize(slug) !== null).then(async (list) => {
-      const resolved = await Promise.all(
-        list.map(async (e) => {
-          const cat = categorize(e.slug)!;
-          const doc = await getWikiDoc(e.slug);
-          const title = doc?.frontmatter.title ?? e.title.replace(/\.md$/, "");
-          const reportSummary =
-            doc && isSeasonReport(e.slug)
-              ? aronaSeasonLine(doc.body) || firstParagraph(doc.body)
-              : "";
-          const summary =
-            reportSummary ||
-            (doc && cat === "raids" ? raidGuideSummary(doc.body) : "") ||
-            e.summary;
-          return { ...e, cat, title, summary };
-        })
-      );
-      if (alive) setEntries(resolved);
-    });
+    getWikiIndexEntries((slug) => categorize(slug) !== null).then(
+      async (list) => {
+        const resolved = await Promise.all(
+          list.map(async (e) => {
+            const cat = categorize(e.slug)!;
+            const doc = await getWikiDoc(e.slug);
+            const title =
+              doc?.frontmatter.title ?? e.title.replace(/\.md$/, "");
+            const reportSummary =
+              doc && isSeasonReport(e.slug)
+                ? aronaSeasonLine(doc.body) || firstParagraph(doc.body)
+                : "";
+            const summary =
+              reportSummary ||
+              (doc && cat === "raids" ? raidGuideSummary(doc.body) : "") ||
+              e.summary;
+            return { ...e, cat, title, summary };
+          }),
+        );
+        if (alive) setEntries(resolved);
+      },
+    );
     return () => {
       alive = false;
     };
@@ -90,10 +102,12 @@ export function WikiHub({ compact = false }: { compact?: boolean }) {
         items: entries.filter(
           (e) =>
             e.cat === key &&
-            (!q || e.title.toLowerCase().includes(q) || e.summary.toLowerCase().includes(q))
+            (!q ||
+              e.title.toLowerCase().includes(q) ||
+              e.summary.toLowerCase().includes(q)),
         ),
       })).filter((g) => g.items.length > 0),
-    [entries, q]
+    [entries, q],
   );
 
   return (
@@ -109,7 +123,9 @@ export function WikiHub({ compact = false }: { compact?: boolean }) {
       </div>
 
       {entries.length > 0 && groups.length === 0 ? (
-        <p className="py-16 text-center text-sm text-muted-foreground">{t("guide.empty")}</p>
+        <p className="py-16 text-center text-sm text-muted-foreground">
+          {t("guide.empty")}
+        </p>
       ) : (
         <div className="space-y-2">
           {groups.map(({ key, icon: Icon, items }) => {
@@ -121,26 +137,36 @@ export function WikiHub({ compact = false }: { compact?: boolean }) {
                   type="button"
                   aria-expanded={expanded}
                   aria-controls={listId}
-                  onClick={() => setOpen((prev) => ({ ...prev, [key]: !prev[key] }))}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-sky-900 transition-colors hover:bg-sky-100/70 dark:text-sky-100 dark:hover:bg-sky-900/40"
+                  onClick={() =>
+                    setOpen((prev) => ({ ...prev, [key]: !prev[key] }))
+                  }
+                  className="font-heading flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted"
                 >
-                  <Icon className="h-4 w-4 text-sky-500" />
+                  <Icon className="h-4 w-4 text-primary" />
                   {t(`guide.section.${key}`)}
-                  <span className="text-xs font-normal text-muted-foreground">{items.length}</span>
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {items.length}
+                  </span>
                   <ChevronDown
                     className={cn(
                       "ml-auto h-4 w-4 text-muted-foreground transition-transform",
-                      expanded && "rotate-180"
+                      expanded && "rotate-180",
                     )}
                   />
                 </button>
                 {expanded && (
-                  <ul id={listId} className={cn("mt-1 grid gap-1.5", !compact && "sm:grid-cols-2")}>
+                  <ul
+                    id={listId}
+                    className={cn(
+                      "mt-1 grid gap-1.5",
+                      !compact && "sm:grid-cols-2",
+                    )}
+                  >
                     {items.map((e) => (
                       <li key={e.slug}>
                         <Link
                           href={`/guide/${e.slug}`}
-                          className="group flex items-center gap-3 rounded-lg border border-l-4 border-sky-100 border-l-sky-300 bg-card px-3 py-2 transition-all hover:border-sky-300 hover:border-l-sky-500 hover:shadow-sm dark:border-sky-900 dark:border-l-sky-700"
+                          className="ba-sheet group flex items-center gap-3 border-l-4 border-l-primary px-3 py-2"
                         >
                           <div className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold group-hover:text-primary">

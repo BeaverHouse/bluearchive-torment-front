@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus, X } from "lucide-react";
@@ -17,7 +22,15 @@ import { parseTimeToSeconds, formatSecondsToTime } from "@/utils/time";
 import { useTranslations } from "@/lib/i18n";
 import { ContextHelp } from "@/components/common/context-help";
 
-type Difficulty = "normal" | "hard" | "veryHard" | "hardcore" | "extreme" | "insane" | "torment" | "lunatic";
+type Difficulty =
+  | "normal"
+  | "hard"
+  | "veryHard"
+  | "hardcore"
+  | "extreme"
+  | "insane"
+  | "torment"
+  | "lunatic";
 type TimeLimit = "3min" | "4min" | "4min30s";
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
@@ -52,7 +65,11 @@ function getBaseScore(difficulty: Difficulty, timeLimit: TimeLimit): number {
 }
 
 // 시간으로 점수 계산
-function calculateScoreFromTime(timeSeconds: number, difficulty: Difficulty, timeLimit: TimeLimit): number {
+function calculateScoreFromTime(
+  timeSeconds: number,
+  difficulty: Difficulty,
+  timeLimit: TimeLimit,
+): number {
   if (timeSeconds > MAX_TIME_SECONDS) return 0;
 
   const baseScore = getBaseScore(difficulty, timeLimit);
@@ -63,7 +80,11 @@ function calculateScoreFromTime(timeSeconds: number, difficulty: Difficulty, tim
 }
 
 // 점수로 시간 계산
-function calculateTimeFromScore(score: number, difficulty: Difficulty, timeLimit: TimeLimit): number {
+function calculateTimeFromScore(
+  score: number,
+  difficulty: Difficulty,
+  timeLimit: TimeLimit,
+): number {
   const baseScore = getBaseScore(difficulty, timeLimit);
   const timeBonus = scoreInfo[difficulty].timeBonus;
   const timeSeconds = MAX_TIME_SECONDS - (score - baseScore) / timeBonus;
@@ -104,87 +125,103 @@ export function RaidScoreCalculator() {
 
   const removeItem = (id: number) => {
     if (items.length <= 1) return;
-    setItems(items.filter(item => item.id !== id));
+    setItems(items.filter((item) => item.id !== id));
   };
 
   const updateDifficulty = (id: number, difficulty: Difficulty) => {
-    setItems(items.map(item => {
-      if (item.id === id) {
-        // 난이도가 변경되면 입력값 초기화
-        return {
-          ...item,
-          difficulty,
-          timeInput: "",
-          scoreInput: "",
-          calculatedTime: "",
-          calculatedScore: "",
-        };
-      }
-      return item;
-    }));
+    setItems(
+      items.map((item) => {
+        if (item.id === id) {
+          // 난이도가 변경되면 입력값 초기화
+          return {
+            ...item,
+            difficulty,
+            timeInput: "",
+            scoreInput: "",
+            calculatedTime: "",
+            calculatedScore: "",
+          };
+        }
+        return item;
+      }),
+    );
   };
 
   const updateTimeLimit = (id: number, timeLimit: TimeLimit) => {
-    setItems(items.map(item => {
-      if (item.id === id) {
-        // 시간 제한이 변경되면 입력값 초기화
-        return {
-          ...item,
-          timeLimit,
-          timeInput: "",
-          scoreInput: "",
-          calculatedTime: "",
-          calculatedScore: "",
-        };
-      }
-      return item;
-    }));
+    setItems(
+      items.map((item) => {
+        if (item.id === id) {
+          // 시간 제한이 변경되면 입력값 초기화
+          return {
+            ...item,
+            timeLimit,
+            timeInput: "",
+            scoreInput: "",
+            calculatedTime: "",
+            calculatedScore: "",
+          };
+        }
+        return item;
+      }),
+    );
   };
 
   const updateTime = (id: number, timeInput: string) => {
-    setItems(items.map(item => {
-      if (item.id === id) {
-        const seconds = parseTimeToSeconds(timeInput);
-        let scoreInput = "";
+    setItems(
+      items.map((item) => {
+        if (item.id === id) {
+          const seconds = parseTimeToSeconds(timeInput);
+          let scoreInput = "";
 
-        if (seconds !== null) {
-          const score = calculateScoreFromTime(seconds, item.difficulty, item.timeLimit);
-          scoreInput = score.toString();
+          if (seconds !== null) {
+            const score = calculateScoreFromTime(
+              seconds,
+              item.difficulty,
+              item.timeLimit,
+            );
+            scoreInput = score.toString();
+          }
+
+          return {
+            ...item,
+            timeInput,
+            scoreInput,
+            calculatedScore: "",
+            calculatedTime: "",
+          };
         }
-
-        return {
-          ...item,
-          timeInput,
-          scoreInput,
-          calculatedScore: "",
-          calculatedTime: "",
-        };
-      }
-      return item;
-    }));
+        return item;
+      }),
+    );
   };
 
   const updateScore = (id: number, scoreInput: string) => {
-    setItems(items.map(item => {
-      if (item.id === id) {
-        const score = parseInt(scoreInput);
-        let timeInput = "";
+    setItems(
+      items.map((item) => {
+        if (item.id === id) {
+          const score = parseInt(scoreInput);
+          let timeInput = "";
 
-        if (!isNaN(score)) {
-          const seconds = calculateTimeFromScore(score, item.difficulty, item.timeLimit);
-          timeInput = formatSecondsToTime(seconds);
+          if (!isNaN(score)) {
+            const seconds = calculateTimeFromScore(
+              score,
+              item.difficulty,
+              item.timeLimit,
+            );
+            timeInput = formatSecondsToTime(seconds);
+          }
+
+          return {
+            ...item,
+            scoreInput,
+            timeInput,
+            calculatedTime: "",
+            calculatedScore: "",
+          };
         }
-
-        return {
-          ...item,
-          scoreInput,
-          timeInput,
-          calculatedTime: "",
-          calculatedScore: "",
-        };
-      }
-      return item;
-    }));
+        return item;
+      }),
+    );
   };
 
   // 총 점수 계산
@@ -201,7 +238,7 @@ export function RaidScoreCalculator() {
   const totalScore = getTotalScore();
 
   return (
-    <Card>
+    <section className="ba-sheet flex flex-col gap-6 py-6">
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -223,7 +260,9 @@ export function RaidScoreCalculator() {
           </div>
           {totalScore > 0 && (
             <div className="text-left sm:text-right">
-              <div className="text-sm text-muted-foreground">{t("calc.totalScore")}</div>
+              <div className="text-sm text-muted-foreground">
+                {t("calc.totalScore")}
+              </div>
               <div className="text-2xl font-bold text-primary">
                 {totalScore.toLocaleString()}
               </div>
@@ -233,10 +272,15 @@ export function RaidScoreCalculator() {
       </CardHeader>
       <CardContent className="space-y-4">
         {items.map((item, index) => (
-          <Card key={item.id} className="relative">
+          <div
+            key={item.id}
+            className="relative flex flex-col gap-6 rounded-sm bg-strip py-6"
+          >
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">{t("calc.itemTitle").replace("{n}", String(index + 1))}</CardTitle>
+                <CardTitle className="text-lg">
+                  {t("calc.itemTitle").replace("{n}", String(index + 1))}
+                </CardTitle>
                 {items.length > 1 && (
                   <Button
                     variant="ghost"
@@ -252,10 +296,14 @@ export function RaidScoreCalculator() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium mb-2 block">{t("calc.field.difficulty")}</label>
+                  <label className="text-sm font-medium mb-2 block">
+                    {t("calc.field.difficulty")}
+                  </label>
                   <Select
                     value={item.difficulty}
-                    onValueChange={(value) => updateDifficulty(item.id, value as Difficulty)}
+                    onValueChange={(value) =>
+                      updateDifficulty(item.id, value as Difficulty)
+                    }
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -271,18 +319,28 @@ export function RaidScoreCalculator() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">{t("calc.field.timeLimit")}</label>
+                  <label className="text-sm font-medium mb-2 block">
+                    {t("calc.field.timeLimit")}
+                  </label>
                   <Select
                     value={item.timeLimit}
-                    onValueChange={(value) => updateTimeLimit(item.id, value as TimeLimit)}
+                    onValueChange={(value) =>
+                      updateTimeLimit(item.id, value as TimeLimit)
+                    }
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="3min">{t("calc.timeLimit.3min")}</SelectItem>
-                      <SelectItem value="4min">{t("calc.timeLimit.4min")}</SelectItem>
-                      <SelectItem value="4min30s">{t("calc.timeLimit.4min30s")}</SelectItem>
+                      <SelectItem value="3min">
+                        {t("calc.timeLimit.3min")}
+                      </SelectItem>
+                      <SelectItem value="4min">
+                        {t("calc.timeLimit.4min")}
+                      </SelectItem>
+                      <SelectItem value="4min30s">
+                        {t("calc.timeLimit.4min30s")}
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -290,7 +348,9 @@ export function RaidScoreCalculator() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium mb-2 block">{t("calc.field.timeInput")}</label>
+                  <label className="text-sm font-medium mb-2 block">
+                    {t("calc.field.timeInput")}
+                  </label>
                   <Input
                     placeholder={t("calc.placeholder.time")}
                     value={item.timeInput}
@@ -300,7 +360,9 @@ export function RaidScoreCalculator() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">{t("common.score")}</label>
+                  <label className="text-sm font-medium mb-2 block">
+                    {t("common.score")}
+                  </label>
                   <Input
                     type="number"
                     placeholder={t("calc.placeholder.scoreRaid")}
@@ -313,14 +375,23 @@ export function RaidScoreCalculator() {
 
               <div className="pt-2 border-t space-y-1">
                 <p className="text-xs text-muted-foreground">
-                  {t("calc.raid.baseScore").replace("{n}", getBaseScore(item.difficulty, item.timeLimit).toLocaleString())}
+                  {t("calc.raid.baseScore").replace(
+                    "{n}",
+                    getBaseScore(
+                      item.difficulty,
+                      item.timeLimit,
+                    ).toLocaleString(),
+                  )}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {t("calc.raid.timeBonus").replace("{n}", scoreInfo[item.difficulty].timeBonus.toLocaleString())}
+                  {t("calc.raid.timeBonus").replace(
+                    "{n}",
+                    scoreInfo[item.difficulty].timeBonus.toLocaleString(),
+                  )}
                 </p>
               </div>
             </CardContent>
-          </Card>
+          </div>
         ))}
 
         {items.length < 3 && (
@@ -330,6 +401,6 @@ export function RaidScoreCalculator() {
           </Button>
         )}
       </CardContent>
-    </Card>
+    </section>
   );
 }

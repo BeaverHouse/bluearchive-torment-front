@@ -1,0 +1,67 @@
+/* Generated from design-systems/systems/batorment/platforms/web/styles/globals.css. */
+@import "tailwindcss";
+/* In Tailwind's components layer, so a utility on one element still wins over its part. */
+@import "./components.css" layer(components);
+/* tokens.json generates this file with every color and size. */
+@import "../../../public/design/tokens.css";
+
+/* The game's face for the Korean server, for headings, names, numbers and keys. */
+@font-face {
+  font-family: "GyeonggiTitle";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GyeonggiTitleM.woff")
+    format("woff");
+  font-display: swap;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-title);
+  }
+}
+
+/* The names Tailwind and the site's controls ask for, given the system's values. Yellow is the
+   system's accent and marks one thing in view, so a control's hover takes the muted fill and
+   yellow goes by the name mark. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--strip);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--key-edge);
+  --color-ring: var(--primary);
+  --color-mark: var(--accent);
+  --color-mark-foreground: var(--accent-foreground);
+  --color-slab: var(--slab);
+  --color-slab-foreground: var(--slab-foreground);
+  --color-strip: var(--strip);
+  --color-rule: var(--rule);
+  --color-momo-student: var(--talk-student);
+  --color-momo-sensei: var(--talk-sensei);
+  --color-sidebar: var(--card);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-accent: var(--muted);
+  --color-sidebar-accent-foreground: var(--foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--primary);
+  --radius-sm: var(--radius-tile);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-panel);
+  --radius-xl: var(--radius-panel);
+  --font-heading: var(--font-title);
+}

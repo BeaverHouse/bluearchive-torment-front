@@ -27,8 +27,8 @@ const YOUTUBE_THUMBNAIL_QUALITIES = [
 
 function ThumbnailFallback() {
   return (
-    <div className="w-full h-full flex items-center justify-center bg-gray-300 dark:bg-gray-700">
-      <Play className="h-16 w-16 text-gray-400" />
+    <div className="w-full h-full flex items-center justify-center bg-muted">
+      <Play className="h-16 w-16 text-muted-foreground" />
     </div>
   );
 }
@@ -177,7 +177,7 @@ export function VideoList({ videos }: VideoListProps) {
               }
             >
               <Card className="cursor-pointer hover:shadow-lg transition-shadow bg-card border-border h-full flex flex-col overflow-hidden p-0">
-                <div className="relative aspect-video bg-gray-200 overflow-hidden">
+                <div className="relative aspect-video bg-muted overflow-hidden">
                   <VideoThumbnail video={video} />
                   <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                     <Play className="h-10 w-10 text-white" />

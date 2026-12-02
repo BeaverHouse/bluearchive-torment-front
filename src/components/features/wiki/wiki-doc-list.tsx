@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { getWikiIndexEntries, getWikiDoc, type WikiIndexEntry } from "@/lib/wiki";
+import {
+  getWikiIndexEntries,
+  getWikiDoc,
+  type WikiIndexEntry,
+} from "@/lib/wiki";
 
 // True when the index used the file name as the link text (raids table does).
 const looksLikeFilename = (title: string, slug: string) =>
@@ -26,7 +30,7 @@ export function WikiDocList({ match }: { match: (slug: string) => boolean }) {
             ...e,
             title: doc?.frontmatter.title ?? e.title.replace(/\.md$/, ""),
           };
-        })
+        }),
       );
       if (alive) setEntries(resolved);
     });
@@ -45,7 +49,7 @@ export function WikiDocList({ match }: { match: (slug: string) => boolean }) {
         <li key={e.slug}>
           <Link
             href={`/guide/${e.slug}`}
-            className="group flex items-center gap-3 rounded-xl border bg-card p-3 shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
+            className="ba-sheet group flex items-center gap-3 p-3"
           >
             <div className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold group-hover:text-primary">

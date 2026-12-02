@@ -22,7 +22,7 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
             refetchOnWindowFocus: true,
           },
         },
-      })
+      }),
   );
 
   return (
@@ -33,15 +33,15 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
             <AppSidebar />
             <div className="flex-1 flex flex-col min-h-screen">
               <NormalAnnounce />
-              <header className="sticky top-0 z-40 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-                <div className="flex h-14 items-center gap-2 px-4">
-                  <CustomSidebarTrigger />
-                  <div className="flex-1" />
-                  <LanguageSwitcher compact />
-                  <DarkModeToggle />
-                </div>
+              <header className="ba-band z-40 gap-2 px-4 backdrop-blur">
+                <CustomSidebarTrigger />
+                <div className="flex-1" />
+                <LanguageSwitcher compact />
+                <DarkModeToggle />
               </header>
-              <main className="flex-1 space-y-4 px-2 pb-4 pt-4 sm:p-4 sm:pt-6">{children}</main>
+              <main className="flex-1 space-y-4 px-2 pb-4 pt-4 sm:p-4 sm:pt-6">
+                {children}
+              </main>
               <Footer />
               <ScrollToTop />
             </div>
