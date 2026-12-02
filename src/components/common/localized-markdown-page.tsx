@@ -25,7 +25,8 @@ export function LocalizedMarkdownPage({ name }: { name: MarkdownPageName }) {
       })
       .then(setBody)
       .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return;
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
         setFailed(true);
       });
 
@@ -33,7 +34,7 @@ export function LocalizedMarkdownPage({ name }: { name: MarkdownPageName }) {
   }, [locale, name]);
 
   return (
-    <article className="mx-auto max-w-4xl rounded-2xl border bg-card p-4 shadow-sm sm:p-8">
+    <article className="ba-sheet mx-auto max-w-4xl p-4 sm:p-8">
       {failed ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
           {t("common.contentLoadError")}

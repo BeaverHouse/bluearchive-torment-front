@@ -17,7 +17,7 @@ export function EssentialCharacters({
   const { t } = useTranslations();
   return (
     <CardWrapper
-      icon={<CheckCircle className="h-5 w-5 text-sky-500" />}
+      icon={<CheckCircle className="h-5 w-5 text-primary" />}
       title={t("party.summary.essential.title")}
       description={t("party.summary.essential.desc")}
     >
@@ -35,7 +35,7 @@ export function EssentialCharacters({
               <div className="text-sm font-medium truncate w-full max-w-[100px]">
                 {getCharacterName(char.studentId, studentsMap)}
               </div>
-              <div className="text-xs font-bold text-sky-600 dark:text-sky-400">
+              <div className="text-xs font-bold text-primary">
                 {(char.ratio * 100).toFixed(1)}%
               </div>
             </div>

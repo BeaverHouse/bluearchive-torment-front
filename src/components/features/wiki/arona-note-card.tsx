@@ -59,45 +59,50 @@ export function AronaNoteCard({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-indigo-50/60 shadow-sm dark:border-sky-900/50 dark:from-sky-950/40 dark:to-indigo-950/20">
+    <div className="ba-sheet overflow-hidden">
       <button
         onClick={toggle}
-        className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-white/40 dark:hover:bg-white/5"
+        className="ba-strip w-full text-left"
         aria-expanded={open}
       >
-        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow ring-2 ring-sky-200 dark:bg-sky-950 dark:ring-sky-800">
-          <Image src="/arona.webp" alt="ARONA" width={32} height={32} className="rounded-full" />
-        </span>
+        <Image
+          src="/arona.webp"
+          alt="ARONA"
+          width={32}
+          height={32}
+          className="shrink-0 rounded-full"
+        />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-sky-900 dark:text-sky-100">
-            {t("wiki.note.title")}
-          </span>
+          <span className="block text-sm">{t("wiki.note.title")}</span>
           {subtitle && (
-            <span className="mt-0.5 block truncate text-xs text-sky-700/80 dark:text-sky-300/80">
+            <span className="block truncate font-sans text-xs text-muted-foreground">
               {subtitle}
             </span>
           )}
         </span>
         <ChevronDown
           className={cn(
-            "h-5 w-5 shrink-0 text-sky-500 transition-transform",
-            open && "rotate-180"
+            "shrink-0 text-muted-foreground transition-transform",
+            open && "rotate-180",
           )}
         />
       </button>
 
       {open && (
-        <div className="space-y-4 px-4 pb-4">
-          <div className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-            {children}
-          </div>
-          <div className="flex flex-wrap gap-2">
+        <div className="space-y-4 p-4">
+          <div className="text-sm leading-relaxed">{children}</div>
+          <div className="flex flex-wrap gap-2 px-1">
             {links.map((l) => {
               const Icon = l.icon;
-              const cls =
-                "inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-medium text-sky-800 shadow-sm ring-1 ring-sky-200 transition hover:bg-white hover:ring-sky-300 dark:bg-sky-950/60 dark:text-sky-200 dark:ring-sky-800";
+              const cls = "ba-key text-sm";
               return l.external ? (
-                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                <a
+                  key={l.href}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cls}
+                >
                   <Icon className="h-4 w-4" />
                   {l.label}
                 </a>

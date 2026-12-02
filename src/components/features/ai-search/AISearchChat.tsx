@@ -139,7 +139,7 @@ export function AISearchChat({
 
   // One surface: a toolbar, the conversation, and the input row.
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card [container-type:size]">
+    <div className="ba-sheet flex h-full flex-col overflow-hidden [container-type:size]">
       <div className="flex items-center gap-1 border-b px-3 py-1.5">
         <a
           href="https://tinyclover.com"
@@ -178,7 +178,7 @@ export function AISearchChat({
         className="flex-1 overflow-y-auto px-3 py-4 sm:px-5"
         ref={scrollAreaRef}
       >
-        <p className="mx-auto mb-4 w-fit max-w-full rounded-2xl bg-muted px-3 py-1 text-center text-[11px] text-muted-foreground">
+        <p className="mx-auto mb-4 w-fit max-w-full rounded-md bg-muted px-3 py-1 text-center text-[11px] text-muted-foreground">
           {t("arona.notice")}{" "}
           <Link
             href="/legal/privacy"

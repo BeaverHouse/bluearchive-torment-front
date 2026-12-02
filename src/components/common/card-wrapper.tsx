@@ -1,11 +1,3 @@
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
-
 interface CardWrapperProps {
   className?: string;
   icon: React.ReactNode;
@@ -14,6 +6,7 @@ interface CardWrapperProps {
   children: React.ReactNode;
 }
 
+/** One section of a report: its name underlined in yellow, then what it holds. */
 const CardWrapper = ({
   className,
   icon,
@@ -22,20 +15,16 @@ const CardWrapper = ({
   children,
 }: CardWrapperProps) => {
   return (
-    <Card className={className || "my-2 mx-0 gap-3"}>
-      <CardHeader className="px-3 sm:px-6">
-        <CardTitle className="flex items-center gap-2">
-          {icon}
-          {title}
-        </CardTitle>
+    <section className={className || "grid gap-3"}>
+      <div className="flex flex-wrap items-center gap-2">
+        {icon}
+        <h2 className="ba-heading">{title}</h2>
         {description && (
-          <CardDescription className="text-xs">
-            {description}
-          </CardDescription>
+          <span className="text-xs text-muted-foreground">{description}</span>
         )}
-      </CardHeader>
-      <CardContent className="px-3 py-1 sm:px-6">{children}</CardContent>
-    </Card>
+      </div>
+      {children}
+    </section>
   );
 };
 

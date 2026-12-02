@@ -1,0 +1,18 @@
+{
+  "system": "batorment",
+  "version": "0.1.0",
+  "source": "39ce1d0cf5cf00d13db7245163f0acbf6b7cd547f43d74c802bb963425140b46",
+  "platform": "web",
+  "folders": [
+    "src/design-system",
+    "public/design"
+  ],
+  "files": {
+    "public/design/research.md": "c34de50b302549daab4996091dfeac885619f69eca15ea653ecac0e385101116",
+    "src/design-system/styles/components.css": "743f273a6b277eac589aaf504c0c264c69853064b210980e6e08b7282dfcb569",
+    "src/design-system/styles/globals.css": "0ddcd5e724fa71ade78b5068bfabd1d3ab2376aa96064709089713abfb4394f8",
+    "public/design/tokens.css": "07b26a23b8f5f8b991000df62bb1122fc9efaa0db1b9898ac0d148ab9d2957fc",
+    "src/design-system/palette.ts": "6a22bfea626ca2f5b7d662d326c076cb0bc8d27268b455b265844d936ebd9fe1",
+    "design-system/verify.mjs": "1b71f25f962ae6d05a2b3a5ecedf6dcc279997a105a67d383b05f7025dc0b8d9"
+  }
+}

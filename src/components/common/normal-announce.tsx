@@ -26,7 +26,7 @@ function NormalAnnounce() {
   if (isDismissed) return null;
 
   return (
-    <div className="bg-sky-50 dark:bg-sky-950 border-b border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-100 text-sm py-2 px-4 flex items-start justify-center gap-2 relative">
+    <div className="bg-strip border-b text-sm py-2 px-4 flex items-start justify-center gap-2 relative">
       <div className="flex flex-col items-center gap-0.5 py-0.5">
         <span className="font-semibold shrink-0">
           {ANNOUNCE_DATE} {t("announce.update")}
@@ -42,14 +42,14 @@ function NormalAnnounce() {
         <Link
           href="/release"
           prefetch={false}
-          className="mt-0.5 text-xs font-medium underline underline-offset-2 hover:text-sky-700 dark:hover:text-sky-300"
+          className="ba-link mt-0.5 text-xs font-medium"
         >
           {t("announce.release")}
         </Link>
       </div>
       <button
         onClick={handleDismiss}
-        className="absolute right-3 top-2 p-1 hover:bg-sky-100 dark:hover:bg-sky-900 rounded transition-colors"
+        className="absolute right-3 top-2 p-1 hover:bg-muted rounded transition-colors"
         aria-label={t("announce.close")}
       >
         <X className="h-4 w-4" />

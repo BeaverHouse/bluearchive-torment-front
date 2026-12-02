@@ -85,7 +85,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="p-4">
-          <h2 className="text-lg font-semibold">BA Torment</h2>
+          <h2 className="ba-heading inline text-lg">BA Torment</h2>
           <p className="text-sm text-muted-foreground">{t("site.tagline")}</p>
         </div>
       </SidebarHeader>

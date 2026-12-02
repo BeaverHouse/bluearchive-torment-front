@@ -178,7 +178,7 @@ function AronaAnswer({
     return (
       <a
         href={`#${target}`}
-        className="mx-0.5 inline-flex items-center align-super text-[0.7em] font-medium text-sky-200 hover:underline"
+        className="mx-0.5 inline-flex items-center align-super text-[0.7em] font-medium text-mark hover:underline"
       >
         {label}
       </a>
@@ -191,7 +191,7 @@ function AronaAnswer({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 font-medium text-sky-200 underline underline-offset-2 hover:text-white"
+        className="inline-flex items-center gap-1 font-medium text-mark underline underline-offset-2 hover:text-white"
       >
         {children}
         <ExternalLink className="h-3 w-3 flex-shrink-0" />
@@ -236,7 +236,7 @@ function AronaAnswer({
                   id={`${anchor}-item-${id}`}
                   className="flex items-center gap-2 text-sm"
                 >
-                  <span className="flex-shrink-0 text-xs font-medium text-blue-600 dark:text-blue-400">
+                  <span className="flex-shrink-0 text-xs font-medium text-primary">
                     [{n}]
                   </span>
                   <span className="min-w-0 truncate">
@@ -261,7 +261,7 @@ function AronaAnswer({
                 >
                   {/* 좁은 화면에서는 번호를 카드 위에 두어 카드가 말풍선 폭을 다 쓰게 한다. */}
                   <div className="flex items-center gap-1 sm:flex-col sm:pt-1">
-                    <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                    <span className="text-xs font-medium text-primary">
                       [{n}]
                     </span>
                     <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
@@ -298,7 +298,7 @@ function AronaAnswer({
       id={`${anchor}-src-${id}`}
       className="flex items-baseline gap-2 text-sm"
     >
-      <span className="flex-shrink-0 text-xs font-medium text-blue-600 dark:text-blue-400">
+      <span className="flex-shrink-0 text-xs font-medium text-primary">
         ({n})
       </span>
       <div className="min-w-0">
@@ -306,7 +306,7 @@ function AronaAnswer({
           href={src.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex max-w-full items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline"
+          className="inline-flex max-w-full items-center gap-1 text-primary hover:underline"
         >
           <ExternalLink className="h-3 w-3 flex-shrink-0" />
           <span className="truncate">{sourceDisplayTitle(src)}</span>
@@ -375,7 +375,7 @@ function AronaAnswer({
   const below = (
     <>
       {(references || sources) && (
-        <div className="w-full max-w-xl space-y-4 rounded-2xl border bg-card p-3 text-card-foreground">
+        <div className="ba-sheet w-full max-w-xl space-y-4 p-3">
           {references}
           {sources}
         </div>

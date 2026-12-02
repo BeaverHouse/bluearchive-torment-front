@@ -1,0 +1,23 @@
+name: Build and Deploy
+
+# Builds the site image for amd64 and arm64, pushes it to GHCR and writes its tag into the
+# BeaverHouse/cicd chart, which Argo CD then deploys.
+
+on:
+  push:
+    branches: [feature/new-batorment]
+
+permissions: {}
+
+jobs:
+  docker-build:
+    # The called jobs declare these, though they push with the organization token.
+    permissions:
+      contents: write
+      packages: write
+    uses: BeaverHouse/cicd/.github/workflows/docker-build.yml@main
+    with:
+      repository: ${{ github.event.repository.name }}
+      ref: ${{ github.sha }}
+    secrets:
+      GH_PAT_ORGANIZATION: ${{ secrets.GH_PAT_ORGANIZATION }}

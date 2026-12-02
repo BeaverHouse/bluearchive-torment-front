@@ -33,22 +33,36 @@ export function SeasonTrends() {
       <button
         type="button"
         onClick={() => setShowTable((v) => !v)}
-        className="flex items-center gap-1.5 self-start text-sm font-medium text-sky-600 hover:underline dark:text-sky-400"
+        className="flex items-center gap-1.5 self-start text-sm font-medium text-primary hover:underline"
       >
-        <ChevronDown className={`h-4 w-4 transition-transform ${showTable ? "rotate-180" : ""}`} />
-        {showTable ? t("totalAnalysis.raidUsage.hide") : t("totalAnalysis.raidUsage.show")}
+        <ChevronDown
+          className={`h-4 w-4 transition-transform ${showTable ? "rotate-180" : ""}`}
+        />
+        {showTable
+          ? t("totalAnalysis.raidUsage.hide")
+          : t("totalAnalysis.raidUsage.show")}
       </button>
 
       {showTable && (
         <>
           <Tabs value={type} onValueChange={(v) => setType(v as typeof type)}>
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="striker">{t("totalAnalysis.raidUsage.strikerTitle")}</TabsTrigger>
-              <TabsTrigger value="special">{t("totalAnalysis.raidUsage.specialTitle")}</TabsTrigger>
-              <TabsTrigger value="assist">{t("totalAnalysis.raidUsage.assistTitle")}</TabsTrigger>
+              <TabsTrigger value="striker">
+                {t("totalAnalysis.raidUsage.strikerTitle")}
+              </TabsTrigger>
+              <TabsTrigger value="special">
+                {t("totalAnalysis.raidUsage.specialTitle")}
+              </TabsTrigger>
+              <TabsTrigger value="assist">
+                {t("totalAnalysis.raidUsage.assistTitle")}
+              </TabsTrigger>
             </TabsList>
           </Tabs>
-          <RaidUsageTable data={data} type={type} limit={type === "assist" ? 3 : 5} />
+          <RaidUsageTable
+            data={data}
+            type={type}
+            limit={type === "assist" ? 3 : 5}
+          />
         </>
       )}
     </div>

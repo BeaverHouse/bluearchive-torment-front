@@ -76,7 +76,7 @@ export function ResultColumn({
               height={192}
               className="mb-4"
             />
-            <p className="text-gray-500 dark:text-gray-400">{emptyMessage}</p>
+            <p className="text-muted-foreground">{emptyMessage}</p>
           </div>
         )}
       </div>

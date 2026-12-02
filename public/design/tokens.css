@@ -1,0 +1,108 @@
+/* Generated from batorment/tokens.json. */
+:root {
+  color-scheme: light;
+  --background: #eaf6fe;
+  --background-end: #cde8f9;
+  --foreground: #22395a;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --primary: #0b7fc0;
+  --primary-foreground: #ffffff;
+  --muted: #e2eef7;
+  --muted-foreground: #566d88;
+  --border: #22395a2b;
+  --accent: #ffe24a;
+  --accent-foreground: #22395a;
+  --slab: #22395a;
+  --slab-foreground: #ffffff;
+  --destructive: #c8283a;
+  --key-top: #ffffff;
+  --key-bottom: #edf5fb;
+  --key-edge: #22395a40;
+  --glow: #35c9f2;
+  --rule: #b9dcf1;
+  --strip: #dcedf8;
+  --talk-student: #4c5b70;
+  --talk-sensei: #4a8aca;
+  --key-shadow: 0px 2px 0px 0px #22395a33;
+  --panel-shadow: 0px 2px 0px 0px #22395a1f, 0px 10px 24px -12px #22395a24;
+  --popup-shadow: 0px 14px 40px 0px #22395a33, 0px 3px 8px 0px #22395a1f;
+}
+
+.dark, [data-theme=dark] {
+  color-scheme: dark;
+  --background: #0d1828;
+  --background-end: #13294a;
+  --foreground: #e4f0fb;
+  --card: #16283f;
+  --popover: #16283f;
+  --primary: #58c6f8;
+  --primary-foreground: #0d1828;
+  --muted: #1c3350;
+  --muted-foreground: #9bb2ca;
+  --border: #a6d6ff33;
+  --accent: #ffe24a;
+  --accent-foreground: #1a2b45;
+  --slab: #2c4a72;
+  --slab-foreground: #ffffff;
+  --destructive: #ff8d98;
+  --key-top: #274566;
+  --key-bottom: #1f3956;
+  --key-edge: #00000080;
+  --glow: #35c9f2;
+  --rule: #254260;
+  --strip: #1c3350;
+  --talk-student: #3d4d64;
+  --talk-sensei: #3f7ab5;
+  --key-shadow: 0px 2px 0px 0px #00000080;
+  --panel-shadow: 0px 2px 0px 0px #00000066;
+  --popup-shadow: 0px 16px 48px 0px #00000080, 0px 4px 12px 0px #00000040;
+}
+
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 40px;
+  --radius-tile: 4px;
+  --radius-control: 5px;
+  --radius-panel: 8px;
+  --radius-talk: 16px;
+  --layout-control-height: 36px;
+  --layout-header-height: 56px;
+  --layout-rail-width: 320px;
+  --layout-content-width: 1200px;
+  --layout-read-width: 680px;
+  --layout-portrait: 72px;
+  --layout-face: 40px;
+  --layout-rule-gap: 32px;
+  --layout-mark: 4px;
+  --motion-duration: 160ms;
+  --palette-explosive: #a70c19;
+  --palette-piercing: #b26d1f;
+  --palette-mystic: #216f9c;
+  --palette-sonic: #9431a5;
+  --palette-striker: #cc1a25;
+  --palette-special: #006bff;
+  --palette-star: #ffc533;
+  --palette-overlay: #0d182899;
+  --type-step: 0px;
+  --type-12: calc(12px + var(--type-step));
+  --type-14: calc(14px + var(--type-step));
+  --type-16: calc(16px + var(--type-step));
+  --type-20: calc(20px + var(--type-step));
+  --type-28: calc(28px + var(--type-step));
+  --type-40: calc(40px + var(--type-step));
+  --line-12: calc(16px + var(--type-step));
+  --line-14: calc(20px + var(--type-step));
+  --line-16: calc(24px + var(--type-step));
+  --line-20: calc(28px + var(--type-step));
+  --line-28: calc(36px + var(--type-step));
+  --line-40: calc(48px + var(--type-step));
+}
+
+/* The text size setting raises every size by one step per level. */
+[data-text=large] { --type-step: 2px; }
+[data-text=larger] { --type-step: 4px; }

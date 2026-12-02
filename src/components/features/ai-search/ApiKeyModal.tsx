@@ -95,22 +95,22 @@ export function ApiKeyModal({
             </a>
           </div>
 
-          <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-3">
-            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-medium text-sm mb-2">
+          <div className="ba-note rounded-sm bg-strip p-3">
+            <div className="flex items-center gap-2 text-foreground font-medium text-sm mb-2">
               <AlertTriangle className="h-4 w-4" />
               {t("apiKey.notice.title")}
             </div>
-            <ul className="text-xs text-amber-700 dark:text-amber-400/80 space-y-1 list-disc list-inside">
+            <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
               <li>{t("apiKey.notice.beta")}</li>
               <li>{t("apiKey.notice.limit")}</li>
             </ul>
           </div>
 
-          <div className="rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 p-3">
-            <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400 font-medium text-sm mb-2">
+          <div className="rounded-lg bg-strip p-3">
+            <div className="flex items-center gap-2 text-primary font-medium text-sm mb-2">
               {t("apiKey.search.title")}
             </div>
-            <ul className="text-xs text-blue-700 dark:text-blue-400/80 space-y-1 list-disc list-inside">
+            <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
               <li>{t("apiKey.search.line1")}</li>
               <li>{t("apiKey.search.line2")}</li>
             </ul>

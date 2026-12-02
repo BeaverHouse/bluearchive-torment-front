@@ -54,19 +54,13 @@ export function VideoQueueDialog({ raids }: VideoQueueDialogProps) {
     switch (status) {
       case "pending":
         return (
-          <Badge
-            variant="outline"
-            className="bg-yellow-50 text-yellow-700 border-yellow-200"
-          >
+          <Badge variant="secondary">
             {t("videoAnalysis.queue.statusPending")}
           </Badge>
         );
       case "failed":
         return (
-          <Badge
-            variant="outline"
-            className="bg-red-50 text-red-700 border-red-200"
-          >
+          <Badge variant="destructive">
             {t("videoAnalysis.queue.statusFailed")}
           </Badge>
         );
@@ -87,10 +81,8 @@ export function VideoQueueDialog({ raids }: VideoQueueDialogProps) {
         <DialogHeader>
           <DialogTitle>{t("videoAnalysis.queue.title")}</DialogTitle>
         </DialogHeader>
-        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-          <p className="text-sm text-blue-800">
-            {t("videoAnalysis.queue.info")}
-          </p>
+        <div className="mb-4 rounded-lg bg-strip p-3">
+          <p className="text-sm">{t("videoAnalysis.queue.info")}</p>
         </div>
         <div className="flex justify-end mb-4">
           <Button

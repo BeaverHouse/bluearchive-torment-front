@@ -12,7 +12,7 @@ export function TopAssistants({ data }: TopAssistantsProps) {
   const { t } = useTranslations();
   return (
     <CardWrapper
-      icon={<Users className="h-5 w-5 text-sky-500" />}
+      icon={<Users className="h-5 w-5 text-primary" />}
       title={t("party.summary.topAssist.title")}
       description={t("party.summary.topAssist.desc")}
     >
@@ -25,7 +25,7 @@ export function TopAssistants({ data }: TopAssistantsProps) {
             <CharacterAvatar studentId={char.studentId} name={char.name} />
             <div className="flex-1 min-w-0">
               <div className="font-bold truncate">{char.name}</div>
-              <div className="text-sm font-bold text-sky-600 dark:text-sky-400">
+              <div className="text-sm font-bold text-primary">
                 {char.percent.toFixed(1)}%
               </div>
             </div>

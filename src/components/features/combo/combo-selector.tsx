@@ -116,7 +116,7 @@ export default function ComboSelector() {
   const filtered = React.useMemo(() => {
     if (!searchQuery.trim()) return allStudents;
     return allStudents.filter((s) =>
-      matchesStudentSearch(String(s.id), searchQuery, studentSearchMap)
+      matchesStudentSearch(String(s.id), searchQuery, studentSearchMap),
     );
   }, [allStudents, searchQuery, studentSearchMap]);
 
@@ -128,7 +128,7 @@ export default function ComboSelector() {
   const renderRoleSection = (
     title: string,
     list: { id: number; name: string }[],
-    role: "striker" | "special"
+    role: "striker" | "special",
   ) => {
     const reachedLimit =
       role === "striker"
@@ -153,7 +153,7 @@ export default function ComboSelector() {
                   onClick={() => toggleComboCode(id)}
                   className={`flex flex-col items-center rounded border p-1 transition-colors ${
                     selected
-                      ? "border-sky-500 bg-sky-500/10"
+                      ? "border-primary bg-primary/10"
                       : disabled
                         ? "border-transparent opacity-30 cursor-not-allowed"
                         : "border-transparent hover:border-muted-foreground/30"
@@ -175,7 +175,7 @@ export default function ComboSelector() {
                       unoptimized
                     />
                     {modeIcon && (
-                      <div className="absolute bottom-0 right-0 bg-gray-700/90 text-white rounded-sm p-0.5">
+                      <div className="absolute bottom-0 right-0 bg-slab text-slab-foreground rounded-sm p-0.5">
                         {modeIcon === "shield" ? (
                           <Shield className="h-3 w-3" />
                         ) : (
@@ -234,21 +234,14 @@ export default function ComboSelector() {
           {t("common.selectStudents")}
         </Button>
         {comboCodes.length > 0 && (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={clearCombo}
-          >
+          <Button type="button" size="sm" variant="ghost" onClick={clearCombo}>
             {t("combo.clearAll")}
           </Button>
         )}
       </div>
 
       {comboCodes.length === 0 && (
-        <p className="text-xs text-muted-foreground">
-          {t("combo.helpText")}
-        </p>
+        <p className="text-xs text-muted-foreground">{t("combo.helpText")}</p>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -281,14 +274,14 @@ export default function ComboSelector() {
                     .replace("{current}", String(strikers.length))
                     .replace("{max}", String(STRIKER_MAX)),
                   filteredStrikers,
-                  "striker"
+                  "striker",
                 )}
                 {renderRoleSection(
                   t("combo.dialog.section.special")
                     .replace("{current}", String(specials.length))
                     .replace("{max}", String(SPECIAL_MAX)),
                   filteredSpecials,
-                  "special"
+                  "special",
                 )}
               </div>
             )}

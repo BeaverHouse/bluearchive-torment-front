@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus, X } from "lucide-react";
@@ -25,7 +30,11 @@ const FPS = 30; // 30프레임 기준
 // 4단계: 2000000 x n / (F + 600 x n) + 67166.666
 // n: 제한 시간(분), F: 실제 플레이 시간의 프레임 수 (30프레임 기준)
 // Unofficial, but verified via several in-game videos
-function calculateScore(stage: Stage, limitSeconds: number, playTimeSeconds: number): number {
+function calculateScore(
+  stage: Stage,
+  limitSeconds: number,
+  playTimeSeconds: number,
+): number {
   const F = playTimeSeconds * FPS; // 30프레임 기준 프레임 수
   const n = limitSeconds / 60; // 제한 시간(분)
 
@@ -39,7 +48,11 @@ function calculateScore(stage: Stage, limitSeconds: number, playTimeSeconds: num
 }
 
 // 점수로 플레이 시간 역산 (이진 탐색)
-function calculatePlayTimeFromScore(stage: Stage, limitSeconds: number, score: number): number | null {
+function calculatePlayTimeFromScore(
+  stage: Stage,
+  limitSeconds: number,
+  score: number,
+): number | null {
   let left = 0;
   let right = limitSeconds * 10; // 최대 제한시간의 10배까지 탐색
   let bestTime = null;
@@ -106,109 +119,125 @@ export function TacticalChallengeCalculator() {
 
   const removeItem = (id: number) => {
     if (items.length <= 1) return;
-    setItems(items.filter(item => item.id !== id));
+    setItems(items.filter((item) => item.id !== id));
   };
 
   const updateStage = (id: number, stage: Stage) => {
-    setItems(items.map(item => {
-      if (item.id === id) {
-        return {
-          ...item,
-          stage,
-          playTimeInput: "",
-          scoreInput: "",
-          calculatedScore: "",
-          calculatedPlayTime: "",
-        };
-      }
-      return item;
-    }));
+    setItems(
+      items.map((item) => {
+        if (item.id === id) {
+          return {
+            ...item,
+            stage,
+            playTimeInput: "",
+            scoreInput: "",
+            calculatedScore: "",
+            calculatedPlayTime: "",
+          };
+        }
+        return item;
+      }),
+    );
   };
 
   const updateLimitSeconds = (id: number, value: string) => {
-    setItems(items.map(item => {
-      if (item.id === id) {
-        const limit = parseInt(value);
-        let calculatedScore = "";
-        let calculatedPlayTime = "";
+    setItems(
+      items.map((item) => {
+        if (item.id === id) {
+          const limit = parseInt(value);
+          let calculatedScore = "";
+          let calculatedPlayTime = "";
 
-        if (!isNaN(limit) && limit >= 60) {
-          if (item.playTimeInput) {
-            const playTime = parseTimeToSeconds(item.playTimeInput);
-            if (playTime !== null) {
-              const score = calculateScore(item.stage, limit, playTime);
-              calculatedScore = score.toString();
-            }
-          } else if (item.scoreInput) {
-            const score = parseInt(item.scoreInput);
-            if (!isNaN(score)) {
-              const playTime = calculatePlayTimeFromScore(item.stage, limit, score);
+          if (!isNaN(limit) && limit >= 60) {
+            if (item.playTimeInput) {
+              const playTime = parseTimeToSeconds(item.playTimeInput);
               if (playTime !== null) {
-                calculatedPlayTime = formatSecondsToTime(playTime);
+                const score = calculateScore(item.stage, limit, playTime);
+                calculatedScore = score.toString();
+              }
+            } else if (item.scoreInput) {
+              const score = parseInt(item.scoreInput);
+              if (!isNaN(score)) {
+                const playTime = calculatePlayTimeFromScore(
+                  item.stage,
+                  limit,
+                  score,
+                );
+                if (playTime !== null) {
+                  calculatedPlayTime = formatSecondsToTime(playTime);
+                }
               }
             }
           }
-        }
 
-        return {
-          ...item,
-          limitSeconds: value,
-          calculatedScore,
-          calculatedPlayTime,
-        };
-      }
-      return item;
-    }));
+          return {
+            ...item,
+            limitSeconds: value,
+            calculatedScore,
+            calculatedPlayTime,
+          };
+        }
+        return item;
+      }),
+    );
   };
 
   const updatePlayTime = (id: number, value: string) => {
-    setItems(items.map(item => {
-      if (item.id === id) {
-        const limit = parseInt(item.limitSeconds);
-        const playTime = parseTimeToSeconds(value);
-        let scoreInput = "";
+    setItems(
+      items.map((item) => {
+        if (item.id === id) {
+          const limit = parseInt(item.limitSeconds);
+          const playTime = parseTimeToSeconds(value);
+          let scoreInput = "";
 
-        if (!isNaN(limit) && limit >= 60 && playTime !== null) {
-          const score = calculateScore(item.stage, limit, playTime);
-          scoreInput = score.toString();
+          if (!isNaN(limit) && limit >= 60 && playTime !== null) {
+            const score = calculateScore(item.stage, limit, playTime);
+            scoreInput = score.toString();
+          }
+
+          return {
+            ...item,
+            playTimeInput: value,
+            scoreInput,
+            calculatedScore: "",
+            calculatedPlayTime: "",
+          };
         }
-
-        return {
-          ...item,
-          playTimeInput: value,
-          scoreInput,
-          calculatedScore: "",
-          calculatedPlayTime: "",
-        };
-      }
-      return item;
-    }));
+        return item;
+      }),
+    );
   };
 
   const updateScore = (id: number, value: string) => {
-    setItems(items.map(item => {
-      if (item.id === id) {
-        const limit = parseInt(item.limitSeconds);
-        const score = parseInt(value);
-        let playTimeInput = "";
+    setItems(
+      items.map((item) => {
+        if (item.id === id) {
+          const limit = parseInt(item.limitSeconds);
+          const score = parseInt(value);
+          let playTimeInput = "";
 
-        if (!isNaN(limit) && limit >= 60 && !isNaN(score)) {
-          const playTime = calculatePlayTimeFromScore(item.stage, limit, score);
-          if (playTime !== null) {
-            playTimeInput = formatSecondsToTime(playTime);
+          if (!isNaN(limit) && limit >= 60 && !isNaN(score)) {
+            const playTime = calculatePlayTimeFromScore(
+              item.stage,
+              limit,
+              score,
+            );
+            if (playTime !== null) {
+              playTimeInput = formatSecondsToTime(playTime);
+            }
           }
-        }
 
-        return {
-          ...item,
-          scoreInput: value,
-          playTimeInput,
-          calculatedScore: "",
-          calculatedPlayTime: "",
-        };
-      }
-      return item;
-    }));
+          return {
+            ...item,
+            scoreInput: value,
+            playTimeInput,
+            calculatedScore: "",
+            calculatedPlayTime: "",
+          };
+        }
+        return item;
+      }),
+    );
   };
 
   // 총 점수 계산
@@ -225,7 +254,7 @@ export function TacticalChallengeCalculator() {
   const totalScore = getTotalScore();
 
   return (
-    <Card>
+    <section className="ba-sheet flex flex-col gap-6 py-6">
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -247,7 +276,9 @@ export function TacticalChallengeCalculator() {
           </div>
           {totalScore > 0 && (
             <div className="text-left sm:text-right">
-              <div className="text-sm text-muted-foreground">{t("calc.totalScore")}</div>
+              <div className="text-sm text-muted-foreground">
+                {t("calc.totalScore")}
+              </div>
               <div className="text-2xl font-bold text-primary">
                 {totalScore.toLocaleString()}
               </div>
@@ -257,10 +288,15 @@ export function TacticalChallengeCalculator() {
       </CardHeader>
       <CardContent className="space-y-4">
         {items.map((item, index) => (
-          <Card key={item.id} className="relative">
+          <div
+            key={item.id}
+            className="relative flex flex-col gap-6 rounded-sm bg-strip py-6"
+          >
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">{t("calc.itemTitle").replace("{n}", String(index + 1))}</CardTitle>
+                <CardTitle className="text-lg">
+                  {t("calc.itemTitle").replace("{n}", String(index + 1))}
+                </CardTitle>
                 {items.length > 1 && (
                   <Button
                     variant="ghost"
@@ -276,10 +312,14 @@ export function TacticalChallengeCalculator() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium mb-2 block">{t("calc.field.stage")}</label>
+                  <label className="text-sm font-medium mb-2 block">
+                    {t("calc.field.stage")}
+                  </label>
                   <Select
                     value={item.stage}
-                    onValueChange={(value) => updateStage(item.id, value as Stage)}
+                    onValueChange={(value) =>
+                      updateStage(item.id, value as Stage)
+                    }
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue />
@@ -292,48 +332,62 @@ export function TacticalChallengeCalculator() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">{t("calc.field.limitSeconds")}</label>
+                  <label className="text-sm font-medium mb-2 block">
+                    {t("calc.field.limitSeconds")}
+                  </label>
                   <Input
                     type="number"
                     placeholder={t("calc.placeholder.limitSeconds")}
                     value={item.limitSeconds}
-                    onChange={(e) => updateLimitSeconds(item.id, e.target.value)}
+                    onChange={(e) =>
+                      updateLimitSeconds(item.id, e.target.value)
+                    }
                     min={60}
                     inputMode="numeric"
                     className="w-full"
                   />
                   {item.limitSeconds && parseInt(item.limitSeconds) < 60 && (
-                    <p className="mt-1 text-xs text-destructive">{t("calc.tactical.minLimit")}</p>
+                    <p className="mt-1 text-xs text-destructive">
+                      {t("calc.tactical.minLimit")}
+                    </p>
                   )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium mb-2 block">{t("calc.field.playTime")}</label>
+                  <label className="text-sm font-medium mb-2 block">
+                    {t("calc.field.playTime")}
+                  </label>
                   <Input
                     placeholder={t("calc.placeholder.time")}
                     value={item.playTimeInput}
                     onChange={(e) => updatePlayTime(item.id, e.target.value)}
-                    disabled={!item.limitSeconds || parseInt(item.limitSeconds) < 60}
+                    disabled={
+                      !item.limitSeconds || parseInt(item.limitSeconds) < 60
+                    }
                     inputMode="text"
                   />
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">{t("common.score")}</label>
+                  <label className="text-sm font-medium mb-2 block">
+                    {t("common.score")}
+                  </label>
                   <Input
                     type="number"
                     placeholder={t("calc.placeholder.scoreTactical")}
                     value={item.scoreInput}
                     onChange={(e) => updateScore(item.id, e.target.value)}
-                    disabled={!item.limitSeconds || parseInt(item.limitSeconds) < 60}
+                    disabled={
+                      !item.limitSeconds || parseInt(item.limitSeconds) < 60
+                    }
                     inputMode="numeric"
                   />
                 </div>
               </div>
             </CardContent>
-          </Card>
+          </div>
         ))}
 
         {items.length < 3 && (
@@ -343,6 +397,6 @@ export function TacticalChallengeCalculator() {
           </Button>
         )}
       </CardContent>
-    </Card>
+    </section>
   );
 }

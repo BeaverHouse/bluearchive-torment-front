@@ -89,7 +89,7 @@ function VideoCard({
           <a
             {...videoLink}
             aria-label={`${t("party.video.watch")}: ${video.title}`}
-            className="group relative block aspect-video w-40 shrink-0 overflow-hidden rounded-md bg-gray-200"
+            className="group relative block aspect-video w-40 shrink-0 overflow-hidden rounded-sm bg-muted"
           >
             <VideoThumbnail video={video} />
             <span className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
@@ -112,7 +112,7 @@ function VideoCard({
               </span>
               <Link
                 href={`/video-analysis/${video.video_id}?raid_id=${video.raid_id}`}
-                className="ml-auto text-sky-600 hover:underline dark:text-sky-400"
+                className="ml-auto text-primary hover:underline"
               >
                 {t("party.video.detail")}
               </Link>
@@ -141,7 +141,7 @@ function VideoCard({
               )}
             </div>
             <span>
-              <span className="text-lg font-bold text-sky-500">
+              <span className="font-heading text-lg text-primary">
                 {video.score}
               </span>
               <span className="ml-1 text-xs text-muted-foreground">
