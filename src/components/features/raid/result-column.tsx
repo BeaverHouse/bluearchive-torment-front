@@ -28,6 +28,8 @@ interface ResultColumnProps {
  * The search results. Parties and videos both show through it, so either list
  * has its switch on the left, its one pagination on the right and its cards
  * below. On a phone the pagination takes its own row, still above the cards.
+ * The pagination stays in view under the site's header while the cards scroll,
+ * and so does the switch where the two share a row.
  */
 export function ResultColumn({
   heading,
@@ -42,8 +44,12 @@ export function ResultColumn({
 }: ResultColumnProps) {
   return (
     <section className="grid min-w-0 text-left [grid-template-areas:'head'_'pager'_'note'_'body'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'head_pager'_'note_note'_'body_body']">
-      <div className={`${COLUMN_HEADER} [grid-area:head]`}>{heading}</div>
-      <div className="mb-4 [grid-area:pager]">
+      <div
+        className={`${COLUMN_HEADER} [grid-area:head] lg:sticky lg:top-14 lg:z-30 lg:-mt-2 lg:mb-2 lg:bg-background/95 lg:py-2 lg:backdrop-blur lg:supports-[backdrop-filter]:bg-background/60`}
+      >
+        {heading}
+      </div>
+      <div className="sticky top-14 z-30 -mt-2 mb-2 bg-background/95 py-2 backdrop-blur [grid-area:pager] supports-[backdrop-filter]:bg-background/60">
         <Pagination
           currentPage={page}
           totalItems={total}
