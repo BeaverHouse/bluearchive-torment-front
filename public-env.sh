@@ -15,7 +15,8 @@ env | grep '^NEXT_PUBLIC_' | while IFS='=' read -r name value; do
 done
 
 # nginx tells a browser whether its copy of a file still holds by the file's time and size.
-# Give the files a time made from the settings: the same in every container that has the same
-# settings, and another one as soon as a setting changes.
-settings_time=$(env | grep '^NEXT_PUBLIC_' | sort | cksum | cut -d' ' -f1)
-site_files -exec touch -d "@${settings_time}" {} +
+# Give the files a time made from the build and the settings: the same in every container of
+# one build with the same settings, and another one as soon as either changes. Next.js names
+# a folder under _next/static after the build.
+content_time=$({ ls "$SITE_ROOT/_next/static"; env | grep '^NEXT_PUBLIC_' | sort; } | cksum | cut -d' ' -f1)
+site_files -exec touch -d "@${content_time}" {} +
