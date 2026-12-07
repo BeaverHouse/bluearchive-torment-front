@@ -18,6 +18,7 @@ import { useTranslations } from "@/lib/i18n";
 export function SeasonTrends() {
   const { t } = useTranslations();
   const { data, isLoading } = useTotalAnalysis();
+  const [showTable, setShowTable] = useState(false);
   const [type, setType] = useState<"striker" | "special" | "assist">("striker");
 
   if (isLoading || !data) {
@@ -31,30 +32,36 @@ export function SeasonTrends() {
   return (
     <>
       <LunaticClearChart data={data} />
-      <details className="ba-sheet ba-fold">
+      <details
+        className="ba-sheet ba-fold"
+        onToggle={(event) => setShowTable(event.currentTarget.open)}
+      >
         <summary>
           <b>{t("totalAnalysis.raidUsage.show")}</b>
         </summary>
-        <div className="ba-section">
-          <Tabs value={type} onValueChange={(v) => setType(v as typeof type)}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="striker">
-                {t("totalAnalysis.raidUsage.strikerTitle")}
-              </TabsTrigger>
-              <TabsTrigger value="special">
-                {t("totalAnalysis.raidUsage.specialTitle")}
-              </TabsTrigger>
-              <TabsTrigger value="assist">
-                {t("totalAnalysis.raidUsage.assistTitle")}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <RaidUsageTable
-            data={data}
-            type={type}
-            limit={type === "assist" ? 3 : 5}
-          />
-        </div>
+        {/* Every season's row is drawn only once the table is opened. */}
+        {showTable && (
+          <div className="ba-section">
+            <Tabs value={type} onValueChange={(v) => setType(v as typeof type)}>
+              <TabsList>
+                <TabsTrigger value="striker">
+                  {t("totalAnalysis.raidUsage.strikerTitle")}
+                </TabsTrigger>
+                <TabsTrigger value="special">
+                  {t("totalAnalysis.raidUsage.specialTitle")}
+                </TabsTrigger>
+                <TabsTrigger value="assist">
+                  {t("totalAnalysis.raidUsage.assistTitle")}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <RaidUsageTable
+              data={data}
+              type={type}
+              limit={type === "assist" ? 3 : 5}
+            />
+          </div>
+        )}
       </details>
     </>
   );

@@ -17,6 +17,8 @@ done
 # nginx tells a browser whether its copy of a file still holds by the file's time and size.
 # Give the files a time made from the build and the settings: the same in every container of
 # one build with the same settings, and another one as soon as either changes. Next.js names
-# a folder under _next/static after the build.
-content_time=$({ ls "$SITE_ROOT/_next/static"; env | grep '^NEXT_PUBLIC_' | sort; } | cksum | cut -d' ' -f1)
+# a folder under _next/static after the build. A file's time holds 31 bits, so the sum is cut
+# to them: past that every build would get the one last time and pass for the build before.
+content_sum=$({ ls "$SITE_ROOT/_next/static"; env | grep '^NEXT_PUBLIC_' | sort; } | cksum | cut -d' ' -f1)
+content_time=$((content_sum % 2147483647))
 site_files -exec touch -d "@${content_time}" {} +

@@ -46,7 +46,7 @@ export function PlatinumStats({
 
   return (
     <div className="ba-figures text-left">
-      {selectedCut && (
+      {platinumCuts.length > 0 && (
         <div>
           <Select
             value={selectedRank.toString()}
@@ -66,7 +66,7 @@ export function PlatinumStats({
               ))}
             </SelectContent>
           </Select>
-          <b>{selectedCut.score.toLocaleString()}</b>
+          {selectedCut && <b>{selectedCut.score.toLocaleString()}</b>}
         </div>
       )}
       {selectedPartCut && (
