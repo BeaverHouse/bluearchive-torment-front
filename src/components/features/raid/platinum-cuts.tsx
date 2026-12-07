@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import CardWrapper from "@/components/common/card-wrapper";
-import { Trophy } from "lucide-react";
 import { PlatinumCut } from "@/types/raid";
 import {
   Select,
@@ -10,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/design-system/components/ui/select";
 import { useTranslations } from "@/lib/i18n";
 
 interface PlatinumStatsProps {
@@ -46,84 +44,51 @@ export function PlatinumStats({
     (cut) => cut.rank === selectedRank,
   );
 
-  const isHighClearRate = clearPercent > 50;
-
   return (
-    <CardWrapper
-      className={`grid gap-3 border-l-4 pl-3 ${
-        isHighClearRate ? "border-l-mark" : "border-l-primary"
-      }`}
-      icon={<Trophy className="h-5 w-5 text-primary" />}
-      title="Platinum"
-    >
-      <div className="space-y-2 px-2">
-        {/* 클리어 비율 */}
-        <div className="grid grid-cols-[auto_1fr] items-start gap-x-4">
-          <span className="text-sm text-muted-foreground leading-7">
-            {t("party.summary.platinum.cleared")}
-          </span>
-          <div className="text-right">
-            <div
-              className={`font-heading inline-block text-lg ${
-                isHighClearRate
-                  ? "rounded-sm bg-mark px-1 text-mark-foreground"
-                  : ""
-              }`}
-            >
-              {Math.min(clearCount, 20000).toLocaleString()} (
-              {clearPercent.toFixed(2)}%)
-            </div>
-            {lunaticClearPercent !== undefined && lunaticClearPercent > 0 && (
-              <div className="text-xs text-muted-foreground">
-                {t("party.summary.platinum.lunatic").replace(
-                  "{n}",
-                  lunaticClearPercent.toFixed(2),
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* 컷 라인 */}
-        {platinumCuts.length > 0 && (
-          <div className="grid grid-cols-[auto_1fr] items-start gap-x-4">
-            <Select
-              value={selectedRank.toString()}
-              onValueChange={(value) => setSelectedRank(parseInt(value))}
-            >
-              <SelectTrigger className="w-[115px] h-8">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="min-w-0 w-[115px]">
-                {rankOptions.map((rank) => (
-                  <SelectItem key={rank} value={rank.toString()}>
-                    {t("party.summary.platinum.rank").replace(
-                      "{n}",
-                      rank.toLocaleString(),
-                    )}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <div className="text-right">
-              {selectedCut && (
-                <div className="font-heading text-lg text-primary">
-                  {selectedCut.score.toLocaleString()}
-                </div>
-              )}
-              {selectedPartCut && (
-                <div className="text-xs font-semibold text-muted-foreground">
-                  {t("party.summary.platinum.subscore").replace(
+    <div className="ba-figures text-left">
+      {selectedCut && (
+        <div>
+          <Select
+            value={selectedRank.toString()}
+            onValueChange={(value) => setSelectedRank(parseInt(value))}
+          >
+            <SelectTrigger className="w-[115px] h-8">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="min-w-0 w-[115px]">
+              {rankOptions.map((rank) => (
+                <SelectItem key={rank} value={rank.toString()}>
+                  {t("party.summary.platinum.rank").replace(
                     "{n}",
-                    selectedPartCut.score.toLocaleString(),
+                    rank.toLocaleString(),
                   )}
-                </div>
-              )}
-            </div>
-          </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <b>{selectedCut.score.toLocaleString()}</b>
+        </div>
+      )}
+      {selectedPartCut && (
+        <div>
+          {t("party.summary.platinum.subscore")}
+          <b>{selectedPartCut.score.toLocaleString()}</b>
+        </div>
+      )}
+      <div>
+        <span>
+          {t("party.summary.platinum.cleared")} {clearPercent.toFixed(2)}%
+        </span>
+        {lunaticClearPercent !== undefined && lunaticClearPercent > 0 && (
+          <span>
+            {t("party.summary.platinum.lunatic").replace(
+              "{n}",
+              lunaticClearPercent.toFixed(2),
+            )}
+          </span>
         )}
+        <b>{Math.min(clearCount, 20000).toLocaleString()}</b>
       </div>
-    </CardWrapper>
+    </div>
   );
 }

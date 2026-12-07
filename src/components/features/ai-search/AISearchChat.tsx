@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system/components/ui/button";
 import { Trash2, Key } from "lucide-react";
 import { ApiKeyModal } from "./ApiKeyModal";
 import { ChatMessages } from "./ChatMessages";
@@ -133,19 +133,18 @@ export function AISearchChat({
 
   const isEmpty = messages.length === 0 && !currentAnswer && !isLoading;
   const keyLabel = apiKey ? t("arona.keyChange") : t("arona.keySet");
-  const toolbarButton = "h-8 px-2 text-xs text-muted-foreground";
   // A phone's toolbar has room for the icons alone; the label stays for screen readers.
   const toolbarLabel = "max-sm:sr-only";
 
   // One surface: a toolbar, the conversation, and the input row.
   return (
     <div className="ba-sheet flex h-full flex-col overflow-hidden [container-type:size]">
-      <div className="flex items-center gap-1 border-b px-3 py-1.5">
+      <div className="ba-row ba-box border-b">
         <a
           href="https://tinyclover.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="mr-auto inline-flex shrink-0 items-center gap-1 text-[11px] whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
+          className="ba-row ba-small ba-dim mr-auto shrink-0 whitespace-nowrap transition-colors hover:text-foreground"
         >
           Powered by
           <Image src="/tinyclover.svg" alt="" width={14} height={14} />
@@ -155,7 +154,7 @@ export function AISearchChat({
         <Button
           variant="ghost"
           size="sm"
-          className={toolbarButton}
+          className="text-muted-foreground"
           onClick={openApiKeyModal}
         >
           <Key className="h-4 w-4" />
@@ -165,7 +164,7 @@ export function AISearchChat({
           <Button
             variant="ghost"
             size="sm"
-            className={toolbarButton}
+            className="text-muted-foreground"
             onClick={clearChat}
           >
             <Trash2 className="h-4 w-4" />
@@ -175,10 +174,10 @@ export function AISearchChat({
       </div>
 
       <div
-        className="flex-1 overflow-y-auto px-3 py-4 sm:px-5"
+        className="ba-body ba-list flex-1 overflow-y-auto"
         ref={scrollAreaRef}
       >
-        <p className="mx-auto mb-4 w-fit max-w-full rounded-md bg-muted px-3 py-1 text-center text-[11px] text-muted-foreground">
+        <p className="ba-box ba-small ba-dim mx-auto w-fit max-w-full rounded-md bg-muted text-center">
           {t("arona.notice")}{" "}
           <Link
             href="/legal/privacy"
@@ -203,7 +202,7 @@ export function AISearchChat({
         )}
       </div>
 
-      <div className="border-t p-2 sm:p-3">
+      <div className="ba-box border-t">
         <ChatInput
           input={input}
           onInputChange={setInput}

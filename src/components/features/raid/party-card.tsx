@@ -1,20 +1,18 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Youtube } from "@/components/ui/brand-icons";
+import { Badge } from "@/design-system/components/ui/badge";
+import { Button } from "@/design-system/components/ui/button";
+import { Youtube } from "@/design-system/components/ui/brand-icons";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion";
+} from "@/design-system/components/ui/accordion";
 import SingleParty from "./single-party";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 interface PartyCardProps {
   rank: number;
@@ -44,14 +42,10 @@ function StandingBadges({
     rankLabel ??
     (rank > 0 ? t("common.rank").replace("{n}", String(rank)) : "");
   return (
-    <div className="flex items-center gap-2">
-      {rankText && (
-        <Badge variant="outline" className="font-medium">
-          {rankText}
-        </Badge>
-      )}
+    <div className="ba-row">
+      {rankText && <Badge variant="outline">{rankText}</Badge>}
       {missingCodes && missingCodes.size > 0 && (
-        <Badge variant="destructive" className="font-medium">
+        <Badge variant="destructive">
           {t("party.party.missing").replace("{n}", String(missingCodes.size))}
         </Badge>
       )}
@@ -91,76 +85,56 @@ const PartyCard: React.FC<PartyCardProps> = ({
   }, [video_id, raid_id, value]);
 
   return (
-    <Card
-      className={cn(
-        "relative w-full max-w-none",
-        embedded
-          ? "gap-3 border-0 bg-transparent py-0 shadow-none"
-          : "mx-auto mb-4",
-      )}
-    >
-      <CardContent className={embedded ? "px-0" : "px-2"}>
-        <div className="flex items-center justify-between mb-3">
-          <StandingBadges
-            rank={rank}
-            rankLabel={rankLabel}
-            missingCodes={missingCodes}
-          />
-          <div className="text-right flex items-center gap-2">
-            <div className="flex items-center gap-1">
-              <div className="text-lg font-bold text-sky-500">{value}</div>
-              <div className="text-xs text-muted-foreground">{valueSuffix}</div>
-            </div>
-            {video_id && raid_id && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleVideoClick}
-                className="h-7 gap-1 px-2 border-red-500 text-red-500 hover:bg-red-50 dark:hover:bg-red-950"
-              >
-                <Youtube className="h-4 w-4" />
-                <span className="text-xs">{t("party.party.video")}</span>
-              </Button>
-            )}
-          </div>
+    <div className="ba-party" data-framed={!embedded || undefined}>
+      <header>
+        <StandingBadges
+          rank={rank}
+          rankLabel={rankLabel}
+          missingCodes={missingCodes}
+        />
+        <div className="ba-row">
+          <b>{value}</b>
+          <span className="ba-dim ba-small">{valueSuffix}</span>
+          {video_id && raid_id && (
+            <Button variant="secondary" size="sm" onClick={handleVideoClick}>
+              <Youtube className="text-destructive" />
+              {t("party.party.video")}
+            </Button>
+          )}
         </div>
+      </header>
 
-        {parties.slice(0, 4).map((party, partyIdx) => (
-          <SingleParty
-            party={party}
-            skillOrders={skillOrders?.[partyIdx]}
-            key={"party" + partyIdx}
-            highlighted={matchedSet.has(partyIdx)}
-            showModeBadge={showModeBadge}
-            missingCodes={missingCodes}
-          />
-        ))}
+      {parties.slice(0, 4).map((party, partyIdx) => (
+        <SingleParty
+          party={party}
+          skillOrders={skillOrders?.[partyIdx]}
+          key={"party" + partyIdx}
+          highlighted={matchedSet.has(partyIdx)}
+          showModeBadge={showModeBadge}
+          missingCodes={missingCodes}
+        />
+      ))}
 
-        {parties.length > 4 && (
-          <div className="mt-4">
-            <Accordion type="single" collapsible>
-              <AccordionItem value="more-parties">
-                <AccordionTrigger className="text-sm">
-                  {t("party.party.morePartys")}
-                </AccordionTrigger>
-                <AccordionContent>
-                  {parties.slice(4).map((party, partyIdx) => (
-                    <SingleParty
-                      party={party}
-                      skillOrders={skillOrders?.[partyIdx + 4]}
-                      key={"party" + partyIdx}
-                      highlighted={matchedSet.has(partyIdx + 4)}
-                      showModeBadge={showModeBadge}
-                      missingCodes={missingCodes}
-                    />
-                  ))}
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      {parties.length > 4 && (
+        <Accordion type="single" collapsible>
+          <AccordionItem value="more-parties">
+            <AccordionTrigger>{t("party.party.morePartys")}</AccordionTrigger>
+            <AccordionContent className="ba-item">
+              {parties.slice(4).map((party, partyIdx) => (
+                <SingleParty
+                  party={party}
+                  skillOrders={skillOrders?.[partyIdx + 4]}
+                  key={"party" + partyIdx}
+                  highlighted={matchedSet.has(partyIdx + 4)}
+                  showModeBadge={showModeBadge}
+                  missingCodes={missingCodes}
+                />
+              ))}
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      )}
+    </div>
   );
 };
 

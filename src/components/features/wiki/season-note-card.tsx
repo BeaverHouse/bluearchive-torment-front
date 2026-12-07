@@ -42,16 +42,21 @@ export function SeasonNoteCard({ raidId }: { raidId: string }) {
   if (!excerpt) return null;
   const raid = raids.find((item) => item.id === raidId);
   const terrain = raid ? getRaidTerrain(raid, locale) : null;
-  const subtitle = [doc.frontmatter.title, terrain].filter(Boolean).join(" · ");
+  // A report's title often names the terrain already.
+  const unnamedTerrain =
+    terrain && !doc.frontmatter.title?.includes(terrain) && terrain;
 
   return (
-    <div className="ba-lead mb-6 px-2 text-left">
+    <div className="ba-lead text-left">
       <Image src="/arona.webp" alt="ARONA" width={40} height={40} />
-      <div>
-        <b className="font-heading text-sm">{t("wiki.note.title")}</b>
-        <span className="ml-2 text-xs text-muted-foreground">{subtitle}</span>
+      <div className="ba-item">
+        <div className="ba-row ba-row-wrap ba-small">
+          <b>{t("wiki.note.title")}</b>
+          <span className="ba-dim">{doc.frontmatter.title}</span>
+          {unnamedTerrain && <span className="ba-dim">{unnamedTerrain}</span>}
+        </div>
         <p>{excerpt}</p>
-        <div className="mt-1 flex flex-wrap gap-4 text-sm">
+        <div className="ba-row ba-row-wrap ba-small">
           <Link href={`/guide/${doc.slug}`} className="ba-link">
             {t("party.note.full")}
           </Link>

@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import React from "react";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/design-system/components/ui/tooltip";
 import { useStudentMaps } from "@/hooks/use-student-maps";
 import {
   HybridTooltip,
   HybridTooltipTrigger,
   HybridTooltipContent,
-} from "@/components/ui/custom/hybrid-tooltip";
+} from "@/design-system/components/ui/custom/hybrid-tooltip";
 import { categoryMap } from "@/constants/assault";
 import { getCharacterName } from "@/utils/character";
 import { getModeIcon, getModeLabelKey } from "@/constants/student-aliases";
@@ -23,10 +23,86 @@ interface StudentImageProps {
   skillOrder?: number;
 }
 
+// A short code is the student alone; a long one adds the grade and whether the
+// student was borrowed.
+function parseCode(code: number) {
+  if (code < 100000) return { studentID: code, gradeKey: -1, isAssist: false };
+  return {
+    studentID: Math.floor(code / 1000),
+    gradeKey: Math.floor((code % 1000) / 10),
+    isAssist: code % 10 === 1,
+  };
+}
+
+function frameColor(missing: boolean, isAssist: boolean) {
+  if (missing) return "border-destructive";
+  return isAssist ? "border-primary" : "border-transparent";
+}
+
+// The turn a skill takes, from the first to the fifth.
+function skillTurn(skillOrder?: number) {
+  return skillOrder !== undefined && skillOrder >= 1 && skillOrder <= 5
+    ? skillOrder
+    : undefined;
+}
+
+function ModeBadge({ studentID }: { studentID: number }) {
+  const icon = getModeIcon(studentID);
+  if (!icon) return null;
+  const Mark = icon === "shield" ? Shield : Sword;
+  return (
+    <div className="absolute right-0 bottom-0 grid size-4 place-items-center rounded-sm bg-slab text-slab-foreground">
+      <Mark className="size-3" />
+    </div>
+  );
+}
+
+function Grade({
+  gradeKey,
+  isAssist,
+}: {
+  gradeKey: number;
+  isAssist: boolean;
+}) {
+  const { t } = useTranslations();
+  if (gradeKey < 10) return null;
+  return (
+    <div
+      className={`ba-small w-full text-center ${isAssist ? "text-primary" : "ba-dim"}`}
+    >
+      {t(categoryMap[gradeKey])}
+    </div>
+  );
+}
+
+function TurnBadge({ turn, label }: { turn?: number; label: string }) {
+  return (
+    <div
+      aria-label={label}
+      role="img"
+      className="ba-order"
+      data-late={Number(turn) >= 4 || undefined}
+    >
+      {turn}
+    </div>
+  );
+}
+
+const CDN_URL = process.env.NEXT_PUBLIC_CDN_URL || "";
+
+// What the tooltip says of a student: the name, the mode a badge marks, and
+// whether the student was borrowed.
+function nameLine(
+  name: string,
+  modeLabel: string | undefined,
+  isAssist: boolean,
+) {
+  return `${name}${modeLabel ? ` (${modeLabel})` : ""}${isAssist ? " (A)" : ""}`;
+}
+
 /**
  * Single student image with tooltip
  * @param code Student code (5-digit or 8-digit)
- * @param name Student name (to use in tooltip)
  */
 export function StudentImage({
   code,
@@ -37,55 +113,25 @@ export function StudentImage({
 }: StudentImageProps) {
   const { t } = useTranslations();
   const { studentsMap } = useStudentMaps();
-
-  const studentID = React.useMemo(
-    () => (code < 100000 ? code : Math.floor(code / 1000)),
-    [code]
-  );
-
-  const studentName = React.useMemo(
-    () => getCharacterName(studentID, studentsMap, t),
-    [studentID, studentsMap, t]
-  );
-
-  const gradeKey = React.useMemo(
-    () => (code < 100000 ? -1 : Math.floor((code % 1000) / 10)),
-    [code]
-  );
-
-  const isAssist = React.useMemo(
-    () => (code < 100000 ? 0 : code % 10 === 1),
-    [code]
-  );
-
-  const borderClass = missing
-    ? "border-2 border-red-500"
-    : isAssist
-      ? "border-2 border-sky-500"
-      : "border-2 border-transparent";
-
-  const modeIcon = getModeIcon(studentID);
-  const modeLabelKey = getModeLabelKey(studentID);
-  const modeLabel = modeLabelKey ? t(modeLabelKey) : undefined;
-  const hasSkillOrder = skillOrder !== undefined && skillOrder >= 1 && skillOrder <= 5;
-  const skillOrderLabel = hasSkillOrder
-    ? t("party.party.skillOrder").replace("{n}", String(skillOrder))
-    : undefined;
+  const { studentID, gradeKey, isAssist } = parseCode(code);
+  const studentName = getCharacterName(studentID, studentsMap, t);
+  const modeLabelKey = showModeBadge ? getModeLabelKey(studentID) : undefined;
+  const turn = skillTurn(skillOrder);
+  const turnLabel =
+    turn && t("party.party.skillOrder").replace("{n}", String(turn));
 
   return (
     <TooltipProvider>
       <HybridTooltip delayDuration={0}>
         <HybridTooltipTrigger asChild>
-          <div className="flex flex-col items-center cursor-pointer select-none">
+          <div className="ba-item cursor-pointer justify-items-center select-none">
             <div className="relative">
               <Image
-                src={`${
-                  process.env.NEXT_PUBLIC_CDN_URL || ""
-                }/batorment/character/${studentID}.webp`}
+                src={`${CDN_URL}/batorment/character/${studentID}.webp`}
                 alt={studentName}
                 width={size}
                 height={size}
-                className={`object-cover rounded mb-1 ${borderClass}`}
+                className={`rounded border-2 object-cover ${frameColor(missing, isAssist)}`}
                 draggable={false}
                 loading="lazy"
                 // The CDN already serves these as webp at icon size, so the
@@ -95,49 +141,17 @@ export function StudentImage({
                 unoptimized
                 placeholder="empty"
               />
-              {showModeBadge && modeIcon && (
-                <div className="absolute bottom-0 right-0 bg-gray-700/90 text-white rounded-sm p-0.5">
-                  {modeIcon === "shield" ? (
-                    <Shield className="h-3 w-3" />
-                  ) : (
-                    <Sword className="h-3 w-3" />
-                  )}
-                </div>
-              )}
-              {hasSkillOrder && (
-                <div
-                  aria-label={skillOrderLabel}
-                  role="img"
-                  className={`absolute -right-1 -top-1 z-10 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-background px-1 text-[11px] font-bold leading-none shadow-sm ${
-                    skillOrder !== undefined && skillOrder >= 4
-                      ? "bg-sky-500 text-white"
-                      : "bg-amber-400 text-slate-950"
-                  }`}
-                >
-                  {skillOrder}
-                </div>
-              )}
+              {showModeBadge && <ModeBadge studentID={studentID} />}
+              {turnLabel && <TurnBadge turn={turn} label={turnLabel} />}
             </div>
-            {gradeKey >= 10 && (
-              <div
-                className={`text-xs text-center w-full ${
-                  isAssist
-                    ? "text-sky-500 font-bold"
-                    : "text-muted-foreground"
-                }`}
-              >
-                {t(categoryMap[gradeKey])}
-              </div>
-            )}
+            <Grade gradeKey={gradeKey} isAssist={isAssist} />
           </div>
         </HybridTooltipTrigger>
         <HybridTooltipContent side="top" sideOffset={5}>
           <p>
-            {studentName}
-            {showModeBadge && modeLabel ? ` (${modeLabel})` : ""}
-            {isAssist ? " (A)" : ""}
+            {nameLine(studentName, modeLabelKey && t(modeLabelKey), isAssist)}
           </p>
-          {skillOrderLabel && <p className="text-xs text-sky-500">{skillOrderLabel}</p>}
+          {turnLabel && <p className="ba-small text-primary">{turnLabel}</p>}
         </HybridTooltipContent>
       </HybridTooltip>
     </TooltipProvider>

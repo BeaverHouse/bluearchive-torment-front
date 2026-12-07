@@ -5,10 +5,15 @@ import { useSearchParams } from "next/navigation";
 import useBAStore from "@/store/useBAStore";
 import RaidSearch from "@/components/features/raid/raid-search";
 import RaidSummary from "@/components/features/raid/raid-summary";
-import { SeasonTrends } from "@/components/features/raid/season-trends";
 import { SeasonNoteCard } from "@/components/features/wiki/season-note-card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { SingleSelect } from "@/components/ui/custom/single-select";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/design-system/components/ui/tabs";
+import { Page } from "@/design-system/components/common/Page";
+import { SingleSelect } from "@/design-system/components/ui/custom/single-select";
 import { useStudentMaps } from "@/hooks/use-student-maps";
 import {
   useRaids,
@@ -36,14 +41,19 @@ function selectedRaid(raids: RaidInfo[], id: string): RaidInfo {
 }
 
 // What the page shows: every raid's recent videos, one raid's videos alone
-// while its ranking is not published, or the raid's search, summary and trends.
+// while its ranking is not published, or the raid's search and summary.
 function viewOf(choice: string, raid: RaidInfo): "recent" | "videos" | "tabs" {
   if (choice === RECENT_VIDEOS) return "recent";
   return raid.party_updated ? "tabs" : "videos";
 }
 
-// The search needs the full grid; the summary and trends read best in a column,
-// so the header narrows with them and stays aligned.
+// A browser that last saw the removed trends tab opens the search.
+function shownTab(saved: string): "search" | "summary" {
+  return saved === "summary" ? "summary" : "search";
+}
+
+// The search needs the full grid; the summary reads best in a column, so the
+// header narrows with it and stays aligned.
 function usesFullWidth(view: string, tab: string): boolean {
   return view !== "tabs" || tab === "search";
 }
@@ -113,9 +123,8 @@ function SummaryTab({
         <Tabs
           value={summaryLevel}
           onValueChange={(v) => onSummaryLevelChange(v as "T" | "L")}
-          className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-2 mb-4">
+          <TabsList>
             <TabsTrigger value="T">Torment</TabsTrigger>
             <TabsTrigger value="L">Lunatic</TabsTrigger>
           </TabsList>
@@ -151,29 +160,16 @@ export default function PartyPage() {
   // 로딩 중이거나 데이터가 없으면 로딩 화면 표시
   if (isLoading || raids.length === 0) {
     return (
-      <div
-        className="App"
-        style={{
-          width: "100%",
-          maxWidth: 800,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          textAlign: "center",
-          margin: "0 auto",
-          padding: "4px",
-          minHeight: "50vh",
-        }}
-      >
-        <p className="text-muted-foreground">{t("common.loading")}</p>
-      </div>
+      <Page>
+        <p className="ba-empty">{t("common.loading")}</p>
+      </Page>
     );
   }
 
   const currentRaid = selectedRaid(raids, V3Season);
   const view = viewOf(V3Season, currentRaid);
-  const isWide = usesFullWidth(view, PartyTab);
+  const tab = shownTab(PartyTab);
+  const isWide = usesFullWidth(view, tab);
   const season = currentRaid.id;
   const search = (
     <RaidSearch
@@ -189,57 +185,56 @@ export default function PartyPage() {
   );
 
   return (
-    <Tabs
-      value={PartyTab}
-      onValueChange={(v) => setPartyTab(v as "search" | "summary" | "trends")}
-      className={`mx-auto w-full gap-4 ${isWide ? "max-w-[1400px]" : "max-w-[800px]"}`}
-    >
-      <Suspense>
-        <DeepLinks onVideoList={showVideoList} />
-      </Suspense>
-      <div className="flex flex-wrap items-center gap-2">
-        <SingleSelect
-          options={[
-            ...raidInfos,
-            { value: RECENT_VIDEOS, label: t("party.recentVideos") },
-          ]}
-          value={view === "recent" ? RECENT_VIDEOS : season}
-          onChange={(value) => {
-            setV3Season(value);
-            trackEvent("party_search_raid", { raid_filter: value });
-          }}
-          placeholder={t("common.raidSelectPlaceholder")}
-        />
+    <Page width={isWide ? "wide" : "read"}>
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setPartyTab(v as "search" | "summary")}
+      >
+        <Suspense>
+          <DeepLinks onVideoList={showVideoList} />
+        </Suspense>
+        {/* The raid select stands over the conditions and the tabs over the
+          results, so both rows of the page share their columns. */}
+        <div className="ba-shell items-center">
+          <SingleSelect
+            options={[
+              ...raidInfos,
+              { value: RECENT_VIDEOS, label: t("party.recentVideos") },
+            ]}
+            value={view === "recent" ? RECENT_VIDEOS : season}
+            onChange={(value) => {
+              setV3Season(value);
+              trackEvent("party_search_raid", { raid_filter: value });
+            }}
+            placeholder={t("common.raidSelectPlaceholder")}
+          />
+          {view === "tabs" && (
+            <TabsList className={isWide ? "lg:w-80" : ""}>
+              <TabsTrigger value="search">{t("party.tab.search")}</TabsTrigger>
+              <TabsTrigger value="summary">
+                {t("party.tab.summary")}
+              </TabsTrigger>
+            </TabsList>
+          )}
+        </div>
+        {view === "recent" && <RecentVideos />}
+        {view === "videos" && search}
         {view === "tabs" && (
-          <TabsList
-            className={`grid w-full grid-cols-3 ${isWide ? "sm:w-80" : "sm:flex-1"}`}
-          >
-            <TabsTrigger value="search">{t("party.tab.search")}</TabsTrigger>
-            <TabsTrigger value="summary">{t("party.tab.summary")}</TabsTrigger>
-            <TabsTrigger value="trends">{t("party.tab.trends")}</TabsTrigger>
-          </TabsList>
+          <>
+            <TabsContent value="search">{search}</TabsContent>
+            <TabsContent value="summary" className="ba-list">
+              <SummaryTab
+                raid={currentRaid}
+                label={getRaidName(currentRaid, locale)}
+                summaryLevel={summaryLevel}
+                onSummaryLevelChange={setSummaryLevel}
+                studentsMap={studentsMap}
+                studentSearchMap={studentSearchMap}
+              />
+            </TabsContent>
+          </>
         )}
-      </div>
-      {view === "recent" && <RecentVideos />}
-      {view === "videos" && search}
-      {view === "tabs" && (
-        <>
-          <TabsContent value="search">{search}</TabsContent>
-          <TabsContent value="trends" className="text-center">
-            <SeasonTrends />
-          </TabsContent>
-          <TabsContent value="summary" className="text-center">
-            <SummaryTab
-              raid={currentRaid}
-              label={getRaidName(currentRaid, locale)}
-              summaryLevel={summaryLevel}
-              onSummaryLevelChange={setSummaryLevel}
-              studentsMap={studentsMap}
-              studentSearchMap={studentSearchMap}
-            />
-          </TabsContent>
-        </>
-      )}
-    </Tabs>
+      </Tabs>
+    </Page>
   );
 }

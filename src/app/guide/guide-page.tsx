@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, MessageCircle } from "lucide-react";
 import { WikiHub } from "@/components/features/wiki/wiki-hub";
 import { AISearchChat } from "@/components/features/ai-search/AISearchChat";
+import { Page } from "@/design-system/components/common/Page";
 import { useTranslations } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -41,8 +42,8 @@ function GuideContent() {
     [router],
   );
 
-  // The panels fill the screen below whatever stands above them, the update
-  // banner included, and follow it as the banner closes or a keyboard opens.
+  // The panels fill the screen below whatever stands above them, and follow
+  // it as a keyboard opens.
   // Never below 10rem, where the chat's toolbar and message box still fit;
   // the panels size from this height, so a CSS min-height would not reach them.
   const panelsRef = useRef<HTMLDivElement>(null);
@@ -67,83 +68,76 @@ function GuideContent() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-7xl">
-      <div className="mb-3 flex items-center gap-3">
-        <Image
-          src="/arona.webp"
-          alt="ARONA"
-          width={44}
-          height={44}
-          className="size-11 shrink-0 rounded-full bg-muted"
-        />
-        <div className="min-w-0 flex-1">
-          <h1 className="ba-heading inline text-xl sm:text-2xl">
-            {t("common.aronaArchive")}
-          </h1>
-          <p className="hidden text-sm text-muted-foreground sm:block">
-            {t("guide.hero.subtitle")}
-          </p>
+    <Page width="wide">
+      <div className="ba-lead items-center">
+        <Image src="/arona.webp" alt="ARONA" width={40} height={40} />
+        <div className="ba-item">
+          <h1 className="ba-heading">{t("common.aronaArchive")}</h1>
+          <p className="ba-dim hidden sm:block">{t("guide.hero.subtitle")}</p>
         </div>
       </div>
 
-      <div
-        role="tablist"
-        aria-label={t("common.aronaArchive")}
-        className="ba-tabs mb-3 lg:hidden"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "ask"}
-          onClick={() => setView("ask")}
-          className="ba-tab text-xs sm:text-sm"
+      <div className="ba-section">
+        <div
+          role="tablist"
+          aria-label={t("common.aronaArchive")}
+          className="ba-tabs lg:hidden"
         >
-          <MessageCircle />
-          {t("guide.tab.ask")}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "records"}
-          onClick={() => setView("records")}
-          className="ba-tab text-xs sm:text-sm"
-        >
-          <BookOpen />
-          {t("guide.tab.records")}
-        </button>
-      </div>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "ask"}
+            onClick={() => setView("ask")}
+            className="ba-tab"
+          >
+            <MessageCircle />
+            {t("guide.tab.ask")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "records"}
+            onClick={() => setView("records")}
+            className="ba-tab"
+          >
+            <BookOpen />
+            {t("guide.tab.records")}
+          </button>
+        </div>
 
-      <div
-        ref={panelsRef}
-        className="lg:grid lg:min-h-[420px] lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6"
-      >
-        <aside
-          role="tabpanel"
-          className={cn(
-            "h-full overflow-y-auto lg:block lg:border-r lg:pr-4",
-            view === "records" ? "block" : "hidden",
-          )}
+        <div
+          ref={panelsRef}
+          className="ba-shell grid-rows-[minmax(0,1fr)] lg:min-h-[420px]"
         >
-          <div className="mb-4 hidden items-center gap-2 lg:flex">
-            <BookOpen className="h-4 w-4 text-primary" />
-            <h2 className="text-sm">{t("guide.tab.records")}</h2>
-          </div>
-          <p className="mb-4 text-sm text-muted-foreground lg:hidden">
-            {t("guide.records.subtitle")}
-          </p>
-          <WikiHub compact />
-        </aside>
+          <aside
+            role="tabpanel"
+            className={cn(
+              "ba-section h-full overflow-y-auto",
+              view !== "records" && "max-lg:hidden",
+            )}
+          >
+            <div className="ba-row max-lg:hidden">
+              <BookOpen className="h-4 w-4 text-primary" />
+              <h2>{t("guide.tab.records")}</h2>
+            </div>
+            <p className="ba-dim lg:hidden">{t("guide.records.subtitle")}</p>
+            <WikiHub />
+          </aside>
 
-        <section
-          role="tabpanel"
-          className={cn("h-full lg:block", view === "ask" ? "block" : "hidden")}
-        >
-          <AISearchChat
-            initialQuestion={question}
-            onInitialQuestionSent={clearQuestion}
-          />
-        </section>
+          <section
+            role="tabpanel"
+            className={cn(
+              "h-full lg:block",
+              view === "ask" ? "block" : "hidden",
+            )}
+          >
+            <AISearchChat
+              initialQuestion={question}
+              onInitialQuestionSent={clearQuestion}
+            />
+          </section>
+        </div>
       </div>
-    </div>
+    </Page>
   );
 }

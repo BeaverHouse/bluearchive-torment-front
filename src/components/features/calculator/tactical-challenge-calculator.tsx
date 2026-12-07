@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import {
-  CardContent,
+  Card,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+} from "@/design-system/components/ui/card";
+import { Input } from "@/design-system/components/ui/input";
+import { Button } from "@/design-system/components/ui/button";
 import { Plus, X } from "lucide-react";
 import {
   Select,
@@ -16,7 +16,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/design-system/components/ui/select";
 import { parseTimeToSeconds, formatSecondsToTime } from "@/utils/time";
 import { useTranslations } from "@/lib/i18n";
 import { ContextHelp } from "@/components/common/context-help";
@@ -254,149 +254,123 @@ export function TacticalChallengeCalculator() {
   const totalScore = getTotalScore();
 
   return (
-    <section className="ba-sheet flex flex-col gap-6 py-6">
+    <Card>
       <CardHeader>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-1">
-              <CardTitle>{t("calc.tactical.cardTitle")}</CardTitle>
-              <ContextHelp
-                label={t("common.contextHelp")}
-                title={t("calc.help.tactical.title")}
-                items={[
-                  t("calc.help.tactical.elapsed"),
-                  t("calc.help.tactical.limit"),
-                  t("calc.help.tactical.total"),
-                  t("calc.help.reset"),
-                ]}
-                align="start"
-              />
-            </div>
-            <CardDescription>{t("calc.tactical.cardDesc")}</CardDescription>
-          </div>
-          {totalScore > 0 && (
-            <div className="text-left sm:text-right">
-              <div className="text-sm text-muted-foreground">
-                {t("calc.totalScore")}
-              </div>
-              <div className="text-2xl font-bold text-primary">
-                {totalScore.toLocaleString()}
-              </div>
-            </div>
-          )}
-        </div>
+        <CardTitle>{t("calc.tactical.cardTitle")}</CardTitle>
+        <ContextHelp
+          label={t("common.contextHelp")}
+          title={t("calc.help.tactical.title")}
+          items={[
+            t("calc.help.tactical.elapsed"),
+            t("calc.help.tactical.limit"),
+            t("calc.help.tactical.total"),
+            t("calc.help.reset"),
+          ]}
+          align="start"
+        />
+        {totalScore > 0 && (
+          <span className="ba-value ml-auto">
+            <small>{t("calc.totalScore")}</small>
+            {totalScore.toLocaleString()}
+          </span>
+        )}
+        <CardDescription>{t("calc.tactical.cardDesc")}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <div className="ba-rows">
         {items.map((item, index) => (
-          <div
-            key={item.id}
-            className="relative flex flex-col gap-6 rounded-sm bg-strip py-6"
-          >
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">
-                  {t("calc.itemTitle").replace("{n}", String(index + 1))}
-                </CardTitle>
-                {items.length > 1 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removeItem(item.id)}
-                    className="h-8 w-8"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
+          <div key={item.id} className="ba-list">
+            <div className="ba-row ba-row-apart">
+              {t("calc.itemTitle").replace("{n}", String(index + 1))}
+              {items.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => removeItem(item.id)}
+                  className="ba-flat"
+                >
+                  <X />
+                </button>
+              )}
+            </div>
+            <div className="ba-list grid-cols-2">
+              <div className="ba-group">
+                <label className="ba-label">{t("calc.field.stage")}</label>
+                <Select
+                  value={item.stage}
+                  onValueChange={(value) =>
+                    updateStage(item.id, value as Stage)
+                  }
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="stage3">{t("calc.stage3")}</SelectItem>
+                    <SelectItem value="stage4">{t("calc.stage4")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="ba-group">
+                <label className="ba-label">
+                  {t("calc.field.limitSeconds")}
+                </label>
+                <Input
+                  type="number"
+                  placeholder={t("calc.placeholder.limitSeconds")}
+                  value={item.limitSeconds}
+                  onChange={(e) => updateLimitSeconds(item.id, e.target.value)}
+                  min={60}
+                  inputMode="numeric"
+                  className="w-full"
+                />
+                {item.limitSeconds && parseInt(item.limitSeconds) < 60 && (
+                  <p className="ba-small text-destructive">
+                    {t("calc.tactical.minLimit")}
+                  </p>
                 )}
               </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium mb-2 block">
-                    {t("calc.field.stage")}
-                  </label>
-                  <Select
-                    value={item.stage}
-                    onValueChange={(value) =>
-                      updateStage(item.id, value as Stage)
-                    }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="stage3">{t("calc.stage3")}</SelectItem>
-                      <SelectItem value="stage4">{t("calc.stage4")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+            </div>
 
-                <div>
-                  <label className="text-sm font-medium mb-2 block">
-                    {t("calc.field.limitSeconds")}
-                  </label>
-                  <Input
-                    type="number"
-                    placeholder={t("calc.placeholder.limitSeconds")}
-                    value={item.limitSeconds}
-                    onChange={(e) =>
-                      updateLimitSeconds(item.id, e.target.value)
-                    }
-                    min={60}
-                    inputMode="numeric"
-                    className="w-full"
-                  />
-                  {item.limitSeconds && parseInt(item.limitSeconds) < 60 && (
-                    <p className="mt-1 text-xs text-destructive">
-                      {t("calc.tactical.minLimit")}
-                    </p>
-                  )}
-                </div>
+            <div className="ba-list md:grid-cols-2">
+              <div className="ba-group">
+                <label className="ba-label">{t("calc.field.playTime")}</label>
+                <Input
+                  placeholder={t("calc.placeholder.time")}
+                  value={item.playTimeInput}
+                  onChange={(e) => updatePlayTime(item.id, e.target.value)}
+                  disabled={
+                    !item.limitSeconds || parseInt(item.limitSeconds) < 60
+                  }
+                  inputMode="text"
+                />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium mb-2 block">
-                    {t("calc.field.playTime")}
-                  </label>
-                  <Input
-                    placeholder={t("calc.placeholder.time")}
-                    value={item.playTimeInput}
-                    onChange={(e) => updatePlayTime(item.id, e.target.value)}
-                    disabled={
-                      !item.limitSeconds || parseInt(item.limitSeconds) < 60
-                    }
-                    inputMode="text"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium mb-2 block">
-                    {t("common.score")}
-                  </label>
-                  <Input
-                    type="number"
-                    placeholder={t("calc.placeholder.scoreTactical")}
-                    value={item.scoreInput}
-                    onChange={(e) => updateScore(item.id, e.target.value)}
-                    disabled={
-                      !item.limitSeconds || parseInt(item.limitSeconds) < 60
-                    }
-                    inputMode="numeric"
-                  />
-                </div>
+              <div className="ba-group">
+                <label className="ba-label">{t("common.score")}</label>
+                <Input
+                  type="number"
+                  placeholder={t("calc.placeholder.scoreTactical")}
+                  value={item.scoreInput}
+                  onChange={(e) => updateScore(item.id, e.target.value)}
+                  disabled={
+                    !item.limitSeconds || parseInt(item.limitSeconds) < 60
+                  }
+                  inputMode="numeric"
+                />
               </div>
-            </CardContent>
+            </div>
           </div>
         ))}
 
         {items.length < 3 && (
-          <Button onClick={addItem} variant="outline" className="w-full">
-            <Plus className="h-4 w-4 mr-2" />
-            {t("calc.add")} ({items.length}/3)
-          </Button>
+          <div>
+            <Button onClick={addItem} variant="outline" className="w-full">
+              <Plus />
+              {t("calc.add")} ({items.length}/3)
+            </Button>
+          </div>
         )}
-      </CardContent>
-    </section>
+      </div>
+    </Card>
   );
 }

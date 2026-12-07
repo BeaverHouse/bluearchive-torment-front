@@ -9,6 +9,7 @@ import {
   headingId,
 } from "@/components/features/wiki/markdown-doc";
 import { TrustFooter } from "@/components/features/wiki/trust-footer";
+import { Page } from "@/design-system/components/common/Page";
 import { getWikiDoc, type WikiDoc } from "@/lib/wiki";
 import { trackEvent } from "@/utils/analytics";
 import { Languages } from "lucide-react";
@@ -34,7 +35,7 @@ function DocContents({ body }: { body: string }) {
         <List />
         {t("wiki.doc.contents")}
       </div>
-      <div className="ba-rows text-sm">
+      <div className="ba-rows">
         {sections.map((title) => (
           <a key={title} href={`#${headingId(title)}`} className="block">
             {title}
@@ -56,24 +57,25 @@ function DocArticle({ doc }: { doc: WikiDoc }) {
   const typeLabel = TYPE_LABELS[doc.frontmatter.type ?? ""];
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-5 sm:px-8 sm:py-8">
-      <header className="mb-6 border-b border-rule pb-5">
-        <div className="mb-2 flex flex-wrap gap-2">
+    <article className="ba-body ba-stack">
+      <header className="ba-group">
+        <div className="ba-row ba-row-wrap">
           {typeLabel && <span className="ba-tag">{typeLabel}</span>}
           {terrain && (
-            <span className="ba-tag gap-1">
+            <span className="ba-row ba-tag">
               <MapPin className="h-3 w-3" />
               {terrain}
             </span>
           )}
         </div>
         {doc.frontmatter.title && (
-          <h1 className="text-2xl sm:text-3xl">{doc.frontmatter.title}</h1>
+          <h1 className="ba-heading">{doc.frontmatter.title}</h1>
         )}
       </header>
+      <hr className="border-rule" />
       {locale !== "ko" && (
-        <div className="ba-notice mb-5 w-full items-start text-muted-foreground">
-          <Languages className="mt-0.5 h-4 w-4 shrink-0" />
+        <div className="ba-notice ba-dim items-start">
+          <Languages />
           <span>
             {t("wiki.doc.koOnly")} {t("wiki.doc.koOnlyAsk")}
           </span>
@@ -116,34 +118,34 @@ export default function WikiDocPage() {
   }, [slugPath]);
 
   return (
-    <div className="mx-auto grid max-w-6xl items-start gap-6 p-2 sm:p-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <DocContents body={doc?.body ?? ""} />
-      <div className="ba-sheet min-w-0 overflow-hidden lg:col-start-2">
-        <div className="ba-strip sm:px-5">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="ba-flat px-0 text-sm"
-          >
-            <ArrowLeft />
-            {t("wiki.doc.back")}
-          </button>
-        </div>
-
-        {state === "loading" && (
-          <div className="flex min-h-[50vh] items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+    <Page width="wide">
+      <div className="ba-shell">
+        <DocContents body={doc?.body ?? ""} />
+        <div className="ba-sheet min-w-0 overflow-hidden lg:col-start-2">
+          <div className="ba-strip">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="ba-flat"
+            >
+              <ArrowLeft />
+              {t("wiki.doc.back")}
+            </button>
           </div>
-        )}
 
-        {state === "missing" && (
-          <p className="py-24 text-center text-muted-foreground">
-            {t("wiki.doc.missing")}
-          </p>
-        )}
+          {state === "loading" && (
+            <div className="flex min-h-[50vh] items-center justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          )}
 
-        {state === "ready" && doc && <DocArticle doc={doc} />}
+          {state === "missing" && (
+            <p className="ba-empty">{t("wiki.doc.missing")}</p>
+          )}
+
+          {state === "ready" && doc && <DocArticle doc={doc} />}
+        </div>
       </div>
-    </div>
+    </Page>
   );
 }

@@ -21,31 +21,26 @@ export function TrustFooter({
   const { t } = useTranslations();
 
   return (
-    <div className="mt-10 space-y-4 border-t border-rule pt-5 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="ba-tag gap-1.5">
-          <Sparkles className="h-3.5 w-3.5" />
-          {t("wiki.trust.aiBadge")}
-        </span>
-      </div>
+    <div className="ba-list">
+      <hr className="border-rule" />
+      <span className="ba-row ba-tag justify-self-start">
+        <Sparkles className="h-3.5 w-3.5" />
+        {t("wiki.trust.aiBadge")}
+      </span>
 
       {frontmatter.sources.length > 0 && (
-        <div className="text-muted-foreground">
-          <div className="mb-1 text-xs font-semibold uppercase tracking-wide">
-            {t("common.sources")}
-          </div>
-          <ul className="space-y-1 text-xs leading-relaxed">
+        <div className="ba-group">
+          <div className="ba-label uppercase">{t("common.sources")}</div>
+          <ul className="ba-item ba-small ba-dim list-inside list-disc">
             {frontmatter.sources.map((s, i) => (
-              <li key={i} className="flex gap-1.5">
-                <span className="text-muted-foreground/50">·</span>
-                <span>{s}</span>
-              </li>
+              <li key={i}>{s}</li>
             ))}
           </ul>
         </div>
       )}
 
-      <div className="grid gap-3 border-t border-rule pt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+      <hr className="border-rule" />
+      <div className="ba-list sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <FeedbackForm
           placeholder={t("feedback.wikiPlaceholder")}
           onSubmit={(input) => submitWikiFeedback({ slug, ...input })}

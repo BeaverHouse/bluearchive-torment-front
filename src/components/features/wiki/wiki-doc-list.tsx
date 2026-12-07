@@ -44,19 +44,19 @@ export function WikiDocList({ match }: { match: (slug: string) => boolean }) {
   if (entries.length === 0) return null;
 
   return (
-    <ul className="grid gap-2 sm:grid-cols-2">
+    <ul className="ba-list sm:grid-cols-2">
       {entries.map((e) => (
         <li key={e.slug}>
           <Link
             href={`/guide/${e.slug}`}
-            className="ba-sheet group flex items-center gap-3 p-3"
+            className="ba-sheet ba-box ba-row group"
           >
-            <div className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold group-hover:text-primary">
+            <div className="ba-item flex-1">
+              <span className="truncate group-hover:text-primary">
                 {e.title}
               </span>
               {e.summary && (
-                <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+                <span className="ba-small ba-dim line-clamp-1">
                   {e.summary}
                 </span>
               )}

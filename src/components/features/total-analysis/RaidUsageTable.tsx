@@ -5,15 +5,6 @@ import { TotalAnalysisData } from "@/types/total-analysis";
 import { StudentImage } from "@/components/features/student/student-image";
 import { useRaids, getRaidName } from "@/hooks/use-raids";
 import { useTranslations } from "@/lib/i18n";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Card, CardContent } from "@/components/ui/card";
 
 interface RaidUsageTableProps {
   data: TotalAnalysisData;
@@ -48,68 +39,54 @@ export function RaidUsageTable({ data, type, limit = 5 }: RaidUsageTableProps) {
             ? raid.topSpecials
             : raid.topAssists;
 
-      const topItems = Array.from({ length: limit }).map((_, i) => students[i] || null);
+      const topItems = Array.from({ length: limit }).map(
+        (_, i) => students[i] || null,
+      );
 
       return { id: raid.raidId, nameParts, students: topItems };
     });
   }, [data, raids, type, limit, locale]);
 
   return (
-    <Card className="flex h-[480px] max-w-full flex-col overflow-hidden sm:h-[620px]">
-      <CardContent className="max-w-full flex-1 overflow-hidden p-0">
-        <div className="h-full max-w-full overflow-auto">
-          <Table>
-            <TableHeader className="sticky top-0 z-10">
-              <TableRow className="bg-card hover:bg-card">
-                <TableHead className="w-[76px] bg-card px-2 sm:w-[136px]" />
-                {Array.from({ length: limit }).map((_, i) => (
-                  <TableHead
-                    key={i}
-                    className="w-[48px] bg-card px-0.5 text-center text-[10px] font-medium text-muted-foreground sm:w-[56px] sm:text-xs"
-                  >
-                    {t("common.rank").replace("{n}", String(i + 1))}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {processedData.map((row) => (
-                <TableRow key={row.id} className="hover:bg-muted/40">
-                  <TableCell className="w-[76px] px-2 py-2 align-middle sm:w-[136px]">
-                    <div className="leading-tight">
-                      <div className="truncate text-[11px] font-semibold sm:text-xs">
-                        {row.nameParts.main}
-                      </div>
-                      {row.nameParts.sub && (
-                        <div className="truncate text-[9px] text-muted-foreground sm:text-[10px]">
-                          {row.nameParts.sub}
-                        </div>
-                      )}
+    <div className="h-[480px] overflow-auto sm:h-[620px]">
+      <table className="ba-table" data-dense>
+        <thead className="sticky top-0 z-10">
+          <tr>
+            <th />
+            {Array.from({ length: limit }).map((_, i) => (
+              <th key={i} className="text-center">
+                {t("common.rank").replace("{n}", String(i + 1))}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {processedData.map((row) => (
+            <tr key={row.id}>
+              <td className="w-[76px] sm:w-[136px]">
+                {row.nameParts.main}
+                {row.nameParts.sub && (
+                  <div className="ba-dim ba-small">{row.nameParts.sub}</div>
+                )}
+              </td>
+              {row.students.map((student, index) => (
+                <td key={index} className="text-center align-top">
+                  {student ? (
+                    <div className="ba-item justify-items-center">
+                      <StudentImage code={student.studentId} size={40} />
+                      <span className="ba-dim ba-small">
+                        {student.usageCount.toLocaleString()}
+                      </span>
                     </div>
-                  </TableCell>
-                  {row.students.map((student, index) => (
-                    <TableCell
-                      key={index}
-                      className="w-[48px] px-0.5 py-1.5 text-center align-top sm:w-[56px]"
-                    >
-                      {student ? (
-                        <div className="flex flex-col items-center gap-0.5">
-                          <StudentImage code={student.studentId} size={40} />
-                          <span className="text-[9px] leading-none text-muted-foreground">
-                            {student.usageCount.toLocaleString()}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-muted-foreground/50">–</span>
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                  ) : (
+                    <span className="ba-dim">–</span>
+                  )}
+                </td>
               ))}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

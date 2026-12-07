@@ -1,12 +1,12 @@
 "use client";
 
 import React from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/design-system/components/ui/badge";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+} from "@/design-system/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import type { CompositionGroup } from "@/lib/composition-grouping";
 import PartyCard from "./party-card";
@@ -37,7 +37,7 @@ export default function GroupedPartyCard({
         parties={party.partyData}
         skillOrders={party.skillOrders}
         video_id={party.video_id}
-        raid_id={party.video_id ? (party.raid_id || season) : undefined}
+        raid_id={party.video_id ? party.raid_id || season : undefined}
         missingCodes={representative.missingCodes}
       />
     );
@@ -49,7 +49,7 @@ export default function GroupedPartyCard({
   const visible = [...withVideo, ...withoutVideo].slice(0, MAX_VISIBLE);
 
   return (
-    <div className="mb-8">
+    <div className="ba-item">
       <PartyCard
         rank={party.rank}
         value={party.score}
@@ -57,27 +57,30 @@ export default function GroupedPartyCard({
         parties={party.partyData}
         skillOrders={party.skillOrders}
         video_id={party.video_id}
-        raid_id={party.video_id ? (party.raid_id || season) : undefined}
+        raid_id={party.video_id ? party.raid_id || season : undefined}
         missingCodes={representative.missingCodes}
       />
 
-      <Collapsible>
-        <div className="flex items-center justify-between mx-2 -mt-3 mb-2 px-2 py-1 rounded-b-md bg-muted/40">
+      <Collapsible className="ba-group">
+        <div className="ba-row ba-row-apart ba-box rounded-md bg-muted/40">
           {visible.length > 0 ? (
-            <CollapsibleTrigger className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <CollapsibleTrigger className="ba-row ba-dim hover:text-foreground transition-colors">
               <ChevronDown className="h-4 w-4" />
-              {t("party.party.otherCompositions").replace("{n}", String(visible.length))}
+              {t("party.party.otherCompositions").replace(
+                "{n}",
+                String(visible.length),
+              )}
             </CollapsibleTrigger>
           ) : (
             <span />
           )}
-          <Badge variant="secondary" className="text-xs">
+          <Badge variant="secondary">
             {t("party.party.uses").replace("{n}", String(count))}
           </Badge>
         </div>
         {visible.length > 0 && (
           <CollapsibleContent>
-            <div className="border-l-2 border-muted pl-3 ml-2 space-y-0">
+            <div className="ba-list ba-box border-l-2 border-muted">
               {visible.map((member, idx) => (
                 <PartyCard
                   key={idx}
@@ -89,7 +92,7 @@ export default function GroupedPartyCard({
                   video_id={member.party.video_id}
                   raid_id={
                     member.party.video_id
-                      ? (member.party.raid_id || season)
+                      ? member.party.raid_id || season
                       : undefined
                   }
                   missingCodes={member.missingCodes}

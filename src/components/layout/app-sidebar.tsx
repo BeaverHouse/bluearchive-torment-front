@@ -24,12 +24,12 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   useSidebar,
-} from "@/components/ui/sidebar";
+} from "@/design-system/components/ui/sidebar";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+} from "@/design-system/components/ui/collapsible";
 import { useTranslations } from "@/lib/i18n";
 import { LOCAL_EDIT_ENABLED } from "@/constants/video-edit";
 import { VIDEO_LIST_URL } from "@/constants/video-list";
@@ -84,9 +84,9 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
-        <div className="p-4">
-          <h2 className="ba-heading inline text-lg">BA Torment</h2>
-          <p className="text-sm text-muted-foreground">{t("site.tagline")}</p>
+        <div className="ba-body ba-item">
+          <h2 className="ba-heading justify-self-start">BA Torment</h2>
+          <p className="ba-dim">{t("site.tagline")}</p>
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -113,13 +113,12 @@ export function AppSidebar() {
                           </SidebarMenuButton>
                         </CollapsibleTrigger>
                         <CollapsibleContent>
-                          <div className="ml-4 mt-1">
+                          <div className="ba-box">
                             {item.subItems.map((subItem) => (
                               <SidebarMenuButton
                                 key={subItem.titleKey}
                                 asChild
                                 isActive={pathname === subItem.url}
-                                className="pl-8"
                               >
                                 <Link
                                   href={subItem.url}

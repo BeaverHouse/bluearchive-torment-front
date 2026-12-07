@@ -7,9 +7,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@/design-system/components/ui/dialog";
+import { Button } from "@/design-system/components/ui/button";
+import { Input } from "@/design-system/components/ui/input";
 import { X } from "lucide-react";
 import Image from "next/image";
 import { useStudentMaps } from "@/hooks/use-student-maps";
@@ -47,7 +47,7 @@ function StudentSlot({
       <button
         type="button"
         onClick={onClick}
-        className="w-10 h-10 sm:w-12 sm:h-12 rounded border border-dashed border-muted-foreground/40 hover:border-primary hover:bg-primary/5 transition-colors flex items-center justify-center text-muted-foreground"
+        className="aspect-square w-full max-w-12 rounded border border-dashed border-muted-foreground/40 hover:border-primary hover:bg-primary/5 transition-colors flex items-center justify-center text-muted-foreground"
         aria-label={t("combo.slot.addAria")}
       >
         +
@@ -55,7 +55,7 @@ function StudentSlot({
     );
   }
   return (
-    <div className="relative w-10 h-10 sm:w-12 sm:h-12">
+    <div className="relative aspect-square w-full max-w-12">
       <Image
         src={`${
           process.env.NEXT_PUBLIC_CDN_URL || ""
@@ -71,7 +71,7 @@ function StudentSlot({
         <button
           type="button"
           onClick={onClear}
-          className="absolute -top-1 -right-1 rounded-full bg-background border p-0.5 hover:bg-destructive hover:text-destructive-foreground transition-colors"
+          className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-background border hover:bg-destructive hover:text-destructive-foreground transition-colors"
           aria-label={t("combo.slot.removeAria")}
         >
           <X className="h-3 w-3" />
@@ -135,12 +135,10 @@ export default function ComboSelector() {
         ? strikers.length >= STRIKER_MAX
         : specials.length >= SPECIAL_MAX;
     return (
-      <section>
-        <h3 className="text-sm font-semibold mb-2 text-muted-foreground">
-          {title}
-        </h3>
+      <section className="ba-section">
+        <h3 className="ba-dim">{title}</h3>
         {list.length > 0 ? (
-          <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(80px,1fr))]">
+          <div className="ba-group grid-cols-[repeat(auto-fill,minmax(80px,1fr))]">
             {list.map(({ id, name }) => {
               const selected = selectedSet.has(id);
               const disabled = !selected && reachedLimit;
@@ -151,7 +149,7 @@ export default function ComboSelector() {
                   type="button"
                   disabled={disabled}
                   onClick={() => toggleComboCode(id)}
-                  className={`flex flex-col items-center rounded border p-1 transition-colors ${
+                  className={`ba-item justify-items-center rounded border transition-colors ${
                     selected
                       ? "border-primary bg-primary/10"
                       : disabled
@@ -160,7 +158,7 @@ export default function ComboSelector() {
                   }`}
                   title={name}
                 >
-                  <div className="relative w-full aspect-square mb-1">
+                  <div className="relative w-full aspect-square">
                     <Image
                       src={`${
                         process.env.NEXT_PUBLIC_CDN_URL || ""
@@ -175,7 +173,7 @@ export default function ComboSelector() {
                       unoptimized
                     />
                     {modeIcon && (
-                      <div className="absolute bottom-0 right-0 bg-slab text-slab-foreground rounded-sm p-0.5">
+                      <div className="absolute bottom-0 right-0 flex size-4 items-center justify-center bg-slab text-slab-foreground rounded-sm">
                         {modeIcon === "shield" ? (
                           <Shield className="h-3 w-3" />
                         ) : (
@@ -184,7 +182,7 @@ export default function ComboSelector() {
                       </div>
                     )}
                   </div>
-                  <span className="text-xs text-center w-full truncate">
+                  <span className="ba-small text-center w-full truncate">
                     {name}
                   </span>
                 </button>
@@ -192,18 +190,16 @@ export default function ComboSelector() {
             })}
           </div>
         ) : (
-          <div className="text-xs text-muted-foreground">
-            {t("common.noResults")}
-          </div>
+          <div className="ba-small ba-dim">{t("common.noResults")}</div>
         )}
       </section>
     );
   };
 
   return (
-    <div className="space-y-3">
-      {/* 6 슬롯 (striker 4 | special 2), 중앙 정렬, 학생 이미지 사이즈에 맞춤 */}
-      <div className="flex flex-wrap justify-center gap-1">
+    <div className="ba-group">
+      {/* 6 슬롯 (striker 4 | special 2) */}
+      <div className="ba-roster">
         {strikerSlots.map((code, i) => (
           <StudentSlot
             key={`s-${i}`}
@@ -224,7 +220,7 @@ export default function ComboSelector() {
         ))}
       </div>
 
-      <div className="flex gap-2 items-center">
+      <div className="ba-row">
         <Button
           type="button"
           size="sm"
@@ -241,12 +237,12 @@ export default function ComboSelector() {
       </div>
 
       {comboCodes.length === 0 && (
-        <p className="text-xs text-muted-foreground">{t("combo.helpText")}</p>
+        <p className="ba-small ba-dim">{t("combo.helpText")}</p>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col p-0 gap-0">
-          <DialogHeader className="px-6 pt-6 pb-3">
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col">
+          <DialogHeader>
             <DialogTitle>{t("common.selectStudents")}</DialogTitle>
             <DialogDescription>
               {t("combo.dialog.description")
@@ -254,21 +250,17 @@ export default function ComboSelector() {
                 .replace("{special}", String(SPECIAL_MAX))}
             </DialogDescription>
           </DialogHeader>
-          <div className="px-6 pb-3">
-            <Input
-              type="text"
-              placeholder={t("common.studentSearchPlaceholder")}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-          <div className="overflow-y-auto px-6 pb-6 flex-1">
+          <Input
+            type="text"
+            placeholder={t("common.studentSearchPlaceholder")}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <div className="overflow-y-auto flex-1">
             {!isLoaded ? (
-              <div className="text-center text-muted-foreground py-8">
-                {t("common.loadingStudents")}
-              </div>
+              <div className="ba-empty">{t("common.loadingStudents")}</div>
             ) : (
-              <div className="flex flex-col gap-6">
+              <div className="ba-stack">
                 {renderRoleSection(
                   t("combo.dialog.section.striker")
                     .replace("{current}", String(strikers.length))

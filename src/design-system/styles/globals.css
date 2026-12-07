@@ -5,20 +5,12 @@
 /* tokens.json generates this file with every color and size. */
 @import "../../../public/design/tokens.css";
 
-/* The game's face for the Korean server, for headings, names, numbers and keys. */
+/* The game's face for the Korean server, which sets every word of the site. */
 @font-face {
   font-family: "GyeonggiTitle";
   src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GyeonggiTitleM.woff")
     format("woff");
   font-display: swap;
-}
-
-@layer base {
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-title);
-  }
 }
 
 /* The names Tailwind and the site's controls ask for, given the system's values. Yellow is the
@@ -64,4 +56,6 @@
   --radius-lg: var(--radius-panel);
   --radius-xl: var(--radius-panel);
   --font-heading: var(--font-title);
+  --font-sans: var(--font-title);
+  --font-mono: var(--font-title);
 }

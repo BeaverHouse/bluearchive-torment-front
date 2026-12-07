@@ -11,7 +11,7 @@ interface VideoAnalysisContentProps {
 export function VideoAnalysisContent({ video }: VideoAnalysisContentProps) {
   const { t } = useTranslations();
   return (
-    <div className="space-y-6 min-w-0">
+    <div className="ba-section">
       <PartyCard
         rank={-1}
         value={video.analysis_result.score}
@@ -21,9 +21,9 @@ export function VideoAnalysisContent({ video }: VideoAnalysisContentProps) {
       />
 
       {video.analysis_result.description && (
-        <div className="bg-card border rounded-lg p-4">
-          <h4 className="text-lg font-semibold mb-3">{t("common.description")}</h4>
-          <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+        <div className="ba-note ba-group">
+          <h4>{t("common.description")}</h4>
+          <p className="ba-dim whitespace-pre-wrap">
             {video.analysis_result.description}
           </p>
         </div>

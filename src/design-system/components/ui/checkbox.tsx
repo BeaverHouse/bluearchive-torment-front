@@ -1,3 +1,4 @@
+// Generated from design-systems/systems/batorment/platforms/web/components/ui/checkbox.tsx.
 "use client";
 
 import * as React from "react";

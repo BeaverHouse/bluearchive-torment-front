@@ -1,3 +1,4 @@
+// Generated from design-systems/systems/batorment/platforms/web/components/ui/custom/single-select.tsx.
 "use client";
 
 import {
@@ -6,8 +7,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
+} from "@/design-system/components/ui/select";
+import { Badge } from "@/design-system/components/ui/badge";
 import { useTranslations } from "@/lib/i18n";
 
 export interface SingleSelectOption {
@@ -33,7 +34,7 @@ export function SingleSelect({
   const { t } = useTranslations();
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-full sm:w-72">
+      <SelectTrigger className="ba-key-wide w-full">
         <SelectValue placeholder={placeholder ?? t("ui.select.placeholder")} />
       </SelectTrigger>
       <SelectContent className="max-h-[300px] overflow-y-auto">

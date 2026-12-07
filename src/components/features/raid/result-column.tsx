@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Pagination } from "@/components/shared/pagination";
 
 /** The header row the conditions panel and the results share, so their tops line up. */
-export const COLUMN_HEADER = "mb-4 flex min-h-9 flex-wrap items-center gap-3";
+export const COLUMN_HEADER = "ba-row ba-row-wrap min-h-9";
 
 const PAGE_SIZES = [10, 20];
 
@@ -43,13 +43,11 @@ export function ResultColumn({
   children,
 }: ResultColumnProps) {
   return (
-    <section className="grid min-w-0 text-left [grid-template-areas:'head'_'pager'_'note'_'body'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'head_pager'_'note_note'_'body_body']">
-      <div
-        className={`${COLUMN_HEADER} [grid-area:head] lg:sticky lg:top-14 lg:z-30 lg:-mt-2 lg:mb-2 lg:bg-background/95 lg:py-2 lg:backdrop-blur lg:supports-[backdrop-filter]:bg-background/60`}
-      >
+    <section className="ba-section text-left [grid-template-areas:'head'_'pager'_'note'_'body'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'head_pager'_'note_note'_'body_body']">
+      <div className={`${COLUMN_HEADER} ba-pin-wide [grid-area:head]`}>
         {heading}
       </div>
-      <div className="sticky top-14 z-30 -mt-2 mb-2 bg-background/95 py-2 backdrop-blur [grid-area:pager] supports-[backdrop-filter]:bg-background/60">
+      <div className="ba-pin [grid-area:pager]">
         <Pagination
           currentPage={page}
           totalItems={total}
@@ -60,23 +58,17 @@ export function ResultColumn({
         />
       </div>
       {note && (
-        <div className="-mt-2 mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground [grid-area:note]">
+        <div className="ba-row ba-row-wrap ba-small ba-dim [grid-area:note]">
           {note}
         </div>
       )}
-      <div className="min-w-0 [grid-area:body]">
+      <div className="ba-list [grid-area:body]">
         {total > 0 ? (
           children
         ) : (
-          <div className="flex flex-col items-center justify-center py-12">
-            <Image
-              src="/empty.webp"
-              alt=""
-              width={192}
-              height={192}
-              className="mb-4"
-            />
-            <p className="text-muted-foreground">{emptyMessage}</p>
+          <div className="ba-empty">
+            <Image src="/empty.webp" alt="" width={192} height={192} />
+            <p>{emptyMessage}</p>
           </div>
         )}
       </div>

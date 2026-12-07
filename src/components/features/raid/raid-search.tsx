@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { SlidersHorizontal, Users } from "lucide-react";
-import { Youtube } from "@/components/ui/brand-icons";
+import { Youtube } from "@/design-system/components/ui/brand-icons";
 import useBAStore from "@/store/useBAStore";
 import useStudentPoolStore from "@/store/useStudentPoolStore";
 import useSearchModeStore from "@/store/useSearchModeStore";
@@ -31,15 +31,20 @@ import ComboSelector from "@/components/features/combo/combo-selector";
 import { useTranslations } from "@/lib/i18n";
 import { VideoResults } from "@/components/features/video/video-results";
 import type { VideoListItem } from "@/types/video";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/design-system/components/ui/badge";
+import { Button } from "@/design-system/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "@/design-system/components/ui/dialog";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/design-system/components/ui/tabs";
 
 export type ResultList = "party" | "video";
 
@@ -176,11 +181,7 @@ function ModeUI({
     );
   }
   if (searchMode === "single") {
-    return (
-      <div className="mb-4">
-        <ComboSelector />
-      </div>
-    );
+    return <ComboSelector />;
   }
   return null;
 }
@@ -243,11 +244,11 @@ function ResultListSwitch({
       onValueChange={(value) => onChange(value as ResultList)}
     >
       <TabsList className="h-9">
-        <TabsTrigger value="party" className="gap-1.5 px-2.5">
+        <TabsTrigger value="party">
           <Users className="h-4 w-4" />
           {partyLabel}
         </TabsTrigger>
-        <TabsTrigger value="video" className="gap-1.5 px-2.5">
+        <TabsTrigger value="video">
           <Youtube className="h-4 w-4" />
           {videoLabel}
         </TabsTrigger>
@@ -292,7 +293,7 @@ function FilterDialog({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 shrink-0 gap-1.5"
+          className="h-9 shrink-0"
           aria-label={t("party.search.filter")}
         >
           <SlidersHorizontal className="h-4 w-4" />
@@ -301,10 +302,13 @@ function FilterDialog({
         </Button>
       </DialogTrigger>
       {/* A phone gets the whole screen, so no page shows around the conditions. */}
-      <DialogContent className="max-h-[90vh] overflow-y-auto pt-10 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:border-0">
-        <DialogTitle className="sr-only">
-          {t("party.search.filter")}
-        </DialogTitle>
+      <DialogContent className="max-h-[90vh] overflow-y-auto max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:border-0">
+        {/* An empty first row, so the conditions start under the close mark. */}
+        <DialogHeader>
+          <DialogTitle className="sr-only">
+            {t("party.search.filter")}
+          </DialogTitle>
+        </DialogHeader>
         {children}
       </DialogContent>
     </Dialog>
@@ -348,7 +352,7 @@ function SearchLayout({
       videoLabel={videoLabel}
     />
   ) : (
-    <h2 className="text-sm font-semibold">{videoLabel}</h2>
+    <h2 className="ba-heading">{videoLabel}</h2>
   );
   // Without the rail, the conditions button shares the row with the list tabs.
   const heading = (
@@ -361,7 +365,7 @@ function SearchLayout({
   );
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="ba-shell">
       {hasRail && (
         <aside className="sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto">
           {panel}

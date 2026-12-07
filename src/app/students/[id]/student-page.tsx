@@ -29,6 +29,14 @@ import {
 } from "@/lib/wiki";
 import { useTranslations } from "@/lib/i18n";
 import { ContextHelp } from "@/components/common/context-help";
+import { rankWeight, shareWeight } from "@/utils/weight";
+import { Page } from "@/design-system/components/common/Page";
+import { Section } from "@/design-system/components/common/Section";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+} from "@/design-system/components/ui/card";
 import type { CharacterAnalysis, RaidAnalysis } from "@/types/total-analysis";
 
 const REPORT_CAP = 4;
@@ -76,10 +84,12 @@ function StudentStats({
     {
       label: t("totalAnalysis.character.statOverall"),
       value: `${char.overallRank}${t("students.rankUnit")}`,
+      weight: rankWeight(char.overallRank),
     },
     {
       label: t(rankInRole),
       value: `${char.categoryRank}${t("students.rankUnit")}`,
+      weight: rankWeight(char.categoryRank),
     },
     {
       label: t("totalAnalysis.character.statUsage"),
@@ -88,14 +98,15 @@ function StudentStats({
     {
       label: t("totalAnalysis.character.statAssist"),
       value: `${(char.assistStats.assistRatio * 100).toFixed(1)}%`,
+      weight: shareWeight(char.assistStats.assistRatio * 100),
     },
   ];
   return (
-    <div className="mt-4 grid grid-cols-4 gap-2 border-t pt-4 text-center sm:mt-5">
+    <div className="ba-figures">
       {stats.map((s) => (
-        <div key={s.label} className="flex flex-col gap-0.5">
-          <span className="text-[11px] text-muted-foreground">{s.label}</span>
-          <span className="font-heading text-base sm:text-lg">{s.value}</span>
+        <div key={s.label}>
+          {s.label}
+          <b data-weight={s.weight}>{s.value}</b>
         </div>
       ))}
     </div>
@@ -114,49 +125,45 @@ function UsageSection({
 }) {
   const { t } = useTranslations();
   return (
-    <div className="mt-6 space-y-6">
-      <section className="space-y-1.5">
+    <>
+      <section className="ba-group">
         <UsageHeatmap characterData={char} raidAnalyses={raidAnalyses} />
-        <p className="px-1 text-xs text-muted-foreground">
-          ⚠ {t("students.population")}
-        </p>
+        <p className="ba-dim ba-small">⚠ {t("students.population")}</p>
       </section>
 
       {/* Synergy + star distribution — equal height */}
-      <div className="grid items-stretch gap-4 md:grid-cols-2">
+      <div className="ba-list items-stretch md:grid-cols-2">
         {char.topSynergyChars.length > 0 && (
-          <div className="ba-sheet flex flex-col p-4">
-            <div className="font-heading mb-3 text-sm">
-              {t("students.synergy.title")}
-            </div>
-            <div className="space-y-2.5">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("students.synergy.title")}</CardTitle>
+            </CardHeader>
+            <div className="ba-rows">
               {char.topSynergyChars.slice(0, 3).map((s, idx) => (
                 <Link
                   key={s.studentId}
                   href={`/students/${s.studentId}`}
-                  className="flex items-center gap-3 rounded-lg p-1 transition-colors hover:bg-muted/60"
+                  className="ba-row hover:text-primary"
                 >
-                  <span className="w-4 shrink-0 text-center text-sm font-semibold text-muted-foreground">
+                  <span className="ba-dim w-4 shrink-0 text-center">
                     {idx + 1}
                   </span>
-                  <div className="overflow-hidden rounded-sm">
-                    <StudentImage code={s.studentId} size={36} />
-                  </div>
-                  <span className="flex-1 truncate text-sm font-medium">
+                  <StudentImage code={s.studentId} size={36} />
+                  <span className="flex-1 truncate">
                     {studentsMap[s.studentId.toString()] || s.studentId}
                   </span>
-                  <span className="font-heading text-sm text-primary">
+                  <span data-weight={shareWeight(s.coUsageRate * 100)}>
                     {(s.coUsageRate * 100).toFixed(1)}%
                   </span>
                 </Link>
               ))}
             </div>
-          </div>
+          </Card>
         )}
         {/* StarDistChart renders its own empty-with-reason state */}
         <StarDistChart characterData={char} />
       </div>
-    </div>
+    </>
   );
 }
 
@@ -166,31 +173,26 @@ function RelatedReports({ reports }: { reports: ReportRef[] }) {
   const [showAll, setShowAll] = useState(false);
   if (reports.length === 0) return null;
   return (
-    <section className="mt-8">
-      <h2 className="text-sm font-semibold">{t("students.related.title")}</h2>
-      <p className="mb-3 mt-0.5 text-xs text-muted-foreground">
-        {t("students.related.subtitle")}
-      </p>
-      <div className="grid gap-3 sm:grid-cols-2">
+    <Section
+      title={t("students.related.title")}
+      description={t("students.related.subtitle")}
+    >
+      <div className="ba-list sm:grid-cols-2">
         {(showAll ? reports : reports.slice(0, REPORT_CAP)).map((r) => (
-          <div key={r.slug} className="ba-sheet flex flex-col p-4">
-            <Link href={`/guide/${r.slug}`} className="group">
-              <div className="flex items-start gap-2">
-                <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span className="text-sm font-semibold leading-snug group-hover:text-primary">
-                  {r.title}
-                </span>
-              </div>
+          <div key={r.slug} className="ba-sheet ba-body ba-group">
+            <Link href={`/guide/${r.slug}`} className="group ba-item">
+              <span className="ba-row items-start group-hover:text-primary">
+                <BookOpen className="h-4 w-4 shrink-0 text-primary" />
+                {r.title}
+              </span>
               {r.summary && (
-                <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">
-                  {r.summary}
-                </p>
+                <p className="ba-dim ba-small line-clamp-2">{r.summary}</p>
               )}
             </Link>
             {r.raidIds[0] && (
               <Link
                 href={`/party?season=${encodeURIComponent(r.raidIds[0])}`}
-                className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium transition-colors hover:bg-muted/70"
+                className="ba-link ba-small ba-row justify-self-start"
               >
                 <Search className="h-3.5 w-3.5" />
                 {t("students.related.party")}
@@ -202,7 +204,7 @@ function RelatedReports({ reports }: { reports: ReportRef[] }) {
       {reports.length > REPORT_CAP && (
         <button
           onClick={() => setShowAll((v) => !v)}
-          className="ba-key mx-auto mt-3 flex text-xs"
+          className="ba-key justify-self-center"
         >
           {showAll
             ? t("students.related.less")
@@ -212,7 +214,7 @@ function RelatedReports({ reports }: { reports: ReportRef[] }) {
               )}
         </button>
       )}
-    </section>
+    </Section>
   );
 }
 
@@ -239,37 +241,34 @@ export default function StudentDetailPage() {
 
   if (isLoading || !data) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
+      <Page>
+        <div className="ba-empty">
+          <Loader2 className="h-6 w-6 animate-spin" />
+        </div>
+      </Page>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl py-4 sm:px-4 sm:py-6">
-      <Link
-        href="/students"
-        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" />
+    <Page>
+      <Link href="/students" className="ba-flat justify-self-start">
+        <ArrowLeft />
         {t("students.back")}
       </Link>
 
       {/* Header */}
-      <div className="ba-sheet p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-2 sm:gap-4">
-          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+      <div className="ba-sheet ba-body ba-list">
+        <div className="ba-row ba-row-apart items-start">
+          <div className="ba-row">
             <div className="ba-frame shrink-0">
               <StudentImage code={studentId} size={72} />
             </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="break-keep text-xl sm:text-2xl">{name}</h1>
-                <span className={role.className}>{role.label}</span>
-              </div>
+            <div className="ba-row ba-row-wrap">
+              <h1 className="ba-heading break-keep">{name}</h1>
+              <span className={role.className}>{role.label}</span>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="ba-row shrink-0">
             <ContextHelp
               label={t("common.contextHelp")}
               title={t("students.help.stats.title")}
@@ -285,7 +284,7 @@ export default function StudentDetailPage() {
               href={schaleDbStudentUrl(studentId)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-full border bg-card text-xs font-medium text-muted-foreground transition hover:text-foreground hover:ring-1 hover:ring-foreground/20 sm:w-auto sm:px-3"
+              className="ba-flat ba-small"
               aria-label="SchaleDB"
               title="SchaleDB"
             >
@@ -309,28 +308,26 @@ export default function StudentDetailPage() {
           sample gets an explicit no-data state with a tip form instead of
           silently missing the card */}
       {build !== undefined && (
-        <div className="mt-4">
-          <AronaNoteCard
-            context="student"
-            slug="notes/skill_build_trends"
-            subtitle={t("students.build.subtitle")}
-            defaultOpen
-            links={[
-              {
-                label: t("students.buildReport"),
-                href: "/guide/notes/skill_build_trends",
-                icon: BookOpen,
-              },
-              {
-                label: t("common.askArona"),
-                href: "/guide",
-                icon: MessageCircle,
-              },
-            ]}
-          >
-            <BuildNote build={build} studentName={name} />
-          </AronaNoteCard>
-        </div>
+        <AronaNoteCard
+          context="student"
+          slug="notes/skill_build_trends"
+          subtitle={t("students.build.subtitle")}
+          defaultOpen
+          links={[
+            {
+              label: t("students.buildReport"),
+              href: "/guide/notes/skill_build_trends",
+              icon: BookOpen,
+            },
+            {
+              label: t("common.askArona"),
+              href: "/guide",
+              icon: MessageCircle,
+            },
+          ]}
+        >
+          <BuildNote build={build} studentName={name} />
+        </AronaNoteCard>
       )}
 
       {char ? (
@@ -340,12 +337,12 @@ export default function StudentDetailPage() {
           studentsMap={studentsMap}
         />
       ) : (
-        <p className="ba-sheet mt-6 p-4 text-center text-sm text-muted-foreground">
+        <p className="ba-sheet ba-body ba-dim text-center">
           {t("students.noStats")}
         </p>
       )}
 
       <RelatedReports reports={reports} />
-    </div>
+    </Page>
   );
 }

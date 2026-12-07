@@ -83,11 +83,11 @@ function PartyBlockquote({ children }: { children?: ReactNode }) {
   }
 
   return (
-    <blockquote className="space-y-2 rounded-sm bg-strip p-2 sm:p-3">
+    <blockquote className="ba-note ba-group">
       {parties.map((students, partyIndex) => (
-        <div key={partyIndex} className="grid grid-cols-6 gap-1.5 sm:gap-2">
+        <div key={partyIndex} className="ba-group grid-cols-6">
           {students.map((student, index) => (
-            <div key={`${student.id}-${index}`} className="min-w-0 text-center">
+            <div key={`${student.id}-${index}`} className="ba-item text-center">
               <div className="relative mx-auto aspect-square w-full max-w-14 overflow-hidden rounded-lg bg-background">
                 <CharacterImage
                   studentId={student.id!}
@@ -96,7 +96,7 @@ function PartyBlockquote({ children }: { children?: ReactNode }) {
                   className="object-cover"
                 />
               </div>
-              <span className="mt-1 block break-keep text-[10px] leading-tight text-foreground/80 sm:text-xs">
+              <span className="ba-small break-keep text-foreground/80">
                 {student.name}
               </span>
             </div>
@@ -111,10 +111,9 @@ function PartyBlockquote({ children }: { children?: ReactNode }) {
 // styled regardless of a typography plugin and match the site's look. HTML
 // comments are stripped upstream (lib/wiki), so rehype-raw is intentionally off.
 const components: Components = {
-  h1: ({ children }) => <h1 className="text-xl">{children}</h1>,
+  h1: ({ children }) => <h1 className="ba-heading">{children}</h1>,
   h2: ({ children }) => <h2 id={headingId(nodeText(children))}>{children}</h2>,
-  h3: ({ children }) => <h3 className="text-base">{children}</h3>,
-  h4: ({ children }) => <h4 className="text-sm font-semibold">{children}</h4>,
+  h4: ({ children }) => <h4 className="text-primary">{children}</h4>,
   p: ({ children }) => {
     const video = singleVideo(children);
     if (video) {
@@ -125,16 +124,17 @@ const components: Components = {
             platform={video.platform}
             title={video.title}
           />
-          <figcaption className="px-4 py-3 text-sm font-medium leading-6">
-            {video.link}
-          </figcaption>
+          <figcaption className="ba-box">{video.link}</figcaption>
         </figure>
       );
     }
     return <p>{children}</p>;
   },
   ol: ({ children }) => (
-    <ol className="grid list-decimal gap-2 pl-6">{children}</ol>
+    // The numbers stand inside the lines, so an item's first paragraph runs on from its number.
+    <ol className="ba-group list-inside list-decimal [&>li>p:first-child]:inline">
+      {children}
+    </ol>
   ),
   blockquote: ({ children }) => <PartyBlockquote>{children}</PartyBlockquote>,
   a: ({ href, children }) => (
@@ -142,15 +142,13 @@ const components: Components = {
       href={href}
       target={href?.startsWith("http") ? "_blank" : undefined}
       rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-      className="font-medium text-primary underline underline-offset-2 hover:opacity-80"
+      className="ba-link whitespace-normal"
     >
       {children}
     </a>
   ),
   code: ({ children }) => (
-    <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[0.85em]">
-      {children}
-    </code>
+    <code className="rounded-sm bg-muted">{children}</code>
   ),
   hr: () => <hr className="border-dashed border-rule" />,
   table: ({ children }) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import {
   aronaCardComment,
   findReportByRaidId,
@@ -36,5 +37,10 @@ export function AronaCardComment({
 
   if (!text) return null;
 
-  return <p className="ba-note mt-3 text-left text-sm">{text}</p>;
+  return (
+    <p className="ba-note">
+      <Image src="/arona.webp" alt="ARONA" width={28} height={28} />
+      {text}
+    </p>
+  );
 }

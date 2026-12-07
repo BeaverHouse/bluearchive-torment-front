@@ -7,9 +7,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@/design-system/components/ui/dialog";
+import { Button } from "@/design-system/components/ui/button";
+import { Input } from "@/design-system/components/ui/input";
 import { ExternalLink, Key, AlertTriangle } from "lucide-react";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
@@ -56,7 +56,7 @@ export function ApiKeyModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="ba-row">
             <Key className="h-5 w-5" />
             {t("apiKey.title")}
           </DialogTitle>
@@ -67,11 +67,9 @@ export function ApiKeyModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="apiKey" className="text-sm font-medium">
-              {t("apiKey.label")}
-            </label>
+        <form onSubmit={handleSubmit} className="ba-list">
+          <div className="ba-group">
+            <label htmlFor="apiKey">{t("apiKey.label")}</label>
             <Input
               id="apiKey"
               type="password"
@@ -80,10 +78,10 @@ export function ApiKeyModal({
               onChange={(e) => setApiKey(e.target.value)}
               autoComplete="off"
             />
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <p className="text-destructive">{error}</p>}
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="ba-row ba-dim">
             <ExternalLink className="h-4 w-4 flex-shrink-0" />
             <a
               href="https://aistudio.google.com/app/apikey"
@@ -95,28 +93,26 @@ export function ApiKeyModal({
             </a>
           </div>
 
-          <div className="ba-note rounded-sm bg-strip p-3">
-            <div className="flex items-center gap-2 text-foreground font-medium text-sm mb-2">
+          <div className="ba-note ba-group">
+            <div className="ba-row">
               <AlertTriangle className="h-4 w-4" />
               {t("apiKey.notice.title")}
             </div>
-            <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
+            <ul className="ba-item ba-small ba-dim list-inside list-disc">
               <li>{t("apiKey.notice.beta")}</li>
               <li>{t("apiKey.notice.limit")}</li>
             </ul>
           </div>
 
-          <div className="rounded-lg bg-strip p-3">
-            <div className="flex items-center gap-2 text-primary font-medium text-sm mb-2">
-              {t("apiKey.search.title")}
-            </div>
-            <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
+          <div className="ba-note ba-group">
+            <div className="text-primary">{t("apiKey.search.title")}</div>
+            <ul className="ba-item ba-small ba-dim list-inside list-disc">
               <li>{t("apiKey.search.line1")}</li>
               <li>{t("apiKey.search.line2")}</li>
             </ul>
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="ba-row justify-end">
             <Button
               type="button"
               variant="outline"

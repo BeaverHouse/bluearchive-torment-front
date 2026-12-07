@@ -1,8 +1,13 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/design-system/components/ui/card";
+import { Input } from "@/design-system/components/ui/input";
+import { Textarea } from "@/design-system/components/ui/textarea";
 import { BasicInfoEditorProps } from "./types";
 import { useTranslations } from "@/lib/i18n";
 
@@ -18,25 +23,19 @@ export function BasicInfoEditor({
       <CardHeader>
         <CardTitle>{t("videoAnalysis.edit.basicInfo")}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="grid grid-cols-1 gap-3">
-          <div>
-            <label className="text-xs font-medium mb-2 block text-muted-foreground">
-              {t("common.score")}
-            </label>
-            <Input
-              type="number"
-              value={score}
-              onChange={(e) => onUpdateScore(parseInt(e.target.value) || 0)}
-              placeholder={t("videoAnalysis.edit.scorePlaceholder")}
-              className="h-9 w-full"
-            />
-          </div>
+      <CardContent className="ba-list">
+        <div className="ba-group">
+          <label className="ba-label">{t("common.score")}</label>
+          <Input
+            type="number"
+            value={score}
+            onChange={(e) => onUpdateScore(parseInt(e.target.value) || 0)}
+            placeholder={t("videoAnalysis.edit.scorePlaceholder")}
+            className="h-9 w-full"
+          />
         </div>
-        <div>
-          <label className="text-xs font-medium mb-2 block text-muted-foreground">
-            {t("common.description")}
-          </label>
+        <div className="ba-group">
+          <label className="ba-label">{t("common.description")}</label>
           <Textarea
             value={description || ""}
             onChange={(e) => onUpdateDescription(e.target.value)}

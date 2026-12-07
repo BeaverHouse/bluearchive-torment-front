@@ -1,21 +1,21 @@
+// Generated from design-systems/systems/batorment/platforms/web/components/ui/range-chip.tsx.
 "use client";
 
 import { useState, useCallback, useMemo, memo, useEffect } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/design-system/components/ui/popover";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/design-system/components/ui/select";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "@/lib/i18n";
 
@@ -55,38 +55,45 @@ function RangeChipComponent({
     }
   }, [open, minValue, maxValue]);
 
-  const displayText = useMemo(() =>
-    minValue === min && maxValue === max
-      ? t("common.all")
-      : minValue === maxValue
-        ? `${minValue}${suffix}`
-        : `${minValue}~${maxValue}${suffix}`,
-    [minValue, maxValue, min, max, suffix, t]
+  const displayText = useMemo(
+    () =>
+      minValue === min && maxValue === max
+        ? t("common.all")
+        : minValue === maxValue
+          ? `${minValue}${suffix}`
+          : `${minValue}~${maxValue}${suffix}`,
+    [minValue, maxValue, min, max, suffix, t],
   );
 
   const isDefault = minValue === min && maxValue === max;
 
   // 옵션 배열 메모이제이션
-  const options = useMemo(() =>
-    Array.from({ length: max - min + 1 }, (_, i) => min + i),
-    [min, max]
+  const options = useMemo(
+    () => Array.from({ length: max - min + 1 }, (_, i) => min + i),
+    [min, max],
   );
 
-  const handleLocalMinChange = useCallback((value: string) => {
-    const newMin = parseInt(value);
-    setLocalMin(newMin);
-    if (newMin > localMax) {
-      setLocalMax(newMin);
-    }
-  }, [localMax]);
+  const handleLocalMinChange = useCallback(
+    (value: string) => {
+      const newMin = parseInt(value);
+      setLocalMin(newMin);
+      if (newMin > localMax) {
+        setLocalMax(newMin);
+      }
+    },
+    [localMax],
+  );
 
-  const handleLocalMaxChange = useCallback((value: string) => {
-    const newMax = parseInt(value);
-    setLocalMax(newMax);
-    if (newMax < localMin) {
-      setLocalMin(newMax);
-    }
-  }, [localMin]);
+  const handleLocalMaxChange = useCallback(
+    (value: string) => {
+      const newMax = parseInt(value);
+      setLocalMax(newMax);
+      if (newMax < localMin) {
+        setLocalMin(newMax);
+      }
+    },
+    [localMin],
+  );
 
   // 적용 버튼
   const handleApply = useCallback(() => {
@@ -104,21 +111,21 @@ function RangeChipComponent({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Badge
-          variant={isDefault ? "outline" : "secondary"}
-          className={cn(
-            "cursor-pointer hover:bg-accent transition-colors px-2.5 py-1.5 text-sm font-normal gap-1 justify-center",
-            className
-          )}
-        >
-          <span className="text-muted-foreground">{label}:</span>
-          <span className="font-medium">{displayText}</span>
-          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-        </Badge>
+        <button type="button" className={cn("ba-key ba-key-wide ", className)}>
+          <span>
+            <span className="text-muted-foreground">{label}: </span>
+            <span className={isDefault ? "" : "text-primary"}>
+              {displayText}
+            </span>
+          </span>
+          <ChevronDown className="size-4 opacity-50" />
+        </button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-3" align="start">
         <div className="space-y-3">
-          <p className="text-sm font-medium">{t("ui.scoreChip.range").replace("{label}", label)}</p>
+          <p className="">
+            {t("ui.scoreChip.range").replace("{label}", label)}
+          </p>
           <div className="flex items-center gap-2">
             <Select
               value={localMin.toString()}
@@ -135,7 +142,7 @@ function RangeChipComponent({
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-sm text-muted-foreground">~</span>
+            <span className="text-muted-foreground">~</span>
             <Select
               value={localMax.toString()}
               onValueChange={handleLocalMaxChange}
@@ -151,7 +158,7 @@ function RangeChipComponent({
                 ))}
               </SelectContent>
             </Select>
-            <span className="text-sm text-muted-foreground">{suffix}</span>
+            <span className="text-muted-foreground">{suffix}</span>
           </div>
 
           {/* 버튼 */}
@@ -164,11 +171,7 @@ function RangeChipComponent({
             >
               {t("common.reset")}
             </Button>
-            <Button
-              size="sm"
-              onClick={handleApply}
-              className="flex-1"
-            >
+            <Button size="sm" onClick={handleApply} className="flex-1">
               {t("common.apply")}
             </Button>
           </div>

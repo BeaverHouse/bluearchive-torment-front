@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/design-system/components/ui/card";
+import { Badge } from "@/design-system/components/ui/badge";
 import { Play, Calendar, Star, Award } from "lucide-react";
 import { VideoListItem, platformFromVideoId } from "@/types/video";
 import {
@@ -139,9 +139,9 @@ export function VerifyMark({
   return (
     <div
       aria-hidden="true"
-      className={`rounded-full p-1 ${level === 1 ? "bg-orange-500" : "bg-yellow-500"} ${className ?? ""}`}
+      className={`ba-tag ${level === 1 ? "bg-slab text-mark" : "bg-mark text-mark-foreground"} ${className ?? ""}`}
     >
-      <Icon className="h-3 w-3 text-white" />
+      <Icon className="h-3 w-3" />
     </div>
   );
 }
@@ -157,76 +157,58 @@ export function VideoList({ videos }: VideoListProps) {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        {videos.map((video) => {
-          // 각 비디오의 raid_id는 필수로 전달
-          const href = `/video-analysis/${video.video_id}?raid_id=${video.raid_id}`;
+    <div className="ba-list sm:grid-cols-2 lg:grid-cols-3">
+      {videos.map((video) => {
+        // 각 비디오의 raid_id는 필수로 전달
+        const href = `/video-analysis/${video.video_id}?raid_id=${video.raid_id}`;
 
-          return (
-            <Link
-              key={video.video_id}
-              href={href}
-              onClick={() =>
-                trackEvent("video_open", {
-                  video_source: "video_list",
-                  video_id: video.video_id,
-                  raid_id: video.raid_id || "unknown",
-                  ...(video.score !== undefined ? { score: video.score } : {}),
-                })
-              }
-            >
-              <Card className="cursor-pointer hover:shadow-lg transition-shadow bg-card border-border h-full flex flex-col overflow-hidden p-0">
-                <div className="relative aspect-video bg-muted overflow-hidden">
-                  <VideoThumbnail video={video} />
-                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                    <Play className="h-10 w-10 text-white" />
+        return (
+          <Link
+            key={video.video_id}
+            href={href}
+            onClick={() =>
+              trackEvent("video_open", {
+                video_source: "video_list",
+                video_id: video.video_id,
+                raid_id: video.raid_id || "unknown",
+                ...(video.score !== undefined ? { score: video.score } : {}),
+              })
+            }
+          >
+            <Card className="h-full overflow-hidden">
+              <div className="relative aspect-video bg-muted overflow-hidden">
+                <VideoThumbnail video={video} />
+                <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                  <Play className="h-10 w-10 text-white" />
+                </div>
+              </div>
+              <CardContent className="ba-item relative flex-1">
+                <div className="ba-row ba-row-apart">
+                  <h3 className="line-clamp-1">{video.title}</h3>
+                  <PlatformIcon video={video} className="h-6 w-auto shrink-0" />
+                </div>
+                <div className="ba-row ba-row-apart">
+                  <Badge>{video.score.toLocaleString()}</Badge>
+                  <div className="ba-row ba-small ba-dim">
+                    <Calendar className="h-3 w-3" />
+                    {new Date(video.created_at).toLocaleDateString("ko-KR")}
                   </div>
                 </div>
-                <div className="p-3 flex-1 flex flex-col justify-between relative">
-                  <PlatformIcon
-                    video={video}
-                    className="absolute top-2 right-2 z-10 h-6 w-auto"
-                  />
-                  <div className="pr-7">
-                    <h3 className="font-semibold text-card-foreground text-sm leading-tight line-clamp-1">
-                      {video.title}
-                    </h3>
+                {video.raid_id && (
+                  <div className="ba-row ba-small">
+                    <span>{t("common.raidLabel")}</span>
+                    <span className="ba-dim">{getRaidName(video.raid_id)}</span>
                   </div>
-                  <div className="space-y-1 mt-2">
-                    <div className="flex items-center justify-between">
-                      <Badge
-                        variant="secondary"
-                        className="bg-primary text-primary-foreground text-xs px-2 py-1"
-                      >
-                        {video.score.toLocaleString()}
-                      </Badge>
-                      <div className="flex items-center text-muted-foreground text-xs">
-                        <Calendar className="h-3 w-3 mr-1" />
-                        {new Date(video.created_at).toLocaleDateString("ko-KR")}
-                      </div>
-                    </div>
-                    {video.raid_id && (
-                      <div className="text-xs">
-                        <span className="font-medium text-card-foreground">
-                          {t("common.raidLabel")}
-                        </span>
-                        <span className="text-muted-foreground ml-1">
-                          {getRaidName(video.raid_id)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <VerifyMark
-                    level={video.verify_level}
-                    className="absolute right-1 bottom-1"
-                  />
-                </div>
-              </Card>
-            </Link>
-          );
-        })}
-      </div>
+                )}
+                <VerifyMark
+                  level={video.verify_level}
+                  className="absolute right-1 bottom-1"
+                />
+              </CardContent>
+            </Card>
+          </Link>
+        );
+      })}
     </div>
   );
 }

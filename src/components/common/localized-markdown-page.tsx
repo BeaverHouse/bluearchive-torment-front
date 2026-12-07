@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { MarkdownDoc } from "@/components/features/wiki/markdown-doc";
+import { Page } from "@/design-system/components/common/Page";
 import { useTranslations } from "@/lib/i18n";
 
 type MarkdownPageName = "guide" | "privacy" | "terms" | "release";
@@ -34,18 +35,16 @@ export function LocalizedMarkdownPage({ name }: { name: MarkdownPageName }) {
   }, [locale, name]);
 
   return (
-    <article className="ba-sheet mx-auto max-w-4xl p-4 sm:p-8">
-      {failed ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">
-          {t("common.contentLoadError")}
-        </p>
-      ) : body === null ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">
-          {t("common.loading")}
-        </p>
-      ) : (
-        <MarkdownDoc body={body} />
-      )}
-    </article>
+    <Page>
+      <article className="ba-sheet ba-body">
+        {failed ? (
+          <p className="ba-empty">{t("common.contentLoadError")}</p>
+        ) : body === null ? (
+          <p className="ba-empty">{t("common.loading")}</p>
+        ) : (
+          <MarkdownDoc body={body} />
+        )}
+      </article>
+    </Page>
   );
 }

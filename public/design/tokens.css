@@ -73,8 +73,8 @@
   --layout-control-height: 36px;
   --layout-header-height: 56px;
   --layout-rail-width: 320px;
-  --layout-content-width: 1200px;
-  --layout-read-width: 680px;
+  --layout-content-width: 1400px;
+  --layout-read-width: 896px;
   --layout-portrait: 72px;
   --layout-face: 40px;
   --layout-rule-gap: 32px;
@@ -88,6 +88,12 @@
   --palette-special: #006bff;
   --palette-star: #ffc533;
   --palette-overlay: #0d182899;
+  --palette-paper-ink: #22395a;
+  --palette-paper-dim: #566d88;
+  --palette-paper-rule: #b9dcf1;
+  --palette-paper-mark: #0b7fc0;
+  --palette-kakao: #fee500;
+  --palette-kakao-ink: #391b1b;
   --type-step: 0px;
   --type-12: calc(12px + var(--type-step));
   --type-14: calc(14px + var(--type-step));

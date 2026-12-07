@@ -1,3 +1,4 @@
+// Generated from design-systems/systems/batorment/platforms/web/components/ui/tabs.tsx.
 "use client";
 
 import * as React from "react";
@@ -12,7 +13,7 @@ function Tabs({
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("ba-list", className)}
       {...props}
     />
   );
@@ -25,7 +26,7 @@ function TabsList({
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn("ba-tabs w-fit", className)}
+      className={cn("ba-tabs", className)}
       {...props}
     />
   );
@@ -39,7 +40,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "ba-tab text-sm disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none",
+        "ba-tab disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none",
         className,
       )}
       {...props}

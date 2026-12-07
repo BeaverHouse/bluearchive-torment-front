@@ -5,9 +5,11 @@
 :root {
   /* The lean of every slab in the game's menus. */
   --slant: -10deg;
-  /* The game's own face for the Korean server, for names, numbers and headings. */
-  --font-title: "GyeonggiTitle", var(--font-sans);
-  --font-sans: -apple-system, "Segoe UI", system-ui, sans-serif;
+  /* The game's own face for the Korean server. Every word of the site is set in it, in its one
+     weight; the system faces only stand in until it loads. */
+  --font-title: "GyeonggiTitle", -apple-system, "Segoe UI", system-ui, sans-serif;
+  /* The room between a page's edge and what it holds. */
+  --layout-gutter: var(--space-lg);
 }
 
 /* The sky behind every page: a pale blue that deepens downward, under faint triangles. */
@@ -17,7 +19,12 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='208'%3E%3Cg fill='%23fff'%3E%3Cpath opacity='.22' d='M0 0h120L60 104z'/%3E%3Cpath opacity='.1' d='M120 0h120l-60 104z'/%3E%3Cpath opacity='.16' d='M60 104h120l-60 104z'/%3E%3Cpath opacity='.07' d='M180 104l60 104H120z'/%3E%3Cpath opacity='.12' d='M0 208l60-104 60 104z'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(var(--background), var(--background-end));
   color: var(--foreground);
+  font-family: var(--font-title);
+  font-size: var(--type-14);
+  line-height: var(--line-14);
+  font-synthesis-weight: none;
   word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .dark .ba-page,
 [data-theme="dark"] .ba-page {
@@ -102,10 +109,16 @@
 .ba-key-square::before {
   transform: none;
 }
-/* A key that fills its row, such as a selector: its value at the start, its arrow at the end. */
+/* A key that fills its row, such as a selector: its value at the start, its arrow at the end.
+   It grows with what was picked, and the picks wrap inside it. */
 .ba-key-wide {
   width: 100%;
+  height: auto;
+  min-height: var(--layout-control-height);
   justify-content: space-between;
+  padding-inline: var(--space-md);
+  text-align: start;
+  white-space: normal;
 }
 /* A mark that lies flat on what it sits on, such as the header's language and brightness. */
 .ba-flat {
@@ -123,6 +136,12 @@
   color: var(--muted-foreground);
   font: inherit;
   cursor: pointer;
+}
+/* A flat mark that opens a page, such as the way back, puts its glyph on the page's edge and not
+   its clear box. */
+.ba-main > .ba-flat {
+  justify-self: start;
+  margin-inline-start: calc(-1 * var(--space-sm));
 }
 /* The round key that goes back, at the start of a page reached from another. */
 .ba-round {
@@ -147,12 +166,17 @@
   gap: 2px;
   padding-inline: var(--space-xs);
 }
+/* Each choice is as wide as its words and they share what room is left; where the row is too
+   narrow for that, a long name wraps inside its choice and the row grows. */
 .ba-tab {
-  flex: auto;
-  height: var(--layout-control-height);
-  padding: 0 var(--space-lg);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--layout-control-height);
+  padding: var(--space-xs) var(--space-md);
   color: var(--muted-foreground);
   font-family: var(--font-title);
+  text-align: center;
+  white-space: normal;
   cursor: pointer;
 }
 .ba-tab::before {
@@ -257,9 +281,12 @@
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: var(--space-lg);
+  gap: var(--space-sm);
   height: var(--layout-header-height);
-  padding-inline: var(--space-xl);
+  padding-inline: max(
+    var(--layout-gutter),
+    (100% - var(--layout-content-width)) / 2 + var(--layout-gutter)
+  );
   background: color-mix(in srgb, var(--card) 94%, transparent);
   box-shadow: 0 1px 0 var(--border);
 }
@@ -269,42 +296,105 @@
   background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 100% var(--layout-mark);
   font: var(--type-20) / var(--line-20) var(--font-title);
 }
+/* The one heading that names a page. */
+h1.ba-heading {
+  justify-self: start;
+  font-size: var(--type-28);
+  line-height: var(--line-28);
+}
 .ba-fill {
   flex: 1;
 }
 
-/* What a page holds, at the width a line of results reads well. */
+/* What a page holds. Every page stands in this one frame, so the header, the page and the footer
+   share their two edges. */
 .ba-main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-xl);
   width: min(100%, var(--layout-content-width));
   margin-inline: auto;
-  padding: var(--space-lg);
+  padding: var(--space-xl) var(--layout-gutter);
+}
+/* A page read as one column, such as a report or a guide, in the middle of the frame. */
+.ba-main[data-width="read"] {
+  width: min(100%, var(--layout-read-width) + 2 * var(--layout-gutter));
 }
 /* A filter beside its list. */
 .ba-shell {
   display: grid;
   grid-template-columns: var(--layout-rail-width) minmax(0, 1fr);
   align-items: start;
-  gap: var(--space-xl);
+  gap: var(--space-lg) var(--space-xl);
 }
+
+/* Room says how near two things are. A screen never sets it by number: it names the tie between
+   the things, and a tie has the same room on every screen. The nearer the tie, the less the room,
+   so what belongs together reads as one and what does not stands apart. */
+.ba-item,
+.ba-group,
+.ba-section,
+.ba-list,
 .ba-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
+  min-width: 0;
+}
+/* The lines of one thing, such as a party's standing over its students. */
+.ba-item {
+  gap: var(--space-xs);
+}
+/* A name over what it names, or the parts of one control. */
+.ba-group {
+  gap: var(--space-sm);
+}
+/* A section: its heading over what it holds. */
+.ba-section {
+  gap: var(--space-md);
+}
+.ba-section > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-sm);
+}
+/* Things of one kind, each whole in itself, such as the parties of a ranking. */
+.ba-list {
   gap: var(--space-lg);
 }
+/* The sections of a page or of a sheet. */
+.ba-stack {
+  gap: var(--space-xl);
+}
+/* Things side by side on one line. */
 .ba-row {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+  min-width: 0;
 }
 .ba-row-wrap {
   flex-wrap: wrap;
 }
+/* The same line with its two ends at the two edges. */
+.ba-row-apart {
+  justify-content: space-between;
+}
 .ba-dim {
   color: var(--muted-foreground);
 }
+/* Type has four sizes: small for a note, the page's own for what is read in rows, large for what
+   is read at length, and a heading's. */
 .ba-small {
   font-size: var(--type-12);
   line-height: var(--line-12);
+}
+.ba-large {
+  font-size: var(--type-16);
+  line-height: var(--line-16);
 }
 
 /* A sheet: one white surface off the sky. It has no nested sheet; what it holds is parted by
@@ -326,8 +416,13 @@
   box-shadow: inset 0 0 0 1px var(--border);
   font-family: var(--font-title);
 }
+/* The room inside a sheet or a popup. */
 .ba-body {
   padding: var(--space-lg);
+}
+/* The room inside a small thing that stands on a sheet, such as one choice of a menu. */
+.ba-box {
+  padding: var(--space-sm) var(--space-md);
 }
 /* A sheet of ruled paper, as the game's student list: each row sits on a line. */
 .ba-ruled {
@@ -348,10 +443,40 @@
    recruitment hands over. */
 .ba-file {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
   margin-top: 26px;
+  padding: var(--space-lg);
   border-radius: 0 var(--radius-panel) var(--radius-panel);
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--border), var(--panel-shadow);
+}
+/* The record's own contents bar, from edge to edge at its top, kept in view while it is read. */
+.ba-file > nav {
+  position: sticky;
+  top: var(--layout-header-height);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg)) 0;
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--card);
+  box-shadow: inset 0 -1px 0 var(--border), inset 0 1px 0 var(--border);
+  scrollbar-width: none;
+}
+.ba-file > nav > * {
+  flex: none;
+}
+/* A section the bar jumps to stops under the header and the bar. */
+.ba-file [id] {
+  scroll-margin-top: calc(2 * var(--layout-header-height));
+}
+/* What a record folds away stands as its last lines, down to its edge. */
+.ba-file > .ba-folds:last-child {
+  margin-bottom: calc(-1 * var(--space-lg));
 }
 .ba-file > .ba-tabmark {
   position: absolute;
@@ -400,7 +525,23 @@
   padding-left: var(--space-xl);
   list-style: square;
 }
+.ba-prose ol {
+  display: grid;
+  gap: var(--space-sm);
+  padding-left: var(--space-xl);
+  list-style: decimal;
+}
 .ba-prose li::marker {
+  color: var(--primary);
+}
+/* A word of code set in the line. */
+.ba-prose :not(pre) > code {
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-tile);
+  background: var(--muted);
+}
+/* The face has one weight, so what a text stresses is told by color. */
+.ba-prose strong {
   color: var(--primary);
 }
 .ba-table {
@@ -423,11 +564,20 @@
 .ba-table td + td {
   white-space: nowrap;
 }
+/* A table of many narrow columns, such as a ranking across seasons, keeps less room in a cell. */
+.ba-table[data-dense] :is(th, td) {
+  padding: var(--space-sm) var(--space-xs);
+}
 
 /* What a report holds for the few who want it: its name and its gist on one line, opening in
    place. */
 .ba-fold {
   border-top: 1px solid var(--rule);
+}
+/* A fold that is a sheet of its own keeps the sheet's room at its sides and no line over it. */
+.ba-sheet.ba-fold {
+  padding-inline: var(--space-lg);
+  border-top: 0;
 }
 .ba-fold > summary {
   display: flex;
@@ -454,8 +604,10 @@
   margin-bottom: -4px;
   rotate: -135deg;
 }
+/* Its name is a section's heading, so a record's open and folded sections are named alike. */
 .ba-fold > summary b {
-  font: var(--type-16) / var(--line-16) var(--font-title);
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 100% var(--layout-mark);
+  font: var(--type-20) / var(--line-20) var(--font-title);
 }
 .ba-fold > :not(summary) {
   padding-bottom: var(--space-lg);
@@ -491,6 +643,8 @@
 .ba-figures > * {
   display: grid;
   align-content: end;
+  justify-items: start;
+  gap: var(--space-xs);
   color: var(--muted-foreground);
   font-size: var(--type-12);
   line-height: var(--line-12);
@@ -500,11 +654,26 @@
   font: italic var(--type-28) / var(--line-28) var(--font-title);
   font-variant-numeric: tabular-nums;
 }
-/* What the writer remarks on a finding, on the margin's yellow line. */
+/* What the writer remarks on a finding, on a slip of the strip's pale paper. */
 .ba-note {
-  padding-left: var(--space-md);
-  box-shadow: inset var(--layout-mark) 0 0 var(--accent);
-  color: var(--muted-foreground);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-tile);
+  background: var(--strip);
+  font-size: var(--type-14);
+  line-height: var(--line-14);
+}
+/* The slip opens with its writer's face, so a remark is known for hers. */
+.ba-note:has(> img) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-sm);
+}
+.ba-note > img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--card);
 }
 /* A report's findings in two columns on a wide window and one on a narrow. */
 .ba-columns {
@@ -512,6 +681,43 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: var(--space-xl) var(--space-2xl);
+}
+
+/* A figure that stands out from its kind says so by color, wherever it is set: red where it is
+   extreme, blue where it is high, dim where it is next to nothing. An ordinary figure keeps the
+   color of its text, so the ones that matter are the ones seen. */
+.ba-page [data-weight="peak"] {
+  color: var(--destructive);
+}
+.ba-page [data-weight="high"] {
+  color: var(--primary);
+}
+.ba-page [data-weight="low"] {
+  color: var(--muted-foreground);
+}
+/* How much of a whole something took, as one cell of a map: paler to the page's blue, then its
+   dark slab, and red only where it took nearly all. */
+.ba-heat {
+  border-radius: 2px;
+  background: var(--muted);
+}
+.ba-heat[data-heat="1"] {
+  background: color-mix(in srgb, var(--primary) 18%, var(--card));
+}
+.ba-heat[data-heat="2"] {
+  background: color-mix(in srgb, var(--primary) 40%, var(--card));
+}
+.ba-heat[data-heat="3"] {
+  background: color-mix(in srgb, var(--primary) 70%, var(--card));
+}
+.ba-heat[data-heat="4"] {
+  background: var(--primary);
+}
+.ba-heat[data-heat="5"] {
+  background: var(--slab);
+}
+.ba-heat[data-heat="6"] {
+  background: var(--destructive);
 }
 
 /* Shares of one whole on one bar, such as how many parties a clear took. */
@@ -530,6 +736,11 @@
   padding-inline: var(--space-xs);
   background: var(--primary);
 }
+/* A share too small to hold its figure is drawn to scale, without one. */
+.ba-bar > :empty {
+  min-width: 0;
+  padding: 0;
+}
 .ba-bar > [data-part="2"] {
   background: var(--slab);
   color: var(--slab-foreground);
@@ -540,6 +751,20 @@
 }
 .ba-bar > [data-part="4"] {
   background: var(--destructive);
+}
+
+/* A drawn chart: its axes and grid in the ruled paper's line, its words small and dim. */
+.ba-chart text {
+  fill: var(--muted-foreground);
+  font-size: var(--type-12);
+}
+.ba-chart .recharts-cartesian-grid line {
+  stroke: var(--rule);
+  stroke-dasharray: none;
+}
+.ba-chart .recharts-cartesian-axis-line,
+.ba-chart .recharts-cartesian-axis-tick-line {
+  stroke: var(--key-edge);
 }
 
 /* A picture: a video's shot or an illustration, on the same hard shadow as a portrait. */
@@ -590,11 +815,6 @@
   background: var(--primary)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.2 3L14 5.5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E");
   box-shadow: none;
-}
-/* A name over what it names. */
-.ba-group {
-  display: grid;
-  gap: var(--space-sm);
 }
 .ba-label {
   margin: 0;
@@ -648,6 +868,85 @@
   object-fit: cover;
 }
 
+/* A party as the game's raid screen lists one: its standing on one line, then a row of six
+   students for each team. The standing sits on its rows, so each party reads as one thing. */
+.ba-party {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+  min-width: 0;
+}
+/* A party that stands alone on the sky, as a search lists them, takes a card of its own. */
+.ba-party[data-framed] {
+  padding: var(--space-md);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border), var(--panel-shadow);
+}
+.ba-party > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-sm);
+}
+.ba-party > header b {
+  color: var(--primary);
+  font: var(--type-16) / var(--line-16) var(--font-title);
+  font-variant-numeric: tabular-nums;
+}
+.ba-roster {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-tile);
+  background: color-mix(in srgb, var(--muted) 40%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+/* The team a search matched. */
+.ba-roster[data-matched] {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+/* The turn a student's skill takes, on the corner of the portrait: yellow for the opening hand,
+   blue for what follows it. */
+.ba-order {
+  position: absolute;
+  top: calc(-1 * var(--space-xs));
+  right: calc(-1 * var(--space-xs));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border: 2px solid var(--card);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font: var(--type-12) / 1 var(--font-title);
+}
+.ba-order[data-late] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* One choice of a list that opens under a control. */
+.ba-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+}
+.ba-option:hover {
+  background: var(--muted);
+}
+/* A choice that belongs to the one above it stands in from it. */
+.ba-option[data-child] {
+  padding-inline-start: var(--space-2xl);
+}
+
 /* A way on from the home page: a leaning panel with its mark at one end and where it leads at
    the other, as the chapters of the game's story screen. */
 .ba-ways {
@@ -661,7 +960,8 @@
   isolation: isolate;
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0 var(--space-md);
+  gap: var(--space-xs) var(--space-md);
+  align-content: center;
   align-items: center;
   padding: var(--space-md) var(--space-xl);
   color: inherit;
@@ -734,13 +1034,14 @@
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--key-edge);
 }
-.ba-compose input {
+.ba-compose :is(input, textarea) {
   flex: 1;
+  resize: none;
   min-width: 0;
   border: 0;
   background: none;
   color: inherit;
-  font: var(--type-16) / var(--line-16) var(--font-sans);
+  font: var(--type-16) / var(--line-16) var(--font-title);
   outline: 0;
 }
 .ba-send {
@@ -757,18 +1058,67 @@
   cursor: pointer;
 }
 
-/* A line of news under the header: a pale straight strip, which no label of a page looks like. */
+/* A line kept in view under the header while its list scrolls: always, or on a wide window only.
+   Its band is taller than the line, and takes that from the room around it, so the line stands
+   where it would without the band. */
+.ba-pin,
+.ba-pin-wide {
+  z-index: 5;
+  margin-block: calc(-1 * var(--space-sm));
+  padding-block: var(--space-sm);
+  background: color-mix(in srgb, var(--background) 94%, transparent);
+}
+.ba-pin {
+  position: sticky;
+  top: var(--layout-header-height);
+}
+@media (min-width: 1024px) {
+  .ba-pin-wide {
+    position: sticky;
+    top: var(--layout-header-height);
+  }
+}
+/* The round key that returns to the top, held at the window's corner. */
+.ba-round[data-float] {
+  position: fixed;
+  right: var(--space-xl);
+  bottom: var(--space-xl);
+  z-index: 20;
+}
+/* A small thing pressed as a whole, such as one student of a picker. */
+.ba-tile {
+  padding: var(--space-xs);
+  border-radius: var(--radius-tile);
+}
+
+/* What stands where a list has nothing to show, or is still on its way. */
+.ba-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-2xl) var(--space-lg);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* One line that points somewhere else: a pale straight strip as wide as what it stands in. */
 .ba-notice {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  width: min(100% - 2 * var(--space-lg), var(--layout-content-width) - 2 * var(--space-lg));
-  margin: var(--space-md) auto 0;
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-control);
   background: var(--strip);
-  font-size: var(--type-12);
-  line-height: var(--line-12);
+  font-size: var(--type-14);
+  line-height: var(--line-14);
+}
+/* The dot on a header count that holds something unread. */
+.ba-cell[data-unread]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--destructive);
 }
 .ba-notice > p {
   flex: 1;
@@ -781,7 +1131,15 @@
 }
 /* The site's few links out, under a line. */
 .ba-foot {
-  width: min(100% - 2 * var(--space-lg), var(--layout-content-width));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-xl);
+  width: min(
+    100% - 2 * var(--layout-gutter),
+    var(--layout-content-width) - 2 * var(--layout-gutter)
+  );
   margin: var(--space-2xl) auto 0;
   padding: var(--space-lg) 0 var(--space-xl);
   border-top: 1px solid var(--border);
@@ -800,10 +1158,10 @@
     font-size: var(--type-20);
     line-height: var(--line-20);
   }
-  .ba-band {
-    padding-inline: var(--space-md);
+  :root {
+    --layout-gutter: var(--space-sm);
   }
   .ba-main {
-    padding: var(--space-md);
+    padding-block: var(--space-lg);
   }
 }

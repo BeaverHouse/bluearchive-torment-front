@@ -6,14 +6,15 @@ import { Loader2 } from "lucide-react";
 import { useTotalAnalysis } from "@/hooks/use-total-analysis";
 import { useStudentMaps } from "@/hooks/use-student-maps";
 import { StudentImage } from "@/components/features/student/student-image";
-import { Input } from "@/components/ui/input";
+import { Page } from "@/design-system/components/common/Page";
+import { Input } from "@/design-system/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/design-system/components/ui/select";
 import { useTranslations } from "@/lib/i18n";
 
 type SortKey = "rank" | "name";
@@ -43,20 +44,17 @@ export default function StudentsPage() {
 
   if (isLoading || !data) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
+      <Page>
+        <div className="ba-empty">
+          <Loader2 className="h-6 w-6 animate-spin" />
+        </div>
+      </Page>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl py-4 sm:px-4 sm:py-6">
-      <h1 className="ba-heading inline text-2xl">{t("common.students")}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {t("students.subtitle")}
-      </p>
-
-      <div className="mt-5 flex flex-wrap items-center gap-2">
+    <Page title={t("common.students")} description={t("students.subtitle")}>
+      <div className="ba-row ba-row-wrap">
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -74,28 +72,22 @@ export default function StudentsPage() {
         </Select>
       </div>
 
-      <div className="ba-sheet mt-6 grid grid-cols-3 gap-2 p-2 sm:grid-cols-4 md:grid-cols-6">
-        {students.map((s) => (
-          <Link
-            key={s.id}
-            href={`/students/${s.id}`}
-            className="group flex flex-col items-center gap-1.5 rounded-md p-2 transition-colors hover:bg-muted/60"
-          >
-            <div className="ba-frame">
+      {students.length === 0 ? (
+        <p className="ba-empty">{t("common.noResults")}</p>
+      ) : (
+        <div className="ba-sheet ba-body ba-portraits">
+          {students.map((s) => (
+            <Link
+              key={s.id}
+              href={`/students/${s.id}`}
+              className="ba-portrait hover:text-primary"
+            >
               <StudentImage code={s.id} size={72} />
-            </div>
-            <span className="font-heading w-full truncate text-center text-xs">
-              {s.name}
-            </span>
-          </Link>
-        ))}
-      </div>
-
-      {students.length === 0 && (
-        <p className="mt-16 text-center text-sm text-muted-foreground">
-          {t("common.noResults")}
-        </p>
+              <span className="w-full truncate">{s.name}</span>
+            </Link>
+          ))}
+        </div>
       )}
-    </div>
+    </Page>
   );
 }

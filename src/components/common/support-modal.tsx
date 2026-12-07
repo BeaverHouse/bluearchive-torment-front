@@ -7,8 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+} from "@/design-system/components/ui/dialog";
 import { Heart, Mail } from "lucide-react";
 import { useTranslations } from "@/lib/i18n";
 
@@ -39,50 +38,48 @@ export function SupportModal({ children }: SupportModalProps) {
           <DialogTitle>{t("support.title")}</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 pt-1">
-          <ul className="space-y-1 text-sm text-muted-foreground">
-            <li>{t("support.line.adFree")}</li>
-            <li>{t("support.line.serverCost")}</li>
-            <li>{t("support.line.openChat")}</li>
-            <li className="flex items-center gap-1">
-              {t("support.line.contact.prefix")}
-              <a
-                href="mailto:haulrest@gmail.com"
-                className="inline-flex items-center gap-1 text-foreground underline underline-offset-2 hover:text-primary"
-              >
-                <Mail className="w-3 h-3" />
-                {t("support.line.contact.mail")}
-              </a>
-              {t("support.line.contact.suffix")}
-            </li>
-          </ul>
+        <ul className="ba-item ba-dim">
+          <li>{t("support.line.adFree")}</li>
+          <li>{t("support.line.serverCost")}</li>
+          <li>{t("support.line.openChat")}</li>
+          <li className="ba-item flex flex-wrap items-center">
+            {t("support.line.contact.prefix")}
+            <a
+              href="mailto:haulrest@gmail.com"
+              className="ba-item flex items-center text-foreground underline underline-offset-2 hover:text-primary"
+            >
+              <Mail className="w-3 h-3" />
+              {t("support.line.contact.mail")}
+            </a>
+            {t("support.line.contact.suffix")}
+          </li>
+        </ul>
 
-          <div className="flex items-center justify-center gap-4 pt-2">
-            <a
-              href="https://buymeacoffee.com/haulrest"
-              target="_blank"
-              rel="noreferrer"
-              className="w-12 h-12 rounded-full overflow-hidden"
-              title="Buy me a coffee"
-            >
-              <Image
-                src="/bmc-button.png"
-                alt="Buy me a coffee"
-                width={48}
-                height={48}
-                className="w-full h-full object-cover"
-              />
-            </a>
-            <a
-              href="https://open.kakao.com/o/s8dGffci"
-              target="_blank"
-              rel="noreferrer"
-              className="w-12 h-12 rounded-full bg-[#FEE500] hover:bg-[#F5DC00] flex items-center justify-center transition-colors"
-              title="KakaoTalk OpenChat"
-            >
-              <KakaoIcon className="w-7 h-7 text-[#391B1B]" />
-            </a>
-          </div>
+        <div className="ba-list flex items-center justify-center">
+          <a
+            href="https://buymeacoffee.com/haulrest"
+            target="_blank"
+            rel="noreferrer"
+            className="w-12 h-12 rounded-full overflow-hidden"
+            title="Buy me a coffee"
+          >
+            <Image
+              src="/bmc-button.png"
+              alt="Buy me a coffee"
+              width={48}
+              height={48}
+              className="w-full h-full object-cover"
+            />
+          </a>
+          <a
+            href="https://open.kakao.com/o/s8dGffci"
+            target="_blank"
+            rel="noreferrer"
+            className="w-12 h-12 rounded-full bg-(--palette-kakao) flex items-center justify-center transition-colors"
+            title="KakaoTalk OpenChat"
+          >
+            <KakaoIcon className="w-7 h-7 text-(--palette-kakao-ink)" />
+          </a>
         </div>
       </DialogContent>
     </Dialog>
@@ -93,10 +90,10 @@ export function SupportButton() {
   const { t } = useTranslations();
   return (
     <SupportModal>
-      <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground">
-        <Heart className="w-4 h-4 text-red-500" />
+      <button type="button" className="ba-flat">
+        <Heart className="text-destructive" />
         {t("home.support")}
-      </Button>
+      </button>
     </SupportModal>
   );
 }

@@ -39,14 +39,12 @@ function SlotTable({ slots }: { slots: BuildSlot[] }) {
         <div
           key={s.key}
           className={cn(
-            "flex flex-col gap-1 border-r px-1 py-2 last:border-r-0",
+            "ba-item ba-box border-r last:border-r-0",
             s.low ? "bg-mark/25" : "bg-strip",
           )}
         >
-          <span className="text-[11px] text-muted-foreground">
-            {SLOT_LABEL[s.key]}
-          </span>
-          <span className="font-heading text-sm">
+          <span className="ba-label">{SLOT_LABEL[s.key]}</span>
+          <span className="font-heading">
             {s.level === "M" ? "MAX" : s.level}
           </span>
         </div>
@@ -75,29 +73,25 @@ function NoSample({ studentName }: { studentName: string }) {
   };
 
   if (state === "done") {
-    return (
-      <p className="text-sm text-emerald-700 dark:text-emerald-300">
-        {t("feedback.thanks")}
-      </p>
-    );
+    return <p className="text-primary">{t("feedback.thanks")}</p>;
   }
 
   return (
-    <div className="space-y-2.5">
-      <p className="text-sm leading-relaxed">{t("students.build.noData")}</p>
-      <div className="flex gap-2">
+    <div className="ba-group">
+      <p>{t("students.build.noData")}</p>
+      <div className="ba-row">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder={t("feedback.buildPlaceholder")}
-          className="min-w-0 flex-1 ba-field text-sm"
+          className="ba-field min-w-0 flex-1"
         />
         <button
           type="button"
           onClick={send}
           disabled={!text.trim() || state === "sending"}
-          className="ba-key shrink-0 text-sm disabled:opacity-50"
+          className="ba-key shrink-0"
         >
           {state === "sending" ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -108,9 +102,7 @@ function NoSample({ studentName }: { studentName: string }) {
         </button>
       </div>
       {state === "fail" && (
-        <p className="text-xs text-red-600 dark:text-red-400">
-          {t("feedback.error")}
-        </p>
+        <p className="ba-small text-destructive">{t("feedback.error")}</p>
       )}
     </div>
   );
@@ -155,13 +147,11 @@ function WeaponNote({ build, slots }: { build: Build; slots: BuildSlot[] }) {
   );
   if (!effect || !enhancedHeldBack) return null;
   return (
-    <div className="ba-note flex gap-2.5 rounded-sm bg-strip py-2.5 pr-3 text-foreground">
-      <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-      <div className="space-y-0.5">
-        <p className="text-xs font-semibold">
-          {t("students.build.weaponTitle")}
-        </p>
-        <p className="text-xs leading-relaxed">
+    <div className="ba-row ba-note items-start">
+      <Sparkles className="h-4 w-4 shrink-0 text-primary" />
+      <div className="ba-item ba-small">
+        <p>{t("students.build.weaponTitle")}</p>
+        <p className="ba-dim">
           {t(
             effect === "beneficial"
               ? "students.build.weaponBeneficial"
@@ -191,24 +181,20 @@ export function BuildNote({
   const hasLow = slots.some((s) => s.low);
 
   return (
-    <div className="space-y-3">
-      <div>
-        <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+    <div className="ba-section">
+      <div className="ba-group">
+        <div className="ba-row ba-label">
           {headline}
           {build.kind === "low-invest" && build.freq && (
-            <span className="rounded-full bg-muted px-2 py-0.5 font-normal">
+            <span className="ba-tag">
               {t("students.build.observed").replace("{n}", build.freq)}
             </span>
           )}
         </div>
         <SlotTable slots={slots} />
-        {hasLow && (
-          <p className="mt-1.5 text-[11px] text-muted-foreground">
-            {t("students.build.lowHint")}
-          </p>
-        )}
+        {hasLow && <p className="ba-label">{t("students.build.lowHint")}</p>}
       </div>
-      {reason && <p className="text-sm leading-relaxed">{reason}</p>}
+      {reason && <p>{reason}</p>}
       <WeaponNote build={build} slots={slots} />
     </div>
   );

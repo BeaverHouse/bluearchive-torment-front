@@ -19,7 +19,7 @@ export function LinkCard({ url }: LinkCardProps) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="not-prose mx-0.5 inline-flex max-w-full items-center gap-1.5 rounded-md bg-strip px-2 py-0.5 text-sm align-middle text-primary hover:bg-muted transition-colors no-underline"
+      className="ba-row ba-tag not-prose max-w-full bg-strip align-middle text-primary hover:bg-muted transition-colors no-underline"
     >
       <ExternalLink className="h-3.5 w-3.5 flex-shrink-0" />
       <span className="truncate">{display}</span>

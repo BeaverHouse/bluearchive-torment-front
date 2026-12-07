@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Swal from "sweetalert2";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { SingleSelect } from "@/components/ui/custom/single-select";
+import { Badge } from "@/design-system/components/ui/badge";
+import { Button } from "@/design-system/components/ui/button";
+import { SingleSelect } from "@/design-system/components/ui/custom/single-select";
 import { getRaidName, useRaids } from "@/hooks/use-raids";
 import {
   confirmReview,
@@ -93,10 +93,10 @@ function Header({
   const { t } = useTranslations();
   const platform = ws.video.platform ?? platformFromVideoId(ws.video.video_id);
   return (
-    <header className="flex flex-wrap items-center gap-2">
+    <header className="ba-row ba-row-wrap">
       <Badge
         variant={verified ? "secondary" : "default"}
-        className={verified ? "" : "bg-amber-500"}
+        className={verified ? "" : "bg-mark text-mark-foreground"}
       >
         {t(
           verified
@@ -111,7 +111,7 @@ function Header({
       )}
       <RaidPicker raidId={ws.video.raid_id ?? ""} onMove={onMove} />
       <a
-        className="font-medium underline-offset-2 hover:underline"
+        className="underline-offset-2 hover:underline"
         href={buildVideoUrl(platform, ws.video.video_id)}
         target="_blank"
         rel="noreferrer"
@@ -119,14 +119,16 @@ function Header({
         {ws.video.title}
       </a>
       <Link
-        className="text-sm text-muted-foreground underline-offset-2 hover:underline"
+        className="ba-dim underline-offset-2 hover:underline"
         href={`/video-analysis/${ws.video.video_id}?raid_id=${ws.video.raid_id}`}
       >
         {t("videoAnalysis.review.detail")}
       </Link>
       {dirty && (
-        <span className="ml-auto text-sm text-amber-600">
-          {t("videoAnalysis.review.unsaved")}
+        <span className="ba-row ba-fill justify-end">
+          <span className="ba-tag bg-mark text-mark-foreground">
+            {t("videoAnalysis.review.unsaved")}
+          </span>
         </span>
       )}
     </header>
@@ -272,9 +274,9 @@ function Editor({
   useShortcuts(actions.save, actions.confirm);
   const frames = ws.proposal?.frames ?? [];
   return (
-    <div className="space-y-4">
+    <div className="ba-stack">
       <Header ws={ws} verified={verified} dirty={dirty} onMove={actions.move} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="ba-stack lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Evidence
           key={ws.video.video_id}
           frames={frames}
@@ -282,8 +284,8 @@ function Editor({
           title={ws.video.title}
           platform={ws.video.platform ?? platformFromVideoId(ws.video.video_id)}
         />
-        <div className="min-w-0 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="ba-list">
+          <div className="ba-row ba-row-wrap">
             <Button variant="outline" onClick={() => setEditing((on) => !on)}>
               {t(
                 editing
@@ -291,7 +293,7 @@ function Editor({
                   : "videoAnalysis.review.edit",
               )}
             </Button>
-            <div className="ml-auto flex gap-2">
+            <div className="ba-row ba-fill justify-end">
               <Button
                 variant="outline"
                 onClick={actions.save}
@@ -315,7 +317,7 @@ function Editor({
             </div>
           </div>
           {ws.proposal && statedScores(ws.proposal) && (
-            <p className="text-sm text-muted-foreground">
+            <p className="ba-dim">
               {t("videoAnalysis.review.statedScore")}:{" "}
               {statedScores(ws.proposal)}
             </p>
@@ -358,7 +360,7 @@ export function Workspace({
       .catch((err) => setError(message(err)));
   }, [videoId, raidId]);
   useEffect(load, [load]);
-  if (error) return <p className="text-sm text-destructive">{error}</p>;
+  if (error) return <p className="text-destructive">{error}</p>;
   if (!ws) return <p>{t("videoAnalysis.review.loading")}</p>;
   return <Editor ws={ws} reload={load} callbacks={callbacks} />;
 }

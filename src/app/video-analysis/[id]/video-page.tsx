@@ -12,6 +12,7 @@ import {
 } from "@/hooks/use-raids";
 import ErrorPage from "@/components/common/error-page";
 import Loading from "@/components/common/loading";
+import { Page } from "@/design-system/components/common/Page";
 import { useTranslations } from "@/lib/i18n";
 
 export default function VideoDetailPage() {
@@ -70,29 +71,40 @@ export default function VideoDetailPage() {
   }, [videoId, raidId, t]);
 
   if (loading) {
-    return <Loading />;
+    return (
+      <Page width="wide">
+        <Loading />
+      </Page>
+    );
   }
 
   if (error) {
-    return <ErrorPage />;
+    return (
+      <Page width="wide">
+        <ErrorPage />
+      </Page>
+    );
   }
 
   if (!currentVideo) {
-    return <ErrorPage />;
+    return (
+      <Page width="wide">
+        <ErrorPage />
+      </Page>
+    );
   }
 
   return (
-    <div className="container mx-auto py-4 sm:px-4 sm:py-6">
+    <Page width="wide">
       {videoDetail && (
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold mb-2">{videoDetail.title}</h1>
+        <header className="ba-item">
+          <h1 className="ba-heading">{videoDetail.title}</h1>
           {videoDetail.raid_id && (
-            <p className="text-muted-foreground">
-              <span className="font-medium">{t("common.raidLabel")}</span>{" "}
-              {getRaidName(videoDetail.raid_id)}
+            <p className="ba-dim">
+              {t("common.raidLabel")} {getRaidName(videoDetail.raid_id)}
             </p>
           )}
-        </div>
+        </header>
       )}
       <VideoDetail
         videos={videoDetail?.data || []}
@@ -101,6 +113,6 @@ export default function VideoDetailPage() {
         raidId={raidId}
         platform={videoDetail?.platform}
       />
-    </div>
+    </Page>
   );
 }

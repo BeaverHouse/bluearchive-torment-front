@@ -1,18 +1,56 @@
 {
   "system": "batorment",
-  "version": "0.1.0",
-  "source": "39ce1d0cf5cf00d13db7245163f0acbf6b7cd547f43d74c802bb963425140b46",
+  "version": "0.2.0",
+  "source": "3bb7b5ed5ff4797eb1e8e9fb4c7c546f46a1f5bb13f08b19cdcae984b0a74a6d",
   "platform": "web",
   "folders": [
     "src/design-system",
     "public/design"
   ],
+  "rules": [
+    {
+      "pattern": "(?<![\\w-])-?(?:m[trblxyse]?|p[trblxyse]?|gap(?:-[xy])?|space-[xy]|scroll-m[trblxy]?)-(?:\\d|\\[|px\\b)",
+      "message": "room comes from the part that names the tie (ba-item, ba-group, ba-section, ba-list, ba-stack, ba-row, ba-body, ba-box), never from a number."
+    },
+    {
+      "pattern": "(?<![\\w-])(?:text-(?:xs|sm|base|lg|\\d?xl|\\[\\d)|font-(?:thin|light|normal|medium|semibold|bold|extrabold|black)|leading-|tracking-)",
+      "message": "a size of type comes from its part (ba-small, ba-large, ba-heading, ba-label); the face has one weight."
+    },
+    {
+      "pattern": "\\bba-main\\b",
+      "message": "build the screen from Page."
+    }
+  ],
   "files": {
     "public/design/research.md": "c34de50b302549daab4996091dfeac885619f69eca15ea653ecac0e385101116",
-    "src/design-system/styles/components.css": "743f273a6b277eac589aaf504c0c264c69853064b210980e6e08b7282dfcb569",
-    "src/design-system/styles/globals.css": "0ddcd5e724fa71ade78b5068bfabd1d3ab2376aa96064709089713abfb4394f8",
-    "public/design/tokens.css": "07b26a23b8f5f8b991000df62bb1122fc9efaa0db1b9898ac0d148ab9d2957fc",
-    "src/design-system/palette.ts": "6a22bfea626ca2f5b7d662d326c076cb0bc8d27268b455b265844d936ebd9fe1",
-    "design-system/verify.mjs": "1b71f25f962ae6d05a2b3a5ecedf6dcc279997a105a67d383b05f7025dc0b8d9"
+    "src/design-system/components/common/Page.tsx": "fb0cd73832b8565213f36c3fc6b0d9637472c6b78d828149fc065023e097f180",
+    "src/design-system/components/common/Section.tsx": "44e0ef9ae19b8ecd4f9d6c3136abc1a3cda890afba26f96765c4207a0b4c91b4",
+    "src/design-system/components/ui/accordion.tsx": "06c02c43bc815079650ab63f09d0619ebc2a49af666934fe251ed2571421d02c",
+    "src/design-system/components/ui/alert.tsx": "89d2e2b7db9323a73ca8556c711216fef6624a517272388bf4bb89d48b5f18e5",
+    "src/design-system/components/ui/badge.tsx": "0d0ac0debc5dc8b3d8f3987e357a3d405115737a097ed144bcee633d080174f6",
+    "src/design-system/components/ui/brand-icons.tsx": "076f85e99d0d1cf9ceb58c79f32db13e2606aac7cbac50ef0a6740b827c02099",
+    "src/design-system/components/ui/button.tsx": "1a3ffa84eb2ea5eff11fcd4af65a330c9aa6864f2977000e2a44e485e2bc2b37",
+    "src/design-system/components/ui/card.tsx": "d56f484c5600df5e30494291b1155c226591a78b511fddd0d0d7967c6154b88e",
+    "src/design-system/components/ui/carousel.tsx": "f6b9e990ec6ae0faa15c86ea80857ad7cfd6f87f4324ad6521c1af7df2550be2",
+    "src/design-system/components/ui/checkbox.tsx": "3e339238285059afd7e27e7e946eaae364dfa92e1bf9ea0cdc47ea27798b8212",
+    "src/design-system/components/ui/collapsible.tsx": "55cb2172579ab27e4af51748a1b9c8a2f940238f475da74959817d3255c944a3",
+    "src/design-system/components/ui/command.tsx": "3c1862dc9d21da9b2fb1fb777daf090a4377195373b8bc2b1ad5bf4e192906a7",
+    "src/design-system/components/ui/custom/hybrid-tooltip.tsx": "88609ccbe7089c9753f60a4ceaecde80666a800942a9b6da2a6f48101fa1f3d0",
+    "src/design-system/components/ui/custom/single-select.tsx": "9e0fb4b6d65087aceb544f0514620be830ee3a302682805812c5d977d8541127",
+    "src/design-system/components/ui/dialog.tsx": "b2f915713dc7254abdea6bad4a0526ed4285372bda67969cb2a638e00cc4d550",
+    "src/design-system/components/ui/input.tsx": "c39a4f6a88c87f04f8e86c258a469fe5f95c94773add7d02ead69d8995bda803",
+    "src/design-system/components/ui/popover.tsx": "e11bae06114e032ef0b8c89d65c12ae9d239b5b508a5a787cc622f325ebbe347",
+    "src/design-system/components/ui/range-chip.tsx": "fa61d0be3125988c250464aab0375afcc41c99b4acb53b9bffecbb85ca125d3c",
+    "src/design-system/components/ui/score-chip.tsx": "3ecd7c07805ef73b6861d7061703d966e79fa3608ef037bdbe6c3c050c4eb520",
+    "src/design-system/components/ui/select.tsx": "9febce58ef0c762e350aaf7cadfe2e5cdea03e68a280f09c819b50b8f5839bde",
+    "src/design-system/components/ui/sidebar.tsx": "af380c986d0cecafde4be9453aa61a77fd411992a9f09c0035bc801934b10432",
+    "src/design-system/components/ui/tabs.tsx": "b0e684e1c7143daf48426b2d28772a4ed28ac9716b29b417cd0b0e27693a3621",
+    "src/design-system/components/ui/textarea.tsx": "190d069aaaf6bb376c9deffe216dd9bfab7025d796f436861330e98a87fe7ace",
+    "src/design-system/components/ui/tooltip.tsx": "d859a219b48233364bd999db3b91ed9297b8bf894d9e80d91e38570665215637",
+    "src/design-system/styles/components.css": "8281e9fbd9faa810bd7d1d16f3664cd7465d79b2fb9d0cf04c22e684c7a47861",
+    "src/design-system/styles/globals.css": "80c44628d294d9d596f57111d15d452800b24f957f614ee0d83cd25bf6662a88",
+    "public/design/tokens.css": "41d28be3514ef74888358559f91f957d41b683e6d3a5fa324797dffe66b148d7",
+    "src/design-system/palette.ts": "54aa7fa20434963d74ff2be0846600b9264f2715439b428396f874b1766600bc",
+    "design-system/verify.mjs": "a1197aabb6d073c367ac3e9846ce12900b05dafa1edb756bf6028687fa5c65f6"
   }
 }

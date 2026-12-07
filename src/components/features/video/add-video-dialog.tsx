@@ -3,28 +3,28 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/design-system/components/ui/button";
+import { Input } from "@/design-system/components/ui/input";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/design-system/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/design-system/components/ui/select";
 import { Plus } from "lucide-react";
 import { addVideoToQueue } from "@/lib/api";
 import { parseVideoReference } from "@/types/video";
 import { RaidInfo } from "@/types/raid";
 import { getRaidName, getRaidStatusText } from "@/hooks/use-raids";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/design-system/components/ui/badge";
 import { useTranslations } from "@/lib/i18n";
 
 interface AddVideoDialogProps {
@@ -116,7 +116,7 @@ export function AddVideoDialog({ raids }: AddVideoDialogProps) {
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button variant="secondary" size="sm">
-          <Plus className="h-4 w-4 mr-2" />
+          <Plus />
           {t("video.add.button")}
         </Button>
       </DialogTrigger>
@@ -124,11 +124,9 @@ export function AddVideoDialog({ raids }: AddVideoDialogProps) {
         <DialogHeader>
           <DialogTitle>{t("video.add.title")}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4">
-          <div>
-            <label className="text-sm font-medium mb-2 block">
-              {t("video.add.raidLabel")}
-            </label>
+        <div className="ba-list">
+          <div className="ba-group">
+            <label className="ba-label">{t("video.add.raidLabel")}</label>
             <Select value={raidId} onValueChange={setRaidId}>
               <SelectTrigger>
                 <SelectValue placeholder={t("video.add.raidPlaceholder")} />
@@ -146,17 +144,15 @@ export function AddVideoDialog({ raids }: AddVideoDialogProps) {
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <label className="text-sm font-medium mb-2 block">
-              {t("video.add.urlLabel")}
-            </label>
+          <div className="ba-group">
+            <label className="ba-label">{t("video.add.urlLabel")}</label>
             <Input
               value={videoInput}
               onChange={(e) => setVideoInput(e.target.value)}
               placeholder={t("video.add.urlPlaceholder")}
             />
           </div>
-          <div className="flex gap-2 justify-end">
+          <div className="ba-row justify-end">
             <Button
               variant="outline"
               onClick={() => setIsOpen(false)}

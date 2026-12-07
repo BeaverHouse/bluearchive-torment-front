@@ -6,7 +6,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/design-system/components/ui/tooltip";
 import { fetchGuestCredit } from "@/lib/ai-search-service";
 import { useTranslations } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -66,11 +66,11 @@ export function PyroxeneBadge({ className }: { className?: string }) {
           {pyroxene.toLocaleString(locale)}
         </button>
       </TooltipTrigger>
-      <TooltipContent className="max-w-64 text-left">
-        <p className="font-semibold">{t("arona.credit.name")}</p>
-        <p className="mt-1">{t("arona.credit.desc")}</p>
+      <TooltipContent className="ba-item max-w-64 text-left">
+        <p>{t("arona.credit.name")}</p>
+        <p>{t("arona.credit.desc")}</p>
         {resetsAt && (
-          <p className="mt-1 text-muted-foreground">
+          <p className="text-muted-foreground">
             {t("arona.credit.resets")} {resetsAt}
           </p>
         )}

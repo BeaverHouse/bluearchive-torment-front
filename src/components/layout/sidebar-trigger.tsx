@@ -1,6 +1,6 @@
 "use client";
 
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarTrigger } from "@/design-system/components/ui/sidebar";
 import { Menu } from "lucide-react";
 
 export function CustomSidebarTrigger() {

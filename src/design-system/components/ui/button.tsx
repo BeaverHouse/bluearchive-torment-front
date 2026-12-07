@@ -1,3 +1,4 @@
+// Generated from design-systems/systems/batorment/platforms/web/components/ui/button.tsx.
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -5,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       // A command is the design system's key; KEY_TONE gives the main and the warning one their tone.
@@ -13,9 +14,7 @@ const buttonVariants = cva(
         default: "ba-key",
         destructive: "ba-key",
         secondary: "ba-key",
-        // A picker's field and the party card's own control stay outlined rectangles.
-        outline:
-          "border bg-card shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input",
+        outline: "ba-key",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
@@ -58,4 +57,28 @@ function Button({
   );
 }
 
-export { Button, buttonVariants };
+/** A command shown by its mark alone. Every one looks the same, and its label names it. */
+function IconButton({
+  label,
+  tone,
+  ...props
+}: Omit<
+  React.ComponentProps<typeof Button>,
+  "size" | "variant" | "aria-label" | "style" | "className"
+> & {
+  label: string;
+  /** One that throws something away is red. */
+  tone?: "danger";
+}) {
+  return (
+    <Button
+      {...props}
+      variant={tone === "danger" ? "destructive" : "outline"}
+      size="icon"
+      aria-label={label}
+      title={label}
+    />
+  );
+}
+
+export { Button, IconButton, buttonVariants };

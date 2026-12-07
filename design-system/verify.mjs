@@ -8,6 +8,11 @@ const manifest = JSON.parse(
   await readFile(resolve(root, "design-system/manifest.json"), "utf8"),
 );
 const failures = [];
+// What one system alone forbids outside its own files, as its system.json lists.
+const systemRules = (manifest.rules ?? []).map(({ pattern, message }) => [
+  new RegExp(pattern),
+  message,
+]);
 
 const iconBypass = {
   web: [
@@ -114,26 +119,31 @@ async function inspect(directory) {
     const lines = content
       .split(/\r?\n/)
       .map((line) => line.replace(/^\s*(\/\/|\/\*|\*).*$/, ""));
-    for (const [index, line] of lines.entries()) {
-      if (
-        /(?:#[\da-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch)\(|Color\(0x[\da-fA-F]+\)|\bColors\.(?!transparent\b)[a-z]\w*|(?:bg|text|border|fill)-(?:gray|slate|zinc|neutral|stone|green|emerald|red|amber|blue|orange|yellow|pink|rose|lime|teal|cyan|sky|indigo|violet|purple)-\d|\bCard\s*\(|--(?:background|foreground|card|popover|primary|selected|muted|field-background|accent)(?:-foreground)?:)/.test(
-          line,
-        )
-      ) {
-        failures.push(
-          `${file}:${index + 1}: use a named design token instead of a literal palette color.`,
-        );
-      }
-      if (
-        /\b(?:box-shadow|BoxShadow\s*\(|shadow-(?:2xs|xs|sm|md|lg|xl|2xl)\b)/i.test(
-          line,
-        ) &&
-        !/var\(--[\w-]+\)|(?:box-shadow:\s*none)/.test(line)
-      ) {
-        failures.push(`${file}:${index + 1}: use a shared shadow token.`);
-      }
-    }
+    for (const [index, line] of lines.entries())
+      inspectLine(`${file}:${index + 1}`, line);
   }
+}
+
+function inspectLine(place, line) {
+  if (
+    /(?:#[\da-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch)\(|Color\(0x[\da-fA-F]+\)|\bColors\.(?!transparent\b)[a-z]\w*|(?:bg|text|border|fill)-(?:gray|slate|zinc|neutral|stone|green|emerald|red|amber|blue|orange|yellow|pink|rose|lime|teal|cyan|sky|indigo|violet|purple)-\d|\bCard\s*\(|--(?:background|foreground|card|popover|primary|selected|muted|field-background|accent)(?:-foreground)?:)/.test(
+      line,
+    )
+  ) {
+    failures.push(
+      `${place}: use a named design token instead of a literal palette color.`,
+    );
+  }
+  if (
+    /\b(?:box-shadow|BoxShadow\s*\(|shadow-(?:2xs|xs|sm|md|lg|xl|2xl)\b)/i.test(
+      line,
+    ) &&
+    !/var\(--[\w-]+\)|(?:box-shadow:\s*none)/.test(line)
+  ) {
+    failures.push(`${place}: use a shared shadow token.`);
+  }
+  for (const [pattern, message] of systemRules)
+    if (pattern.test(line)) failures.push(`${place}: ${message}`);
 }
 for (const directory of manifest.platform === "web"
   ? ["src", "public/design"]

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { CharacterAnalysis, RaidAnalysis } from "@/types/total-analysis";
 import {
   categorizeAssault,
@@ -11,13 +11,18 @@ import {
 import { useRaids } from "@/hooks/use-raids";
 import { useTranslations } from "@/lib/i18n";
 import { getRaidName } from "@/hooks/use-raids";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/design-system/components/ui/card";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/design-system/components/ui/tooltip";
 
 interface UsageHeatmapProps {
   characterData: CharacterAnalysis;
@@ -26,6 +31,9 @@ interface UsageHeatmapProps {
 
 // 가로축: 대결전 속성 4개 + 총력전 + LUNATIC
 const COLUMN_TYPES = ["폭발", "관통", "신비", "진동", "총력전", "LUNATIC"];
+// The shares, in percent, at which the scale steps up, and each step's name.
+const HEAT_BOUNDS = [1, 10, 30, 50, 90];
+const HEAT_LABELS = ["~1%", "1~10%", "10~30%", "30~50%", "50~90%", "90%~"];
 
 export function UsageHeatmap({
   characterData,
@@ -154,54 +162,33 @@ export function UsageHeatmap({
     }
   };
 
-  // 퍼센트 기준으로 색상 결정
-  const getColor = (percent: number, isValid: boolean) => {
-    if (!isValid) return "bg-muted opacity-20";
-    if (percent === 0) return "bg-muted";
-    if (percent < 1) return "bg-green-100 dark:bg-green-950";
-    if (percent < 10) return "bg-green-200 dark:bg-green-900";
-    if (percent < 30) return "bg-green-300 dark:bg-green-700";
-    if (percent < 50) return "bg-green-400 dark:bg-green-600";
-    if (percent < 90) return "bg-green-500 dark:bg-green-500";
-    return "bg-green-700 dark:bg-green-400";
-  };
-
-  const LEGEND_ITEMS = [
-    { label: "~1%", className: "bg-green-100 dark:bg-green-950" },
-    { label: "1~10%", className: "bg-green-200 dark:bg-green-900" },
-    { label: "10~30%", className: "bg-green-300 dark:bg-green-700" },
-    { label: "30~50%", className: "bg-green-400 dark:bg-green-600" },
-    { label: "50~90%", className: "bg-green-500 dark:bg-green-500" },
-    { label: "90%~", className: "bg-green-700 dark:bg-green-400" },
-  ];
+  // The step of the scale a share falls on: none at all, then one step for
+  // each bound it reaches.
+  const heatStep = (percent: number) =>
+    percent === 0
+      ? 0
+      : 1 + HEAT_BOUNDS.filter((bound) => percent >= bound).length;
 
   return (
-    <Card className="max-w-full overflow-hidden">
-      <CardHeader className="pb-1 px-2 sm:px-3">
-        <CardTitle className="text-sm sm:text-base">
-          {t("totalAnalysis.usageHeatmap.title")}
-        </CardTitle>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("totalAnalysis.usageHeatmap.title")}</CardTitle>
       </CardHeader>
-      <CardContent className="px-2 sm:px-3 py-0">
-        <div className="overflow-x-auto pb-2">
-          <div className="min-w-0 sm:min-w-[580px] w-fit mx-auto">
-            <div className="flex mb-2">
-              <div className="w-[45px] sm:w-[90px]" />
+      <CardContent>
+        <div className="overflow-x-auto">
+          <div className="ba-section mx-auto w-fit">
+            {/* One grid, so the column names stand over their cells. */}
+            <div className="ba-item grid-cols-[90px_repeat(6,68px)] items-center">
+              <div />
               {COLUMN_TYPES.map((type) => (
-                <div
-                  key={type}
-                  className="w-[42px] sm:w-[72px] text-center text-[8px] sm:text-xs font-semibold"
-                >
+                <div key={type} className="ba-small text-center">
                   {subtypeDisplayName(type, t)}
                 </div>
               ))}
-            </div>
 
-            {/* Grid Rows */}
-            <div className="flex flex-col gap-0.5">
               {ALL_BOSSES.map((boss) => (
-                <div key={boss} className="flex items-center">
-                  <div className="w-[45px] sm:w-[90px] text-[8px] sm:text-xs font-medium pr-0.5 sm:pr-2 text-right truncate">
+                <Fragment key={boss}>
+                  <div className="ba-small truncate text-right">
                     {bossDisplayName(boss, t)}
                   </div>
                   {COLUMN_TYPES.map((colType) => {
@@ -215,19 +202,17 @@ export function UsageHeatmap({
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <div
-                              className={`w-[38px] sm:w-[68px] h-4 sm:h-7 m-0.5 rounded-sm transition-colors ${getColor(
-                                percent,
-                                isValid,
-                              )} ${
+                              data-heat={isValid ? heatStep(percent) : 0}
+                              className={`ba-heat h-7 transition-colors ${
                                 isValid
                                   ? "hover:ring-2 ring-primary cursor-pointer"
-                                  : "cursor-default"
+                                  : "cursor-default opacity-20"
                               }`}
                             />
                           </TooltipTrigger>
                           {isValid && data && (
                             <TooltipContent>
-                              <p className="font-medium">
+                              <p>
                                 {bossDisplayName(boss, t)}{" "}
                                 {subtypeDisplayName(colType, t)}
                               </p>
@@ -255,7 +240,7 @@ export function UsageHeatmap({
                                 {t("totalAnalysis.usageHeatmap.usageRate")}:{" "}
                                 {percent.toFixed(1)}%
                               </p>
-                              <p className="text-xs text-muted-foreground mt-1">
+                              <p className="ba-dim ba-small">
                                 {data.raidName.replace(
                                   /^(총력전|대결전)\s+/,
                                   "",
@@ -267,21 +252,19 @@ export function UsageHeatmap({
                       </TooltipProvider>
                     );
                   })}
-                </div>
+                </Fragment>
               ))}
             </div>
 
             {/* Legend */}
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-3 pt-3 border-t">
-              <span className="text-[10px] sm:text-[11px] text-muted-foreground">
+            <div className="ba-row ba-row-wrap">
+              <span className="ba-label">
                 {t("totalAnalysis.usageHeatmap.legendLabel")}
               </span>
-              {LEGEND_ITEMS.map((item) => (
-                <div key={item.label} className="flex items-center gap-0.5">
-                  <div className={`w-2.5 h-2.5 rounded-sm ${item.className}`} />
-                  <span className="text-[9px] sm:text-[10px]">
-                    {item.label}
-                  </span>
+              {HEAT_LABELS.map((label, index) => (
+                <div key={label} className="ba-item flex items-center">
+                  <div className="ba-heat size-2.5" data-heat={index + 1} />
+                  <span className="ba-small">{label}</span>
                 </div>
               ))}
             </div>

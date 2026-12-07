@@ -1,3 +1,4 @@
+// Generated from design-systems/systems/batorment/platforms/web/components/ui/custom/hybrid-tooltip.tsx.
 "use client";
 
 import {
@@ -11,12 +12,12 @@ import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from "@/components/ui/tooltip";
+} from "@/design-system/components/ui/tooltip";
 import {
   Popover,
   PopoverTrigger,
   PopoverContent,
-} from "@/components/ui/popover";
+} from "@/design-system/components/ui/popover";
 import {
   TooltipContentProps,
   TooltipProps,
@@ -53,7 +54,7 @@ export const HybridTooltip = (props: TooltipProps & PopoverProps) => {
 };
 
 export const HybridTooltipTrigger = (
-  props: TooltipTriggerProps & PopoverTriggerProps
+  props: TooltipTriggerProps & PopoverTriggerProps,
 ) => {
   const isTouch = useTouch();
 
@@ -65,7 +66,7 @@ export const HybridTooltipTrigger = (
 };
 
 export const HybridTooltipContent = (
-  props: TooltipContentProps & PopoverContentProps
+  props: TooltipContentProps & PopoverContentProps,
 ) => {
   const isTouch = useTouch();
   const { className, ...rest } = props;
@@ -73,9 +74,7 @@ export const HybridTooltipContent = (
   if (isTouch) {
     return (
       <PopoverContent
-        className={`w-fit px-3 py-1.5 text-xs ${
-          className || ""
-        }`}
+        className={`w-fit px-3 py-1.5 ba-small ${className || ""}`}
         {...rest}
       />
     );

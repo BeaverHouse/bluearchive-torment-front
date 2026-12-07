@@ -73,11 +73,9 @@ export function AronaNoteCard({
           className="shrink-0 rounded-full"
         />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm">{t("wiki.note.title")}</span>
+          <span className="block">{t("wiki.note.title")}</span>
           {subtitle && (
-            <span className="block truncate font-sans text-xs text-muted-foreground">
-              {subtitle}
-            </span>
+            <span className="ba-small ba-dim block truncate">{subtitle}</span>
           )}
         </span>
         <ChevronDown
@@ -89,25 +87,24 @@ export function AronaNoteCard({
       </button>
 
       {open && (
-        <div className="space-y-4 p-4">
-          <div className="text-sm leading-relaxed">{children}</div>
-          <div className="flex flex-wrap gap-2 px-1">
+        <div className="ba-body ba-stack">
+          {children}
+          <div className="ba-row ba-row-wrap">
             {links.map((l) => {
               const Icon = l.icon;
-              const cls = "ba-key text-sm";
               return l.external ? (
                 <a
                   key={l.href}
                   href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={cls}
+                  className="ba-key"
                 >
                   <Icon className="h-4 w-4" />
                   {l.label}
                 </a>
               ) : (
-                <Link key={l.href} href={l.href} className={cls}>
+                <Link key={l.href} href={l.href} className="ba-key">
                   <Icon className="h-4 w-4" />
                   {l.label}
                 </Link>

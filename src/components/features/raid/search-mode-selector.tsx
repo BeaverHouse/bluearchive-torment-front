@@ -1,7 +1,11 @@
 "use client";
 
 import React from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/design-system/components/ui/tabs";
 import useSearchModeStore, {
   type SearchMode,
 } from "@/store/useSearchModeStore";
@@ -34,7 +38,7 @@ export default function SearchModeSelector() {
         setMode(next);
         trackEvent("party_search_mode", { mode: next });
       }}
-      className="mb-4 w-full"
+      className="w-full"
     >
       <TabsList
         aria-label={t("party.help.mode.title")}

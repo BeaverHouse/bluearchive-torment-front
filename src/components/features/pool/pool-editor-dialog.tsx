@@ -7,10 +7,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from "@/design-system/components/ui/dialog";
+import { Input } from "@/design-system/components/ui/input";
+import { Badge } from "@/design-system/components/ui/badge";
+import { IconButton } from "@/design-system/components/ui/button";
 import { Download } from "lucide-react";
 import useStudentPoolStore from "@/store/useStudentPoolStore";
 import PoolToolbar from "./pool-toolbar";
@@ -40,7 +40,7 @@ export default function PoolEditorDialog({
 
   const ownedCount = useMemo(
     () => Object.keys(pool.students).length,
-    [pool.students]
+    [pool.students],
   );
 
   const handleOpenChange = (next: boolean) => {
@@ -61,18 +61,18 @@ export default function PoolEditorDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col p-0 gap-0">
-        <DialogHeader className="px-6 pt-6 pb-3">
-          <DialogTitle className="flex items-center gap-2">
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="ba-row">
             {t("pool.title")}
-            <Badge variant="secondary">{t("pool.editor.ownedBadge").replace("{n}", String(ownedCount))}</Badge>
+            <Badge variant="secondary">
+              {t("pool.editor.ownedBadge").replace("{n}", String(ownedCount))}
+            </Badge>
           </DialogTitle>
-          <DialogDescription>
-            {t("pool.editor.description")}
-          </DialogDescription>
+          <DialogDescription>{t("pool.editor.description")}</DialogDescription>
         </DialogHeader>
 
-        <div className="px-6 pb-3 flex flex-col sm:flex-row gap-2 sm:items-center">
+        <div className="ba-group sm:flex sm:items-center">
           <Input
             type="text"
             placeholder={t("common.studentSearchPlaceholder")}
@@ -80,22 +80,17 @@ export default function PoolEditorDialog({
             onChange={(event) => setSearchQuery(event.target.value)}
             className="sm:flex-1"
           />
-          <div className="flex gap-1 items-center justify-end sm:justify-start">
+          <div className="ba-row justify-end sm:justify-start">
             <PresetPopover mode="pool" pool={pool} onLoadPool={setAll}>
-              <Button
-                variant="secondary"
-                size="icon"
-                className="h-8 w-8"
-                title={t("pool.editor.presetTooltip")}
-              >
-                <Download className="h-4 w-4" />
-              </Button>
+              <IconButton label={t("pool.editor.presetTooltip")}>
+                <Download />
+              </IconButton>
             </PresetPopover>
             <PoolToolbar ownedCount={ownedCount} />
           </div>
         </div>
 
-        <div className="overflow-y-auto px-6 pb-6 flex-1">
+        <div className="overflow-y-auto flex-1">
           <PoolStudentGrid
             searchQuery={searchQuery}
             highUsageStudentIds={highUsageStudentIds}
