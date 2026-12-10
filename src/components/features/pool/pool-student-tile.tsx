@@ -34,7 +34,7 @@ function PoolStudentTileInner({
 
   return (
     <div
-      className={`relative flex flex-col items-center rounded p-2 border transition-colors ${
+      className={`ba-box ba-item relative justify-items-center rounded border transition-colors ${
         owned
           ? "border-primary bg-primary/5"
           : "border-transparent hover:border-muted-foreground/30 cursor-pointer"
@@ -48,7 +48,11 @@ function PoolStudentTileInner({
           onToggle();
         }
       }}
-      aria-label={owned ? `${name} (${t("pool.tile.owned")})` : `${name} (${t("pool.tile.missing")})`}
+      aria-label={
+        owned
+          ? `${name} (${t("pool.tile.owned")})`
+          : `${name} (${t("pool.tile.missing")})`
+      }
     >
       {owned && (
         <button
@@ -57,7 +61,7 @@ function PoolStudentTileInner({
             event.stopPropagation();
             onRemove();
           }}
-          className="absolute top-1 right-1 rounded-full bg-background p-0.5 hover:bg-destructive hover:text-destructive-foreground transition-colors"
+          className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-background hover:bg-destructive hover:text-destructive-foreground transition-colors"
           aria-label={t("pool.tile.remove").replace("{name}", name)}
         >
           <X className="w-3 h-3" />
@@ -70,12 +74,12 @@ function PoolStudentTileInner({
         alt={name}
         width={56}
         height={56}
-        className={`object-cover rounded mb-1 ${owned ? "" : "grayscale opacity-60"}`}
+        className={`object-cover rounded ${owned ? "" : "grayscale opacity-60"}`}
         draggable={false}
         loading="lazy"
         unoptimized
       />
-      <div className="text-xs text-center w-full truncate" title={name}>
+      <div className="ba-small text-center w-full truncate" title={name}>
         {name}
       </div>
       {owned ? (

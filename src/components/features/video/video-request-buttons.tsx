@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Youtube } from "@/components/ui/brand-icons";
+import { Button } from "@/design-system/components/ui/button";
+import { Youtube } from "@/design-system/components/ui/brand-icons";
 import { useRaids } from "@/hooks/use-raids";
 import { useTranslations } from "@/lib/i18n";
 import { generateSearchKeyword } from "@/utils/raid";
@@ -17,13 +17,9 @@ export function VideoRequestButtons({ raidId }: { raidId?: string }) {
   const { t } = useTranslations();
   const raid = raids.find((r) => r.id === raidId);
   return (
-    <div className="ml-auto flex gap-2">
+    <div className="ba-row ml-auto">
       {raid && (
-        <Button
-          asChild
-          size="sm"
-          className="gap-1.5 bg-red-500 hover:bg-red-600"
-        >
+        <Button asChild size="sm" variant="secondary">
           <a
             href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
               generateSearchKeyword(raid.name_ko ?? raid.name, ""),
@@ -32,8 +28,8 @@ export function VideoRequestButtons({ raidId }: { raidId?: string }) {
             rel="noopener noreferrer"
             title={t("videoAnalysis.youtubeSearchTitle")}
           >
-            <Youtube className="h-4 w-4" />
-            <span className="text-xs">YouTube</span>
+            <Youtube className="text-destructive" />
+            YouTube
           </a>
         </Button>
       )}

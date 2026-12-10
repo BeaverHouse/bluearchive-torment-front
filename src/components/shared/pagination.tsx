@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/design-system/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/design-system/components/ui/select";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "@/lib/i18n";
 
@@ -94,17 +94,15 @@ export function Pagination({
   };
 
   return (
-    <div className="flex items-center justify-center gap-4">
-      <Button
-        variant="outline"
-        size="sm"
+    <div className="ba-list flex items-center justify-center">
+      <IconButton
+        label={t("ui.pagination.prev")}
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
         disabled={currentPage === 1}
-        className="h-8 w-8 p-0 rounded-full"
       >
-        <ChevronLeft className="h-4 w-4" />
-      </Button>
-      <div className="flex items-center gap-2">
+        <ChevronLeft />
+      </IconButton>
+      <div className="ba-row">
         <input
           type="text"
           value={pageInputValue}
@@ -113,19 +111,17 @@ export function Pagination({
           onBlur={handlePageInputBlur}
           onKeyDown={handlePageInputKeyDown}
           placeholder={t("ui.pagination.page").split(" / ")[0]}
-          className="w-16 px-2 py-1 text-sm border rounded text-center"
+          className="ba-field w-16 text-center"
         />
-        <span className="text-sm">/ {totalPages}</span>
+        <span>/ {totalPages}</span>
       </div>
-      <Button
-        variant="outline"
-        size="sm"
+      <IconButton
+        label={t("ui.pagination.next")}
         onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
         disabled={currentPage >= totalPages}
-        className="h-8 w-8 p-0 rounded-full"
       >
-        <ChevronRight className="h-4 w-4" />
-      </Button>
+        <ChevronRight />
+      </IconButton>
       {pageSizeOptions.length > 1 && (
         <Select
           value={pageSize.toString()}

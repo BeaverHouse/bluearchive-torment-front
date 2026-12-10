@@ -10,12 +10,12 @@ export function EmptyState() {
   const { t } = useTranslations();
   return (
     <AronaMessage>
-      <p className="font-semibold">{t("arona.empty.greeting")}</p>
-      <ul className="mt-2 space-y-1.5">
+      <p>{t("arona.empty.greeting")}</p>
+      <ul className="ba-item">
         {TOPICS.map((topic) => (
           <li key={topic}>
             <strong>{t(`arona.empty.${topic}.label`)}</strong>
-            <span className="block text-xs text-white/75">
+            <span className="ba-small block text-white/75">
               {t(`arona.empty.${topic}.desc`)}
             </span>
           </li>

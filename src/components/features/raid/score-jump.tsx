@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { Crosshair } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/design-system/components/ui/button";
+import { Input } from "@/design-system/components/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/design-system/components/ui/popover";
 import { useTranslations } from "@/lib/i18n";
 
 /** Turns the party list to the page that holds the score typed in. */
@@ -28,14 +28,14 @@ export function ScoreJump({ onJump }: { onJump: (score: number) => void }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="secondary" size="sm" className="h-8 w-full gap-1.5">
-          <Crosshair className="h-4 w-4" />
+        <Button variant="secondary" size="sm" className="w-full">
+          <Crosshair />
           <span>{t("party.filter.scoreMove")}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64" align="end">
-        <div className="space-y-3">
-          <p className="text-sm font-medium">{t("party.filter.scoreMove")}</p>
+        <div className="ba-group">
+          <p>{t("party.filter.scoreMove")}</p>
           <Input
             type="number"
             placeholder={t("common.score")}

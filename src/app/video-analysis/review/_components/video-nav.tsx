@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/design-system/components/ui/button";
+import { Input } from "@/design-system/components/ui/input";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/design-system/components/ui/tabs";
 import { getVideoList } from "@/lib/api";
 import { useTranslations } from "@/lib/i18n";
 import { ReviewProposal, VideoListItem } from "@/types/video";
@@ -44,17 +49,14 @@ function Row({
         type="button"
         onClick={onClick}
         aria-current={current}
-        className={`flex w-full items-center gap-1.5 truncate rounded px-2 py-1 text-left text-sm ${
-          current ? "bg-primary text-primary-foreground" : "hover:bg-muted"
-        } ${unverified ? "font-semibold" : "text-muted-foreground"}`}
+        className={`ba-option w-full truncate rounded text-left ${
+          current ? "bg-primary text-primary-foreground" : ""
+        } ${unverified ? "" : "ba-dim"}`}
       >
         {unverified && (
-          <span
-            aria-hidden
-            className="h-2 w-2 shrink-0 rounded-full bg-amber-500"
-          />
+          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-mark" />
         )}
-        <span className="shrink-0 text-xs opacity-70">{raidId}</span>
+        <span className="ba-small shrink-0 opacity-70">{raidId}</span>
         <span className="truncate">{title}</span>
       </button>
     </li>
@@ -76,23 +78,19 @@ function PendingList({
   const { t } = useTranslations();
   const shown = pending.filter((p) => matches(query, p.title, p.video_id));
   if (shown.length === 0)
-    return (
-      <p className="px-2 text-sm text-muted-foreground">
-        {t("videoAnalysis.review.empty")}
-      </p>
-    );
+    return <p className="ba-dim">{t("videoAnalysis.review.empty")}</p>;
   return (
-    <div className="space-y-4">
+    <div className="ba-list">
       {DECISIONS.map((decision) => {
         const group = shown.filter((p) => p.decision === decision);
         if (group.length === 0) return null;
         return (
-          <section key={decision}>
-            <h2 className="mb-1 px-2 text-sm font-semibold">
+          <section key={decision} className="ba-group">
+            <h2>
               {t(`videoAnalysis.review.decision.${decision}`)}{" "}
-              <span className="text-muted-foreground">{group.length}</span>
+              <span className="ba-dim">{group.length}</span>
             </h2>
-            <ul className="space-y-0.5">
+            <ul>
               {group.map((p) => (
                 <Row
                   key={p.video_id}
@@ -136,8 +134,8 @@ function AllList({
     });
   }, [page]);
   return (
-    <div className="space-y-2">
-      <ul className="space-y-0.5">
+    <div className="ba-group">
+      <ul>
         {videos
           .filter((v) => matches(query, v.title, v.video_id))
           .map((v) => (
@@ -179,7 +177,7 @@ export function VideoNav({
   const { t } = useTranslations();
   const [query, setQuery] = useState("");
   return (
-    <nav className="space-y-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+    <nav className="ba-list lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
       <Input
         value={query}
         onChange={(e) => setQuery(e.target.value)}

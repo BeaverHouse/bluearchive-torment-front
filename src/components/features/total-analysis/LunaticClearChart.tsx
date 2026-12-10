@@ -13,7 +13,12 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/design-system/components/ui/card";
 import { useTranslations } from "@/lib/i18n";
 import { bossDisplayName } from "@/utils/total-analysis";
 
@@ -32,7 +37,9 @@ export function LunaticClearChart({ data }: LunaticClearChartProps) {
         const { boss } = categorizeAssault(raids, raid.raidId);
         // S82 형식으로 시즌 번호 추출 (-0 같은 서브넘버 제거)
         const seasonNum = raid.raidId.replace("S", "").split("-")[0];
-        const displayName = boss ? `S${seasonNum} ${bossDisplayName(boss, t)}` : raid.raidId;
+        const displayName = boss
+          ? `S${seasonNum} ${bossDisplayName(boss, t)}`
+          : raid.raidId;
         return {
           name: displayName,
           count: raid.lunaticClearCount,
@@ -42,70 +49,59 @@ export function LunaticClearChart({ data }: LunaticClearChartProps) {
   }, [data, raids, t]);
 
   return (
-    <Card className="max-w-full overflow-hidden">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-sm sm:text-base">{t("totalAnalysis.lunaticChart.title")}</CardTitle>
+        <CardTitle>{t("totalAnalysis.lunaticChart.title")}</CardTitle>
       </CardHeader>
-      <CardContent className="h-[250px] sm:h-[400px] max-w-full overflow-hidden">
+      <CardContent className="ba-chart h-[250px] sm:h-[400px]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={chartData}
-            margin={{
-              top: 10,
-              right: 10,
-              left: 0,
-              bottom: 5,
-            }}
-            className="sm:!mr-[30px] sm:!ml-[20px]"
+            margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
           >
             <defs>
               <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
                 <stop
                   offset="5%"
-                  stopColor="hsl(var(--primary))"
+                  stopColor="var(--primary)"
                   stopOpacity={0.4}
                 />
                 <stop
                   offset="95%"
-                  stopColor="hsl(var(--primary))"
+                  stopColor="var(--primary)"
                   stopOpacity={0.05}
                 />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <CartesianGrid vertical={false} />
             <XAxis
               dataKey="name"
-              tick={{ fontSize: 9 }}
               interval={0}
               angle={-45}
               textAnchor="end"
               height={90}
-              className="sm:text-[11px]"
             />
-            <YAxis tick={{ fontSize: 12 }} />
+            <YAxis />
             <Tooltip
               contentStyle={{
-                backgroundColor: "hsl(var(--popover))",
-                borderColor: "hsl(var(--border))",
-                color: "hsl(var(--popover-foreground))",
-                borderRadius: "8px",
+                backgroundColor: "var(--popover)",
+                border: 0,
+                borderRadius: "var(--radius-tile)",
+                boxShadow: "var(--popup-shadow)",
+                color: "var(--foreground)",
               }}
-              itemStyle={{ color: "hsl(var(--primary))" }}
-              labelStyle={{ fontWeight: 600 }}
-              cursor={{
-                stroke: "hsl(var(--muted-foreground))",
-                strokeWidth: 1,
-              }}
+              itemStyle={{ color: "var(--primary)" }}
+              cursor={{ stroke: "var(--key-edge)", strokeWidth: 1 }}
             />
             <Area
-              type="monotone"
+              type="linear"
               dataKey="count"
-              stroke="hsl(var(--primary))"
+              stroke="var(--primary)"
               strokeWidth={2}
               fill="url(#colorCount)"
               name={t("totalAnalysis.lunaticChart.areaName")}
-              dot={{ fill: "hsl(var(--primary))", r: 3, strokeWidth: 0 }}
-              activeDot={{ r: 5, fill: "hsl(var(--primary))" }}
+              dot={{ fill: "var(--card)", stroke: "var(--primary)", r: 3 }}
+              activeDot={{ r: 5, fill: "var(--accent)", stroke: "var(--slab)" }}
             />
           </AreaChart>
         </ResponsiveContainer>

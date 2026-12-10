@@ -5,23 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import useBAStore from "@/store/useBAStore";
-import { Button } from "@/components/ui/button";
-import {
-  Users,
-  Target,
-  TrendingUp,
-  Search,
-  Copy,
-  Check,
-  ChevronRight,
-  ChevronDown,
-  Star,
-  Award,
-} from "lucide-react";
-import { Youtube } from "@/components/ui/brand-icons";
-import { VideoIcon } from "@radix-ui/react-icons";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/design-system/components/ui/button";
+import { Copy, Check } from "lucide-react";
+import { Youtube } from "@/design-system/components/ui/brand-icons";
 import {
   CharTableType,
   EssentialCharacter,
@@ -31,7 +17,7 @@ import {
 } from "@/types/raid";
 import PartyCard from "../party-card";
 import Loading from "@/components/common/loading";
-import CardWrapper from "@/components/common/card-wrapper";
+import { Section } from "@/design-system/components/common/Section";
 import { CharacterUsageTable } from "../character-usage-table";
 import { PlatinumStats } from "../platinum-cuts";
 import { CharacterAvatar } from "@/components/common/character-image";
@@ -48,6 +34,7 @@ import { useSectionView } from "@/hooks/use-section-view";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
 import { ContextHelp } from "@/components/common/context-help";
+import { shareWeight, type Weight } from "@/utils/weight";
 
 /* ------------------------------------------------------------------ */
 /*  Types & helpers                                                    */
@@ -70,6 +57,19 @@ const SECTION_LABELS: Record<SectionId, string> = {
   character_details: "party.summary.charDetails",
 };
 
+// Where a section stands in the two columns of a wide window: the key
+// characters over the party ratio, beside the top parties, so neither column
+// ends far above the other.
+const SECTION_PLACE: Partial<Record<SectionId, string>> = {
+  platinum_stats: "lg:col-span-2",
+  key_characters: "lg:col-start-1",
+  top_5_party: "lg:col-start-2 lg:row-span-2",
+  party_composition: "lg:col-start-1",
+};
+
+// The sections that open in place stand under the columns, one line apart.
+const FOLDED: SectionId[] = ["special_clears", "character_details"];
+
 function SummarySection({
   section,
   children,
@@ -79,7 +79,11 @@ function SummarySection({
 }) {
   const ref = useSectionView("summary_section_view", section);
   return (
-    <div id={section} className="scroll-mt-28" ref={ref}>
+    <div
+      id={section}
+      className={`ba-section ${SECTION_PLACE[section] ?? ""}`}
+      ref={ref}
+    >
       {children}
     </div>
   );
@@ -90,41 +94,19 @@ function SummarySection({
 /* ------------------------------------------------------------------ */
 
 function CollapsibleCard({
-  icon,
   title,
   children,
-  defaultOpen = false,
 }: {
-  icon?: React.ReactNode;
   title: string;
   children: React.ReactNode;
-  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
   return (
-    <Card className="mx-0 my-2 gap-3">
-      <CardHeader className="px-3 sm:px-6">
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          className="flex w-full items-center justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-        >
-          <CardTitle className="flex items-center gap-2">
-            {icon}
-            {title}
-          </CardTitle>
-          <ChevronDown
-            className={`h-4 w-4 text-muted-foreground transition-transform ${
-              open ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-      </CardHeader>
-      {open && (
-        <CardContent className="px-3 py-1 sm:px-6">{children}</CardContent>
-      )}
-    </Card>
+    <details className="ba-fold">
+      <summary>
+        <b>{title}</b>
+      </summary>
+      <div>{children}</div>
+    </details>
   );
 }
 
@@ -140,7 +122,7 @@ function SummaryNav({
   t: (k: string) => string;
 }) {
   const [active, setActive] = useState<SectionId>(sections[0]);
-  const navRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const btnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   useEffect(() => {
@@ -180,47 +162,37 @@ function SummaryNav({
   }, [active]);
 
   return (
-    <nav className="sticky top-14 z-30 -mx-4 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b">
-      <div className="max-w-[800px] mx-auto px-4">
-        <div
-          ref={navRef}
-          className="flex gap-1.5 overflow-x-auto py-2"
-          style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
+    <nav ref={navRef}>
+      {sections.map((id) => (
+        <button
+          key={id}
+          ref={(el) => {
+            if (el) btnRefs.current.set(id, el);
+          }}
+          onClick={() =>
+            document
+              .getElementById(id)
+              ?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+          className={`ba-tag cursor-pointer ${
+            id === active ? "bg-slab text-mark" : ""
+          }`}
         >
-          {sections.map((id) => (
-            <button
-              key={id}
-              ref={(el) => {
-                if (el) btnRefs.current.set(id, el);
-              }}
-              onClick={() =>
-                document
-                  .getElementById(id)
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
-              className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                id === active
-                  ? "bg-sky-500 text-white"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
-              }`}
-            >
-              {t(SECTION_LABELS[id])}
-            </button>
-          ))}
-          <ContextHelp
-            label={t("common.contextHelp")}
-            title={t("party.help.summary.title")}
-            items={[
-              t("party.help.summary.sample"),
-              t("party.help.summary.essential"),
-              t("party.help.summary.impact"),
-              t("party.help.summary.partyCount"),
-              t("party.help.summary.top5"),
-            ]}
-            align="start"
-          />
-        </div>
-      </div>
+          {t(SECTION_LABELS[id])}
+        </button>
+      ))}
+      <ContextHelp
+        label={t("common.contextHelp")}
+        title={t("party.help.summary.title")}
+        items={[
+          t("party.help.summary.sample"),
+          t("party.help.summary.essential"),
+          t("party.help.summary.impact"),
+          t("party.help.summary.partyCount"),
+          t("party.help.summary.top5"),
+        ]}
+        align="start"
+      />
     </nav>
   );
 }
@@ -251,49 +223,31 @@ function SearchKeywordCard({ keyword }: { keyword: string }) {
   };
 
   return (
-    <div className="mb-4 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-      <div className="flex items-center gap-2 mb-2">
-        <Search className="h-4 w-4 text-sky-500" />
-        <span className="text-sm font-medium">{t("party.summary.search")}</span>
-      </div>
-      <code
-        className="block w-full rounded bg-muted px-2 py-1.5 text-sm truncate mb-2"
-        title={keyword}
+    <>
+      <span className="ba-label">{t("party.summary.search")}</span>
+      <input
+        readOnly
+        value={keyword}
+        aria-label={t("party.summary.search")}
+        onFocus={(event) => event.target.select()}
+        className="ba-field min-w-[calc(100%-3.5rem)] flex-1 truncate sm:min-w-48"
+      />
+      <Button
+        type="button"
+        size="sm"
+        variant="secondary"
+        onClick={handleCopyKeyword}
       >
-        {keyword}
-      </code>
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={handleCopyKeyword}
-          className="flex-1 gap-1"
-        >
-          {copied ? (
-            <Check className="h-4 w-4" />
-          ) : (
-            <Copy className="h-4 w-4" />
-          )}
-          <span>{copied ? t("common.copied") : t("common.copy")}</span>
-        </Button>
-        <a
-          href={youtubeSearchUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1"
-        >
-          <Button
-            type="button"
-            size="sm"
-            className="w-full gap-1 border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/45 dark:text-rose-200 dark:hover:bg-rose-950/70"
-          >
-            <Youtube className="h-4 w-4" />
-            <span>YouTube</span>
-          </Button>
+        {copied ? <Check /> : <Copy />}
+        {copied ? t("common.copied") : t("common.copy")}
+      </Button>
+      <Button asChild size="sm" variant="secondary">
+        <a href={youtubeSearchUrl} target="_blank" rel="noopener noreferrer">
+          <Youtube className="text-destructive" />
+          YouTube
         </a>
-      </div>
-    </div>
+      </Button>
+    </>
   );
 }
 
@@ -302,24 +256,9 @@ function VideoLinkButton() {
   const { t } = useTranslations();
   const { setPartyTab } = useBAStore();
   return (
-    <button
-      type="button"
-      onClick={() => setPartyTab("search")}
-      className="group w-full rounded-lg border-2 border-sky-500 bg-sky-500/5 hover:bg-sky-500/10 transition-colors p-4 text-left flex items-center gap-3"
-    >
-      <div className="rounded-full bg-sky-500 p-2 shrink-0">
-        <VideoIcon className="h-5 w-5 text-white" />
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="text-base font-semibold text-sky-700 dark:text-sky-300">
-          {t("party.summary.videoLink")}
-        </div>
-        <div className="text-xs text-muted-foreground mt-0.5">
-          {t("party.summary.videoLinkDesc")}
-        </div>
-      </div>
-      <ChevronRight className="h-5 w-5 text-sky-500 shrink-0 group-hover:translate-x-1 transition-transform" />
-    </button>
+    <Button type="button" size="sm" onClick={() => setPartyTab("search")}>
+      {t("party.summary.videoLink")}
+    </Button>
   );
 }
 
@@ -334,23 +273,54 @@ function PlatinumSection({
   tormentClearCount: number;
   lunaticClearCount: number;
 }) {
+  const { t } = useTranslations();
   const isTormentLevel = level === "T" || level === "I";
   return (
-    <PlatinumStats
-      clearCount={data.clearCount || 0}
-      clearPercent={clearPercent(
-        isTormentLevel ? tormentClearCount : lunaticClearCount,
-      )}
-      platinumCuts={data.platinumCuts || []}
-      partPlatinumCuts={data.partPlatinumCuts}
-      lunaticClearPercent={
-        isTormentLevel && lunaticClearCount > 0
-          ? clearPercent(lunaticClearCount)
-          : undefined
-      }
-    />
+    <Section title={t("party.summary.platinum")}>
+      <PlatinumStats
+        clearCount={data.clearCount || 0}
+        clearPercent={clearPercent(
+          isTormentLevel ? tormentClearCount : lunaticClearCount,
+        )}
+        platinumCuts={data.platinumCuts || []}
+        partPlatinumCuts={data.partPlatinumCuts}
+        lunaticClearPercent={
+          isTormentLevel && lunaticClearCount > 0
+            ? clearPercent(lunaticClearCount)
+            : undefined
+        }
+      />
+    </Section>
   );
 }
+
+// A key student as the game lists one: the portrait, the name, then its figure.
+function KeyStudent({
+  studentId,
+  name,
+  weight,
+  children,
+}: {
+  studentId: number | string;
+  name: string;
+  weight: Weight;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="ba-portrait justify-items-start text-left">
+      <Link href={`/students/${studentId}`}>
+        <CharacterAvatar studentId={studentId} name={name} />
+      </Link>
+      {name}
+      <span data-weight={weight}>{children}</span>
+    </div>
+  );
+}
+
+// The three kinds of key student share one grid, so their portraits stand in
+// the same columns; a column is wide enough for the longest figure.
+const KEY_STUDENTS =
+  "ba-portraits grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]";
 
 function EssentialGrid({
   characters,
@@ -360,25 +330,16 @@ function EssentialGrid({
   studentsMap: StudentsMap;
 }) {
   return (
-    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+    <div className={KEY_STUDENTS}>
       {characters.map((char) => (
-        <div
+        <KeyStudent
           key={char.studentId}
-          className="flex flex-col items-center gap-1 p-1"
+          studentId={char.studentId}
+          name={getCharacterName(char.studentId, studentsMap)}
+          weight={shareWeight(char.ratio * 100)}
         >
-          <Link href={`/students/${char.studentId}`}>
-            <CharacterAvatar
-              studentId={char.studentId}
-              name={getCharacterName(char.studentId, studentsMap)}
-            />
-          </Link>
-          <span className="text-xs font-medium truncate w-full text-center">
-            {getCharacterName(char.studentId, studentsMap)}
-          </span>
-          <span className="text-xs font-bold text-sky-600 dark:text-sky-400">
-            {(char.ratio * 100).toFixed(1)}%
-          </span>
-        </div>
+          {(char.ratio * 100).toFixed(1)}%
+        </KeyStudent>
       ))}
     </div>
   );
@@ -393,54 +354,27 @@ function HighImpactList({
 }) {
   const { t } = useTranslations();
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <div className={KEY_STUDENTS}>
       {characters.map((char) => (
-        <div
+        <KeyStudent
           key={char.studentId}
-          className="flex items-center gap-3 p-2 rounded-lg"
+          studentId={char.studentId}
+          name={getCharacterName(char.studentId, studentsMap)}
+          weight="high"
         >
-          <Link href={`/students/${char.studentId}`}>
-            <CharacterAvatar
-              studentId={char.studentId}
-              name={getCharacterName(char.studentId, studentsMap)}
-            />
-          </Link>
-          <div className="flex-1 min-w-0">
-            <div className="font-bold text-sm truncate">
-              {getCharacterName(char.studentId, studentsMap)}
-            </div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              {t("party.summary.highImpact.best").replace(
-                "{n}",
-                String(char.topRank),
-              )}
-              {" / "}
-              {t("party.summary.highImpact.without").replace(
-                "{n}",
-                char.withoutBestRank === 0
-                  ? "20000+"
-                  : String(char.withoutBestRank),
-              )}
-            </div>
-          </div>
-        </div>
+          {t("party.summary.highImpact.best").replace(
+            "{n}",
+            String(char.topRank),
+          )}
+          <br />
+          {t("party.summary.highImpact.without").replace(
+            "{n}",
+            char.withoutBestRank === 0
+              ? "20000+"
+              : String(char.withoutBestRank),
+          )}
+        </KeyStudent>
       ))}
-    </div>
-  );
-}
-
-function CharRow({ char }: { char: CharTableType }) {
-  return (
-    <div className="flex items-center gap-3 p-2 rounded-lg">
-      <Link href={`/students/${char.studentId}`}>
-        <CharacterAvatar studentId={char.studentId} name={char.name} />
-      </Link>
-      <div className="flex-1 min-w-0">
-        <div className="font-bold text-sm truncate">{char.name}</div>
-        <div className="text-sm font-bold text-sky-600 dark:text-sky-400">
-          {char.percent.toFixed(1)}%
-        </div>
-      </div>
     </div>
   );
 }
@@ -449,39 +383,34 @@ function AssistsList({ assists }: { assists: CharTableType[] }) {
   const { t } = useTranslations();
   const [showAll, setShowAll] = useState(false);
   return (
-    <div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {assists.slice(0, 3).map((char) => (
-          <CharRow key={char.studentId} char={char} />
+    <>
+      <div className={KEY_STUDENTS}>
+        {(showAll ? assists : assists.slice(0, 3)).map((char) => (
+          <KeyStudent
+            key={char.studentId}
+            studentId={char.studentId}
+            name={char.name}
+            weight={shareWeight(char.percent)}
+          >
+            {char.percent.toFixed(1)}%
+          </KeyStudent>
         ))}
       </div>
       {assists.length > 3 && (
-        <>
-          <button
-            type="button"
-            onClick={() => setShowAll(!showAll)}
-            className="flex items-center gap-1 text-xs text-sky-600 dark:text-sky-400 mt-3 hover:underline"
-          >
-            <ChevronDown
-              className={`h-3 w-3 transition-transform ${showAll ? "rotate-180" : ""}`}
-            />
-            {showAll
-              ? t("party.summary.showLess")
-              : t("party.summary.showMore").replace(
-                  "{n}",
-                  String(assists.length - 3),
-                )}
-          </button>
-          {showAll && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2">
-              {assists.slice(3).map((char) => (
-                <CharRow key={char.studentId} char={char} />
-              ))}
-            </div>
-          )}
-        </>
+        <button
+          type="button"
+          onClick={() => setShowAll(!showAll)}
+          className="ba-link ba-small justify-self-start"
+        >
+          {showAll
+            ? t("party.summary.showLess")
+            : t("party.summary.showMore").replace(
+                "{n}",
+                String(assists.length - 3),
+              )}
+        </button>
       )}
-    </div>
+    </>
   );
 }
 
@@ -534,44 +463,25 @@ function KeyCharacters({
     });
   }
 
-  // One panel shows alone; more become tabs, each with its description.
+  // One panel shows alone; more show together, each under its name and description.
   const body =
     panels.length === 1 ? (
       panels[0].content
     ) : (
-      <Tabs defaultValue={panels[0].value} className="w-full">
-        <TabsList
-          className={`grid w-full ${panels.length === 3 ? "grid-cols-3" : "grid-cols-2"} mb-3`}
-        >
-          {panels.map((panel) => (
-            <TabsTrigger
-              key={panel.value}
-              value={panel.value}
-              className="text-xs sm:text-sm"
-            >
-              {panel.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <div className="ba-list">
         {panels.map((panel) => (
-          <TabsContent key={panel.value} value={panel.value}>
-            <p className="text-xs text-muted-foreground mb-3">
+          <div key={panel.value} className="ba-group">
+            <h3 className="ba-label">
+              <span className="text-foreground">{panel.label}</span>{" "}
               {t(panel.descKey)}
-            </p>
+            </h3>
             {panel.content}
-          </TabsContent>
+          </div>
         ))}
-      </Tabs>
+      </div>
     );
 
-  return (
-    <CardWrapper
-      icon={<Star className="h-5 w-5 text-sky-500" />}
-      title={t("party.summary.keyChars")}
-    >
-      {body}
-    </CardWrapper>
-  );
+  return <Section title={t("party.summary.keyChars")}>{body}</Section>;
 }
 
 // Each party is six slots in a row of the underscore-joined student list.
@@ -586,12 +496,11 @@ function partiesOf(partyString: string): number[][] {
 function TopParties({ top5Partys = [] }: { top5Partys?: [string, number][] }) {
   const { t } = useTranslations();
   return (
-    <CardWrapper
-      icon={<Users className="h-5 w-5 text-sky-500" />}
+    <Section
       title={t("party.summary.top5")}
       description={t("party.summary.charNoteWeapon")}
     >
-      <div className="space-y-3">
+      <div className="ba-list">
         {top5Partys.map(([partyString, count], idx) => (
           <PartyCard
             key={idx}
@@ -603,30 +512,25 @@ function TopParties({ top5Partys = [] }: { top5Partys?: [string, number][] }) {
           />
         ))}
       </div>
-    </CardWrapper>
+    </Section>
   );
 }
 
 function SpecialClear({
-  icon,
   title,
   note,
   clear,
 }: {
-  icon: React.ReactNode;
   title: string;
   note: string;
   clear: NonNullable<RaidSummaryData["maxPartyUser"]>;
 }) {
   const { t } = useTranslations();
   return (
-    <div>
-      <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
-        {icon}
+    <div className="ba-group">
+      <h4 className="ba-row">
         {title}
-        <span className="text-xs text-muted-foreground font-normal">
-          {note}
-        </span>
+        <span className="ba-dim ba-small">{note}</span>
       </h4>
       <PartyCard
         embedded
@@ -646,14 +550,10 @@ function SpecialClears({
 }: Pick<RaidSummaryData, "minUEUser" | "maxPartyUser">) {
   const { t } = useTranslations();
   return (
-    <CollapsibleCard
-      icon={<Award className="h-5 w-5 text-sky-500" />}
-      title={t("party.summary.specialClears")}
-    >
-      <div className="space-y-4">
+    <CollapsibleCard title={t("party.summary.specialClears")}>
+      <div className="ba-list">
         {minUEUser && (
           <SpecialClear
-            icon={<Target className="h-4 w-4 text-sky-500" />}
             title={t("party.summary.minUe.title")}
             note={t("party.summary.minUe.desc").replace(
               "{n}",
@@ -664,7 +564,6 @@ function SpecialClears({
         )}
         {maxPartyUser && (
           <SpecialClear
-            icon={<Users className="h-4 w-4 text-sky-500" />}
             title={t("party.summary.maxParty.title")}
             note={t("party.summary.maxParty.desc").replace(
               "{n}",
@@ -688,12 +587,9 @@ function CharacterDetails({
   const { t } = useTranslations();
   const clearCount = data.clearCount || 0;
   return (
-    <CollapsibleCard
-      icon={<TrendingUp className="h-5 w-5 text-sky-500" />}
-      title={t("party.summary.charDetails")}
-    >
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <CollapsibleCard title={t("party.summary.charDetails")}>
+      <div className="ba-stack">
+        <div className="ba-columns">
           <CharacterUsageTable
             title="STRIKER"
             data={createCharTableData(
@@ -799,26 +695,32 @@ function SummaryBody({
     ),
   };
 
+  const render = (section: SectionId) => (
+    <SummarySection key={section} section={section}>
+      {content[section]}
+      <AronaCardComment
+        raidId={season}
+        section={section}
+        lunatic={level === "L"}
+      />
+    </SummarySection>
+  );
+
   return (
-    <div className="container mx-auto py-4 sm:py-8 max-w-7xl">
+    <div className="ba-file text-left">
+      <span className="ba-tabmark">COMBAT REPORT</span>
       <SummaryNav sections={sections} t={t} />
 
-      <div className="mb-4">
+      <div className="ba-row ba-row-wrap justify-end">
         {searchKeyword && <SearchKeywordCard keyword={searchKeyword} />}
         <VideoLinkButton />
       </div>
 
-      <div className="space-y-4">
-        {sections.map((section) => (
-          <SummarySection key={section} section={section}>
-            {content[section]}
-            <AronaCardComment
-              raidId={season}
-              section={section}
-              lunatic={level === "L"}
-            />
-          </SummarySection>
-        ))}
+      <div className="ba-columns lg:grid-rows-[auto_auto_1fr]">
+        {sections.filter((section) => !FOLDED.includes(section)).map(render)}
+      </div>
+      <div className="ba-folds">
+        {sections.filter((section) => FOLDED.includes(section)).map(render)}
       </div>
     </div>
   );
@@ -894,7 +796,7 @@ const RaidSummary = ({
   if (!summaryQuery.data || !filterQuery.data) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900" />
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-foreground" />
       </div>
     );
   }
@@ -903,17 +805,9 @@ const RaidSummary = ({
 
   if (data.clearCount === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-24">
-        <Image
-          src="/empty.webp"
-          alt="Empty"
-          width={192}
-          height={192}
-          className="mb-4"
-        />
-        <p className="text-muted-foreground text-lg">
-          {t("party.summary.empty")}
-        </p>
+      <div className="ba-empty">
+        <Image src="/empty.webp" alt="Empty" width={192} height={192} />
+        <p>{t("party.summary.empty")}</p>
       </div>
     );
   }

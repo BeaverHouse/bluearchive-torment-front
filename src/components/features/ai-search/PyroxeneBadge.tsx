@@ -2,7 +2,11 @@
 
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/design-system/components/ui/tooltip";
 import { fetchGuestCredit } from "@/lib/ai-search-service";
 import { useTranslations } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -30,9 +34,14 @@ export function PyroxeneBadge({ className }: { className?: string }) {
 
   // The exhausted flag already holds back what one answer needs, so it decides
   // zero rather than the raw remainder.
-  const pyroxene = data.exhausted ? 0 : Math.floor(data.remaining_usd * PYROXENE_PER_USD);
+  const pyroxene = data.exhausted
+    ? 0
+    : Math.floor(data.remaining_usd * PYROXENE_PER_USD);
   const resetsAt = data.resets_at
-    ? new Date(data.resets_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })
+    ? new Date(data.resets_at).toLocaleTimeString(locale, {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
     : null;
 
   return (
@@ -41,21 +50,27 @@ export function PyroxeneBadge({ className }: { className?: string }) {
         <button
           type="button"
           className={cn(
-            "inline-flex items-center gap-1 rounded-full border border-sky-300 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-300",
+            "ba-cell",
             pyroxene === 0 && "border-muted bg-muted text-muted-foreground",
             className,
           )}
           aria-label={`${t("arona.credit.name")} ${pyroxene.toLocaleString(locale)}`}
         >
-          <Image src="/pyroxene.png" alt="" width={16} height={16} className="h-4 w-4 object-contain" />
+          <Image
+            src="/pyroxene.png"
+            alt=""
+            width={16}
+            height={16}
+            className="h-4 w-4 object-contain"
+          />
           {pyroxene.toLocaleString(locale)}
         </button>
       </TooltipTrigger>
-      <TooltipContent className="max-w-64 text-left">
-        <p className="font-semibold">{t("arona.credit.name")}</p>
-        <p className="mt-1">{t("arona.credit.desc")}</p>
+      <TooltipContent className="ba-item max-w-64 text-left">
+        <p>{t("arona.credit.name")}</p>
+        <p>{t("arona.credit.desc")}</p>
         {resetsAt && (
-          <p className="mt-1 text-muted-foreground">
+          <p className="text-muted-foreground">
             {t("arona.credit.resets")} {resetsAt}
           </p>
         )}

@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Play } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/design-system/components/ui/badge";
 import PartyCard from "@/components/features/raid/party-card";
 import { ResultColumn } from "@/components/features/raid/result-column";
 import { PlatformIcon, VideoThumbnail } from "./video-list";
@@ -83,75 +82,65 @@ function VideoCard({
   };
 
   return (
-    <Card className="mb-4">
-      <CardContent className="px-2">
-        <div className="mb-3 flex gap-3">
+    <div className="ba-party" data-framed>
+      <div className="ba-row items-stretch">
+        <a
+          {...videoLink}
+          aria-label={`${t("party.video.watch")}: ${video.title}`}
+          className="ba-frame group relative block aspect-video w-40 shrink-0"
+        >
+          <VideoThumbnail video={video} />
+          <span className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
+            <Play className="h-8 w-8 text-white" />
+          </span>
+        </a>
+        <div className="ba-item flex-1 content-between">
+          {/* Two lines exactly, so a long title cannot push the card taller. */}
           <a
             {...videoLink}
-            aria-label={`${t("party.video.watch")}: ${video.title}`}
-            className="group relative block aspect-video w-40 shrink-0 overflow-hidden rounded-md bg-gray-200"
+            title={video.title}
+            className="line-clamp-2 h-[2lh] hover:underline"
           >
-            <VideoThumbnail video={video} />
-            <span className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
-              <Play className="h-8 w-8 text-white" />
-            </span>
+            {video.title}
           </a>
-          <div className="flex min-w-0 flex-1 flex-col">
-            {/* Two lines exactly, so a long title cannot push the card taller. */}
-            <a
-              {...videoLink}
-              title={video.title}
-              className="line-clamp-2 h-10 text-sm font-semibold leading-5 hover:underline"
+          <div className="ba-row ba-small ba-dim">
+            <PlatformIcon video={video} className="h-4 w-auto" />
+            <span>
+              {new Date(video.created_at).toLocaleDateString("ko-KR")}
+            </span>
+            <Link
+              href={`/video-analysis/${video.video_id}?raid_id=${video.raid_id}`}
+              className="ml-auto text-primary hover:underline"
             >
-              {video.title}
-            </a>
-            <div className="mt-auto flex items-center gap-2 text-xs text-muted-foreground">
-              <PlatformIcon video={video} className="h-4 w-auto" />
-              <span>
-                {new Date(video.created_at).toLocaleDateString("ko-KR")}
-              </span>
-              <Link
-                href={`/video-analysis/${video.video_id}?raid_id=${video.raid_id}`}
-                className="ml-auto text-sky-600 hover:underline dark:text-sky-400"
-              >
-                {t("party.video.detail")}
-              </Link>
-            </div>
+              {t("party.video.detail")}
+            </Link>
           </div>
         </div>
-        {video.party_data.length > 0 ? (
-          <PartyCard
-            embedded
-            rank={-1}
-            rankLabel={standing}
-            value={video.score}
-            valueSuffix={scoreSuffix}
-            parties={video.party_data}
-          />
-        ) : (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Badge variant="outline">
-                {t("videoAnalysis.edit.unverified")}
-              </Badge>
-              {standing && (
-                <Badge variant="outline" className="font-medium">
-                  {standing}
-                </Badge>
-              )}
-            </div>
-            <span>
-              <span className="text-lg font-bold text-sky-500">
-                {video.score}
-              </span>
-              <span className="ml-1 text-xs text-muted-foreground">
-                {scoreSuffix}
-              </span>
-            </span>
+      </div>
+      {video.party_data.length > 0 ? (
+        <PartyCard
+          embedded
+          rank={-1}
+          rankLabel={standing}
+          value={video.score}
+          valueSuffix={scoreSuffix}
+          parties={video.party_data}
+        />
+      ) : (
+        <header>
+          <div className="ba-row">
+            <Badge variant="outline">
+              {t("videoAnalysis.edit.unverified")}
+            </Badge>
+            {standing && <Badge variant="outline">{standing}</Badge>}
           </div>
-        )}
-      </CardContent>
-    </Card>
+          <div className="ba-row">
+            <b>{video.score}</b>
+            <span className="ba-dim ba-small">{scoreSuffix}</span>
+          </div>
+        </header>
+      )}
+    </div>
   );
 }
 

@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { Globe, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { Button } from "@/design-system/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/design-system/components/ui/popover";
 import { LOCALE_LABELS, LOCALES, useTranslations } from "@/lib/i18n";
 
 export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
@@ -17,12 +20,12 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
     return (
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <button className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
-            <Globe className="h-3.5 w-3.5" />
+          <button className="ba-flat ba-small">
+            <Globe />
             {LOCALE_LABELS[locale]}
           </button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-auto min-w-28 p-1">
+        <PopoverContent list align="end" className="w-auto min-w-28">
           {LOCALES.map((l) => (
             <button
               key={l}
@@ -30,10 +33,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
                 setLocale(l);
                 setOpen(false);
               }}
-              className={cn(
-                "flex w-full items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 text-sm transition-colors hover:bg-accent",
-                l === locale && "font-medium"
-              )}
+              className="ba-option w-full justify-between"
             >
               {LOCALE_LABELS[l]}
               {l === locale && <Check className="h-3.5 w-3.5 text-primary" />}
@@ -45,20 +45,21 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <Globe className="h-4 w-4 text-muted-foreground" aria-label={t("language")} />
-      <div className="flex gap-1">
-        {LOCALES.map((l) => (
-          <Button
-            key={l}
-            variant={locale === l ? "default" : "outline"}
-            size="sm"
-            onClick={() => setLocale(l)}
-          >
-            {LOCALE_LABELS[l]}
-          </Button>
-        ))}
-      </div>
+    <div className="ba-row">
+      <Globe
+        className="h-4 w-4 text-muted-foreground"
+        aria-label={t("language")}
+      />
+      {LOCALES.map((l) => (
+        <Button
+          key={l}
+          variant={locale === l ? "default" : "outline"}
+          size="sm"
+          onClick={() => setLocale(l)}
+        >
+          {LOCALE_LABELS[l]}
+        </Button>
+      ))}
     </div>
   );
 }

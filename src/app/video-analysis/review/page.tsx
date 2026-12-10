@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { notFound, useRouter, useSearchParams } from "next/navigation";
 import { LOCAL_EDIT_ENABLED } from "@/constants/video-edit";
+import { Page } from "@/design-system/components/common/Page";
 import { getVideoReview } from "@/lib/api";
 import { useTranslations } from "@/lib/i18n";
 import { ReviewProposal } from "@/types/video";
@@ -73,30 +74,26 @@ function Desk() {
   };
 
   return (
-    <div className="min-w-0 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6">
-      <aside className="mb-6 lg:mb-0">
-        <h1 className="mb-3 text-xl font-bold">
-          {t("videoAnalysis.review.title")}
-        </h1>
-        {error && <p className="mb-2 text-sm text-destructive">{error}</p>}
+    <div className="ba-shell">
+      <aside className="ba-stack">
+        <h1 className="ba-heading">{t("videoAnalysis.review.title")}</h1>
+        {error && <p className="text-destructive">{error}</p>}
         {pending ? (
           <VideoNav pending={pending} selected={selected} onSelect={select} />
         ) : (
           <p>{t("videoAnalysis.review.loading")}</p>
         )}
       </aside>
-      <div className="min-w-0">
-        {selected && (
-          <Workspace
-            key={`${selected.videoId}/${selected.raidId}`}
-            videoId={selected.videoId}
-            raidId={selected.raidId}
-            onConfirmed={confirmed}
-            onWithdrawn={withdrawn}
-            onMoved={moved}
-          />
-        )}
-      </div>
+      {selected && (
+        <Workspace
+          key={`${selected.videoId}/${selected.raidId}`}
+          videoId={selected.videoId}
+          raidId={selected.raidId}
+          onConfirmed={confirmed}
+          onWithdrawn={withdrawn}
+          onMoved={moved}
+        />
+      )}
     </div>
   );
 }
@@ -104,8 +101,10 @@ function Desk() {
 export default function VideoReviewPage() {
   if (!LOCAL_EDIT_ENABLED) notFound();
   return (
-    <Suspense>
-      <Desk />
-    </Suspense>
+    <Page width="wide">
+      <Suspense>
+        <Desk />
+      </Suspense>
+    </Page>
   );
 }

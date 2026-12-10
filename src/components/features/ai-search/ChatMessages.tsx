@@ -133,9 +133,10 @@ function hasItemCard(data: ItemCardData | undefined): boolean {
 }
 
 // The site has no typography plugin, so the answer's Markdown is styled here,
-// in light ink for the slate bubble.
+// in light ink for the slate bubble. A list's marks stand inside its lines,
+// so an item's first paragraph runs on from its mark.
 const BUBBLE_MARKDOWN =
-  "[&_p:not(:first-child)]:mt-2 [&_ul]:mt-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mt-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mt-0.5 [&_:is(h1,h2,h3,h4)]:mt-3 [&_:is(h1,h2,h3,h4)]:font-bold [&_table]:my-2 [&_table]:block [&_table]:overflow-x-auto [&_:is(th,td)]:border [&_:is(th,td)]:border-white/25 [&_:is(th,td)]:px-2 [&_:is(th,td)]:py-1 [&_code]:rounded [&_code]:bg-white/15 [&_code]:px-1 [&_hr]:my-3 [&_hr]:border-white/25 [&_blockquote]:border-l-2 [&_blockquote]:border-white/40 [&_blockquote]:pl-3";
+  "ba-group [&_ul]:list-inside [&_ul]:list-disc [&_ol]:list-inside [&_ol]:list-decimal [&_li>p:first-child]:inline [&_:is(h1,h2,h3,h4)]:text-mark [&_th]:text-foreground [&_code]:rounded [&_code]:bg-white/15 [&_hr]:border-white/25";
 
 /**
  * One answer from Arona: its text in her bubble, opened by `lead` (the steps
@@ -178,7 +179,7 @@ function AronaAnswer({
     return (
       <a
         href={`#${target}`}
-        className="mx-0.5 inline-flex items-center align-super text-[0.7em] font-medium text-sky-200 hover:underline"
+        className="ba-small align-super text-mark hover:underline"
       >
         {label}
       </a>
@@ -191,11 +192,21 @@ function AronaAnswer({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 font-medium text-sky-200 underline underline-offset-2 hover:text-white"
+        className="ba-row inline-flex text-mark underline underline-offset-2 hover:text-white"
       >
         {children}
         <ExternalLink className="h-3 w-3 flex-shrink-0" />
       </a>
+    ),
+    table: ({ children }: { children?: ReactNode }) => (
+      <div className="overflow-x-auto">
+        <table className="ba-table">{children}</table>
+      </div>
+    ),
+    blockquote: ({ children }: { children?: ReactNode }) => (
+      <blockquote className="ba-box border-l-2 border-white/40">
+        {children}
+      </blockquote>
     ),
     "open-link": ({ children }: { children?: ReactNode }) => {
       const url = nodeToText(children).trim();
@@ -220,51 +231,43 @@ function AronaAnswer({
     if (entries.length === 0) return null;
     const compact = entries.length >= COMPACT_REFS_THRESHOLD;
     return (
-      <section>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {t("arona.refs.title")}
-        </h4>
+      <section className="ba-section">
+        <h4 className="ba-label uppercase">{t("arona.refs.title")}</h4>
         {compact ? (
-          <ol className="space-y-1.5">
+          <ol className="ba-group">
             {entries.map(({ id, n, data }) => {
               const labelKey = ITEM_TOOL_LABEL_KEYS[data!.tool];
               const label = labelKey ? t(labelKey) : data!.tool;
-              const summary = resolveItemSummary(data!.tool, data!.item);
+              const facts = resolveItemSummary(data!.tool, data!.item)?.facts;
               return (
-                <li
-                  key={id}
-                  id={`${anchor}-item-${id}`}
-                  className="flex items-center gap-2 text-sm"
-                >
-                  <span className="flex-shrink-0 text-xs font-medium text-blue-600 dark:text-blue-400">
+                <li key={id} id={`${anchor}-item-${id}`} className="ba-row">
+                  <span className="ba-small flex-shrink-0 text-primary">
                     [{n}]
                   </span>
-                  <span className="min-w-0 truncate">
-                    {summary?.title || label}
-                  </span>
-                  <span className="flex-shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                    {label}
-                  </span>
+                  {(facts?.length ? facts : [label]).map((fact) => (
+                    <span key={fact} className="min-w-0 truncate">
+                      {fact}
+                    </span>
+                  ))}
+                  <span className="ba-tag flex-shrink-0">{label}</span>
                 </li>
               );
             })}
           </ol>
         ) : (
-          <div className="space-y-3">
+          <div className="ba-list">
             {entries.map(({ id, n, data }) => {
               const labelKey = ITEM_TOOL_LABEL_KEYS[data!.tool];
               return (
                 <div
                   key={id}
                   id={`${anchor}-item-${id}`}
-                  className="flex flex-col gap-1 sm:flex-row sm:gap-2"
+                  className="ba-row flex-col items-stretch sm:flex-row"
                 >
                   {/* 좁은 화면에서는 번호를 카드 위에 두어 카드가 말풍선 폭을 다 쓰게 한다. */}
-                  <div className="flex items-center gap-1 sm:flex-col sm:pt-1">
-                    <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                      [{n}]
-                    </span>
-                    <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                  <div className="ba-row sm:flex-col">
+                    <span className="ba-small text-primary">[{n}]</span>
+                    <span className="ba-tag">
                       {labelKey ? t(labelKey) : data!.tool}
                     </span>
                   </div>
@@ -293,33 +296,27 @@ function AronaAnswer({
     n: number;
     src: SourceData;
   }) => (
-    <li
-      key={id}
-      id={`${anchor}-src-${id}`}
-      className="flex items-baseline gap-2 text-sm"
-    >
-      <span className="flex-shrink-0 text-xs font-medium text-blue-600 dark:text-blue-400">
-        ({n})
-      </span>
-      <div className="min-w-0">
-        <a
-          href={src.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex max-w-full items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          <ExternalLink className="h-3 w-3 flex-shrink-0" />
-          <span className="truncate">{sourceDisplayTitle(src)}</span>
-        </a>
-        <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-          {src.origin === "grounding"
-            ? t("arona.sources.grounding")
-            : t("arona.sources.web")}
-        </span>
+    <li key={id} id={`${anchor}-src-${id}`} className="ba-row items-baseline">
+      <span className="ba-small flex-shrink-0 text-primary">({n})</span>
+      <div className="ba-item">
+        <div className="ba-row ba-row-wrap">
+          <a
+            href={src.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ba-row max-w-full text-primary hover:underline"
+          >
+            <ExternalLink className="h-3 w-3 flex-shrink-0" />
+            <span className="truncate">{sourceDisplayTitle(src)}</span>
+          </a>
+          <span className="ba-tag">
+            {src.origin === "grounding"
+              ? t("arona.sources.grounding")
+              : t("arona.sources.web")}
+          </span>
+        </div>
         {src.snippet && (
-          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-            {src.snippet}
-          </p>
+          <p className="ba-small ba-dim line-clamp-2">{src.snippet}</p>
         )}
       </div>
     </li>
@@ -337,19 +334,17 @@ function AronaAnswer({
     const cited = entries.filter((e) => citedSet.has(e.id));
     const uncited = entries.filter((e) => !citedSet.has(e.id));
     return (
-      <section>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {t("common.sources")}
-        </h4>
+      <section className="ba-section">
+        <h4 className="ba-label uppercase">{t("common.sources")}</h4>
         {cited.length > 0 && (
-          <ol className="space-y-1.5">{cited.map(renderSourceEntry)}</ol>
+          <ol className="ba-group">{cited.map(renderSourceEntry)}</ol>
         )}
         {uncited.length > 0 && (
           <>
             <button
               type="button"
               onClick={() => setShowUncitedSources((v) => !v)}
-              className={`flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors ${cited.length > 0 ? "mt-2" : ""}`}
+              className="ba-row ba-small ba-dim justify-self-start transition-colors hover:text-foreground"
               aria-expanded={showUncitedSources}
             >
               {showUncitedSources ? (
@@ -357,14 +352,11 @@ function AronaAnswer({
               ) : (
                 <ChevronRight className="h-3.5 w-3.5" />
               )}
-              <span>
-                {t("arona.sources.more")} · {uncited.length}
-              </span>
+              <span>{t("arona.sources.more")}</span>
+              <span>{uncited.length}</span>
             </button>
             {showUncitedSources && (
-              <ol className="mt-2 space-y-1.5">
-                {uncited.map(renderSourceEntry)}
-              </ol>
+              <ol className="ba-group">{uncited.map(renderSourceEntry)}</ol>
             )}
           </>
         )}
@@ -375,7 +367,7 @@ function AronaAnswer({
   const below = (
     <>
       {(references || sources) && (
-        <div className="w-full max-w-xl space-y-4 rounded-2xl border bg-card p-3 text-card-foreground">
+        <div className="ba-sheet ba-body ba-stack w-full max-w-xl">
           {references}
           {sources}
         </div>
@@ -388,7 +380,7 @@ function AronaAnswer({
     <AronaMessage below={below}>
       {lead}
       {processed.trim() && (
-        <div className={`not-first:mt-2 ${BUBBLE_MARKDOWN}`}>
+        <div className={BUBBLE_MARKDOWN}>
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeRaw]}
@@ -409,11 +401,11 @@ function CollapsedSteps({ titles }: { titles: string[] }) {
   const [open, setOpen] = useState(false);
   if (titles.length === 0) return null;
   return (
-    <div>
+    <div className="ba-group ba-small text-white/70">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 text-xs text-white/70 transition-colors hover:text-white"
+        className="ba-row justify-self-start transition-colors hover:text-white"
         aria-expanded={open}
       >
         {open ? (
@@ -421,18 +413,14 @@ function CollapsedSteps({ titles }: { titles: string[] }) {
         ) : (
           <ChevronRight className="h-3.5 w-3.5" />
         )}
-        <span>
-          {t("arona.steps.title")} · {titles.length}
-        </span>
+        <span>{t("arona.steps.title")}</span>
+        <span>{titles.length}</span>
       </button>
       {open && (
-        <div className="mt-2 space-y-1.5 pl-1">
+        <div className="ba-item">
           {titles.map((title, i) => (
-            <div
-              key={`step-${i}`}
-              className="flex items-start gap-2 text-xs text-white/70"
-            >
-              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-300" />
+            <div key={`step-${i}`} className="ba-row items-start">
+              <Check className="h-3.5 w-3.5 shrink-0 text-mark" />
               <span>{title}</span>
             </div>
           ))}
@@ -463,7 +451,7 @@ export function ChatMessages({
   creditExhausted = false,
 }: ChatMessagesProps) {
   return (
-    <div className="space-y-4">
+    <div className="ba-list">
       {messages.map((msg, idx) =>
         msg.role === "assistant" ? (
           <AronaAnswer
@@ -475,8 +463,8 @@ export function ChatMessages({
             copyable
           />
         ) : (
-          <div key={idx} className="flex justify-end">
-            <p className="max-w-[80%] rounded-2xl rounded-tr-sm bg-momo-sensei px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-white">
+          <div key={idx} className="ba-talk" data-me>
+            <p className="ba-bubble break-words whitespace-pre-wrap">
               {msg.content}
             </p>
           </div>
@@ -491,7 +479,7 @@ export function ChatMessages({
           sourceResults={currentSourceResults}
           lead={
             currentStatus && (
-              <div className="flex items-center gap-2 text-white/80">
+              <div className="ba-row text-white/80">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {currentStatus}
               </div>
@@ -502,7 +490,7 @@ export function ChatMessages({
 
       {/* 무료 크레딧 소진: 지친 아로나가 직접 말한다 */}
       {error && creditExhausted && (
-        <div className="flex flex-col items-center gap-2 py-2 text-center">
+        <div className="ba-group justify-items-center text-center">
           <Image
             src="/arona-exhausted.png"
             alt="ARONA"
@@ -510,16 +498,14 @@ export function ChatMessages({
             height={120}
             className="h-28 w-28 rounded-full object-cover"
           />
-          <p className="max-w-sm text-sm text-muted-foreground">{error}</p>
+          <p className="ba-dim max-w-sm">{error}</p>
         </div>
       )}
 
       {/* 에러 메시지 */}
       {error && !creditExhausted && (
-        <div className="flex justify-center">
-          <div className="bg-destructive/10 text-destructive rounded-lg px-4 py-2 text-sm">
-            {error}
-          </div>
+        <div className="ba-box justify-self-center rounded-lg bg-destructive/10 text-destructive">
+          {error}
         </div>
       )}
     </div>

@@ -1,8 +1,13 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/design-system/components/ui/card";
+import { Button } from "@/design-system/components/ui/button";
+import { Badge } from "@/design-system/components/ui/badge";
 import { Trash2, Plus, GripVertical } from "lucide-react";
 import { SearchableSelect } from "@/components/features/video/searchable-select";
 import { StarRating } from "@/components/features/student/star-rating";
@@ -69,10 +74,10 @@ function SortableSlot({
     <div
       ref={setNodeRef}
       style={style}
-      className="border rounded-lg p-2 space-y-2 flex flex-col"
+      className="ba-box ba-item rounded-lg border"
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">
+      <div className="ba-row ba-row-apart">
+        <span className="ba-label">
           {charIndex < 4 ? `S${charIndex + 1}` : `SP${charIndex - 3}`}
         </span>
         <button
@@ -118,10 +123,9 @@ function SortableSlot({
             />
           </div>
 
-          <div className="flex items-center justify-center gap-1">
+          <label className="ba-check ba-small select-none justify-center">
             <input
               type="checkbox"
-              id={`assist-${partyIndex}-${charIndex}`}
               checked={charInfo.assist === 1}
               onChange={(e) =>
                 onUpdateCharacterDetails(
@@ -131,20 +135,14 @@ function SortableSlot({
                   e.target.checked ? 1 : 0,
                 )
               }
-              className="w-3 h-3 rounded border-gray-300"
             />
-            <label
-              htmlFor={`assist-${partyIndex}-${charIndex}`}
-              className="text-xs select-none"
-            >
-              {t("common.assist")}
-            </label>
-          </div>
+            {t("common.assist")}
+          </label>
 
           <Button
             size="sm"
             variant="outline"
-            className="w-full h-7 text-xs"
+            className="w-full"
             onClick={() => onUpdateParty(partyIndex, charIndex, 0)}
           >
             {t("videoAnalysis.edit.slotClear")}
@@ -226,17 +224,17 @@ function SortableParty({
 
   return (
     <Card ref={setNodeRef} style={style} className="relative">
-      <CardContent className="px-4 py-3">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
+      <CardContent className="ba-section">
+        <div className="ba-row ba-row-apart">
+          <div className="ba-row">
             <button
-              className="cursor-grab active:cursor-grabbing touch-none p-1"
+              className="cursor-grab active:cursor-grabbing touch-none"
               {...attributes}
               {...listeners}
             >
               <GripVertical className="h-4 w-4 text-muted-foreground" />
             </button>
-            <Badge variant="outline" className="font-medium">
+            <Badge variant="outline">
               {t("common.partyN").replace("{n}", String(partyIndex + 1))}
             </Badge>
           </div>
@@ -245,18 +243,15 @@ function SortableParty({
             variant="destructive"
             onClick={() => onRemoveParty(partyIndex)}
             disabled={partyCount <= 1}
-            className="h-8 px-2"
           >
-            <Trash2 className="h-4 w-4 mr-1" />
+            <Trash2 />
             {t("videoAnalysis.edit.partyDelete")}
           </Button>
         </div>
 
         {/* STRIKER row */}
-        <div className="mb-2">
-          <span className="text-xs font-semibold text-muted-foreground mb-1 block">
-            STRIKER
-          </span>
+        <div className="ba-group">
+          <span className="ba-label">STRIKER</span>
           <DndContext
             sensors={strikerSensors}
             collisionDetection={closestCenter}
@@ -266,7 +261,7 @@ function SortableParty({
               items={strikers.map((_, i) => `slot-${i}`)}
               strategy={horizontalListSortingStrategy}
             >
-              <div className="grid grid-cols-4 gap-2">
+              <div className="ba-group grid-cols-4">
                 {strikers.map((charValue, i) => (
                   <SortableSlot
                     key={`${partyIndex}-striker-${i}`}
@@ -286,10 +281,8 @@ function SortableParty({
         </div>
 
         {/* SPECIAL row */}
-        <div>
-          <span className="text-xs font-semibold text-muted-foreground mb-1 block">
-            SPECIAL
-          </span>
+        <div className="ba-group">
+          <span className="ba-label">SPECIAL</span>
           <DndContext
             sensors={specialSensors}
             collisionDetection={closestCenter}
@@ -299,7 +292,7 @@ function SortableParty({
               items={specials.map((_, i) => `slot-${i + 4}`)}
               strategy={horizontalListSortingStrategy}
             >
-              <div className="grid grid-cols-2 gap-2">
+              <div className="ba-group grid-cols-2">
                 {specials.map((charValue, i) => (
                   <SortableSlot
                     key={`${partyIndex}-special-${i}`}
@@ -353,14 +346,12 @@ export function PartyEditor({
 
   return (
     <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>{t("common.partyComposition")}</CardTitle>
-          <Button size="sm" onClick={onAddParty}>
-            <Plus className="h-4 w-4 mr-2" />
-            {t("videoAnalysis.edit.partyAdd")}
-          </Button>
-        </div>
+      <CardHeader className="justify-between">
+        <CardTitle>{t("common.partyComposition")}</CardTitle>
+        <Button size="sm" onClick={onAddParty}>
+          <Plus />
+          {t("videoAnalysis.edit.partyAdd")}
+        </Button>
       </CardHeader>
       <CardContent>
         <DndContext
@@ -372,7 +363,7 @@ export function PartyEditor({
             items={partyData.map((_, i) => `party-${i}`)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="space-y-4">
+            <div className="ba-list">
               {partyData.map((party, partyIndex) => (
                 <SortableParty
                   key={partyIndex}

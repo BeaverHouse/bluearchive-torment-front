@@ -1,11 +1,11 @@
 import * as React from "react";
 import { Check, ChevronDown, X, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/design-system/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { MultiSelectOption, BaseSelectProps } from "@/types/ui";
 import { matchesStudentSearch, StudentSearchData } from "@/utils/search";
@@ -36,7 +36,9 @@ export const MultiSelect = React.memo(function MultiSelect({
   const handleSelect = React.useCallback(
     (selectedValue: string | number) => {
       const newValue = [...value];
-      const existingIndex = newValue.findIndex((item) => item === selectedValue);
+      const existingIndex = newValue.findIndex(
+        (item) => item === selectedValue,
+      );
 
       if (existingIndex >= 0) {
         newValue.splice(existingIndex, 1);
@@ -46,14 +48,14 @@ export const MultiSelect = React.memo(function MultiSelect({
 
       onChange?.(newValue);
     },
-    [value, onChange]
+    [value, onChange],
   );
 
   const isSelected = React.useCallback(
     (selectedValue: string | number) => {
       return value.includes(selectedValue);
     },
-    [value]
+    [value],
   );
 
   const removeValue = React.useCallback(
@@ -62,7 +64,7 @@ export const MultiSelect = React.memo(function MultiSelect({
       const newValue = value.filter((item) => item !== valueToRemove);
       onChange?.(newValue);
     },
-    [value, onChange]
+    [value, onChange],
   );
 
   const clearAll = React.useCallback(
@@ -70,7 +72,7 @@ export const MultiSelect = React.memo(function MultiSelect({
       e.stopPropagation();
       onChange?.([]);
     },
-    [onChange]
+    [onChange],
   );
 
   const filteredOptions = React.useMemo(() => {
@@ -78,8 +80,12 @@ export const MultiSelect = React.memo(function MultiSelect({
 
     return options.filter((option) =>
       studentSearchMap
-        ? matchesStudentSearch(option.value.toString(), searchValue, studentSearchMap)
-        : option.label.toLowerCase().includes(searchValue.toLowerCase())
+        ? matchesStudentSearch(
+            option.value.toString(),
+            searchValue,
+            studentSearchMap,
+          )
+        : option.label.toLowerCase().includes(searchValue.toLowerCase()),
     );
   }, [options, searchValue, showSearch, studentSearchMap]);
 
@@ -90,23 +96,25 @@ export const MultiSelect = React.memo(function MultiSelect({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className={cn("w-full justify-between min-h-10", value.length > 0 ? "h-auto" : "", className)}
+          className={cn("ba-key-wide whitespace-normal", className)}
         >
-          <div className={cn("flex-1 text-left", value.length > 0 ? "" : "truncate")}>
+          <div className="flex-1 truncate text-left">
             {value.length > 0 ? (
-              <div className="flex flex-wrap gap-1 py-1">
+              <div className="ba-row ba-row-wrap">
                 {value.map((item, index) => {
-                  const option = options.find((opt) => opt.value === item);
+                  const label =
+                    options.find((opt) => opt.value === item)?.label ||
+                    String(item);
                   return (
                     <span
                       key={index}
-                      className="inline-flex items-center gap-1 bg-red-100 text-red-800 px-2 py-0.5 rounded text-xs min-w-0 shrink-0"
-                      title={option?.label || item?.toString()}
+                      className="ba-tag ba-row shrink-0 text-destructive"
+                      title={label}
                     >
-                      <span className="min-w-0">{option?.label || item}</span>
+                      <span className="min-w-0">{label}</span>
                       <div
                         onClick={(e) => removeValue(item, e)}
-                        className="ml-1 hover:text-red-600 cursor-pointer flex-shrink-0"
+                        className="cursor-pointer flex-shrink-0"
                       >
                         <X className="h-3 w-3" />
                       </div>
@@ -115,14 +123,16 @@ export const MultiSelect = React.memo(function MultiSelect({
                 })}
               </div>
             ) : (
-              <span className="text-muted-foreground">{resolvedPlaceholder}</span>
+              <span className="text-muted-foreground">
+                {resolvedPlaceholder}
+              </span>
             )}
           </div>
-          <div className="flex items-center gap-1">
+          <div className="ba-row">
             {allowClear && value.length > 0 && (
               <div
                 onClick={clearAll}
-                className="p-0.5 hover:text-foreground rounded-sm hover:bg-muted cursor-pointer"
+                className="hover:text-foreground rounded-sm hover:bg-muted cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </div>
@@ -132,45 +142,44 @@ export const MultiSelect = React.memo(function MultiSelect({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-[var(--radix-popover-trigger-width)] max-w-none p-0"
+        list
+        className="w-[var(--radix-popover-trigger-width)] max-w-none"
         align="start"
       >
         {showSearch && (
-          <div className="flex items-center border-b px-3 py-2">
-            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+          <div className="ba-box ba-row">
+            <Search className="h-4 w-4 shrink-0 opacity-50" />
             <input
-              className="flex h-8 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              className="ba-field"
               placeholder={t("ui.search.placeholder")}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
         )}
-        <div className="max-h-60 overflow-y-auto p-1">
+        <div className="max-h-60 overflow-y-auto">
           {filteredOptions.length === 0 ? (
-            <div className="p-2 text-sm text-muted-foreground">{t("common.noResults")}</div>
+            <div className="ba-box ba-dim">{t("common.noResults")}</div>
           ) : (
             filteredOptions.map((option) => {
               const isOptionSelected = isSelected(option.value);
               return (
                 <div
                   key={option.value}
-                  className="flex items-center p-2 hover:bg-muted cursor-pointer rounded-sm"
+                  className="ba-option"
                   onClick={() => handleSelect(option.value)}
                 >
-                  <div className="mr-2">
-                    <div
-                      className={cn(
-                        "w-4 h-4 rounded border border-gray-300 flex items-center justify-center",
-                        isOptionSelected && "bg-blue-600 border-blue-600"
-                      )}
-                    >
-                      {isOptionSelected && (
-                        <Check className="h-3 w-3 text-white" />
-                      )}
-                    </div>
+                  <div
+                    className={cn(
+                      "w-4 h-4 shrink-0 rounded-sm border border-input flex items-center justify-center",
+                      isOptionSelected && "bg-primary border-primary",
+                    )}
+                  >
+                    {isOptionSelected && (
+                      <Check className="h-3 w-3 text-primary-foreground" />
+                    )}
                   </div>
-                  <span className="text-sm">{option.label}</span>
+                  <span>{option.label}</span>
                 </div>
               );
             })

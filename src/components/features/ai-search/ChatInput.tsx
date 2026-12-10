@@ -1,8 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/design-system/components/ui/button";
 import { ArrowUp, Square } from "lucide-react";
 
 interface ChatInputProps {
@@ -53,16 +52,13 @@ export function ChatInput({
   };
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="flex items-end gap-2 rounded-3xl border bg-background p-1.5 pl-4 shadow-sm transition-colors focus-within:border-primary/60"
-    >
+    <form onSubmit={onSubmit} className="ba-compose items-end">
       {/* 16px text keeps iOS from zooming in when the box gets focus. The
           placeholder stays on one line, since the box grows to fit it too.
           In the chat, the box stops growing 8.5rem short of the chat's height,
           what its toolbar and paddings take, so a keyboard leaving little room
           still shows the send button. */}
-      <Textarea
+      <textarea
         ref={textareaRef}
         value={input}
         onChange={(e) => onInputChange(e.target.value)}
@@ -72,24 +68,24 @@ export function ChatInput({
         enterKeyHint="enter"
         disabled={isLoading}
         rows={1}
-        className="max-h-[min(12rem,calc(100cqh-8.5rem))] min-h-9 resize-none border-0 bg-transparent px-0 py-1.5 text-base shadow-none placeholder:truncate focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="ba-large max-h-[min(12rem,calc(100cqh-8.5rem))] w-full resize-none self-center outline-none placeholder:truncate placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
       />
       {isLoading ? (
         <Button
           type="button"
-          size="icon"
+          variant="ghost"
           onClick={onStop}
-          className="size-9 shrink-0 rounded-full"
+          className="ba-send rounded-full"
         >
           <Square className="h-3.5 w-3.5 fill-current" />
         </Button>
       ) : (
         <Button
           type="submit"
-          size="icon"
+          variant="ghost"
           disabled={!input.trim()}
           aria-label={submitLabel}
-          className="size-9 shrink-0 rounded-full bg-momo-sensei text-white hover:bg-momo-sensei/90"
+          className="ba-send rounded-full hover:bg-momo-sensei/90 hover:text-white"
         >
           <ArrowUp className="h-4 w-4" />
         </Button>

@@ -28,30 +28,26 @@ export function RecentVideos() {
   const { data: videos, pagination } = query.data;
 
   return (
-    <div className="container mx-auto px-2 text-left sm:px-4">
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+    <div className="ba-section text-left">
+      <div className="ba-row ba-row-wrap">
         {t("common.searchResults").replace("{n}", String(pagination.total))}
         <VideoRequestButtons />
       </div>
       {pagination.total_pages > 1 && (
-        <div className="mb-5">
-          <Pagination
-            currentPage={page}
-            totalItems={pagination.total}
-            pageSize={pageSize}
-            onPageChange={setPage}
-            onPageSizeChange={(size) => {
-              setPageSize(size);
-              setPage(1);
-            }}
-            pageSizeOptions={[15, 30]}
-          />
-        </div>
+        <Pagination
+          currentPage={page}
+          totalItems={pagination.total}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
+          pageSizeOptions={[15, 30]}
+        />
       )}
       {videos.length === 0 ? (
-        <p className="py-12 text-center text-muted-foreground">
-          {t("videoAnalysis.empty.default")}
-        </p>
+        <p className="ba-empty">{t("videoAnalysis.empty.default")}</p>
       ) : (
         <VideoList videos={videos} />
       )}

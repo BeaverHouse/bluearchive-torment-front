@@ -2,8 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Badge } from "@/design-system/components/ui/badge";
+import { Button } from "@/design-system/components/ui/button";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@/design-system/components/ui/tabs";
 import { ArrowLeft, BadgeCheck, Edit3, Copy, Check, Flag } from "lucide-react";
 import Swal from "sweetalert2";
 import { VideoEmbed } from "@/components/features/video/video-embed";
@@ -17,6 +23,9 @@ import { FeedbackPanel } from "@/components/shared/feedback-form";
 import { submitVideoFeedback } from "@/lib/api";
 import { LOCAL_EDIT_ENABLED } from "@/constants/video-edit";
 import { VIDEO_LIST_URL } from "@/constants/video-list";
+
+// The analysis's name over its commands on a narrow window, at the two ends of one line on a wide one.
+const TOOLBAR = "ba-group sm:flex sm:items-center sm:justify-between";
 
 interface VideoDetailProps {
   videos: VideoAnalysisData[];
@@ -83,7 +92,7 @@ export function VideoDetail({
   };
 
   const renderActionButtons = (video: VideoAnalysisData) => (
-    <div className="flex gap-2">
+    <div className="ba-row">
       {raidId && (
         <Button
           variant="outline"
@@ -91,7 +100,7 @@ export function VideoDetail({
           onClick={() => setFeedbackOpen((open) => !open)}
           aria-expanded={feedbackOpen}
         >
-          <Flag className="h-4 w-4 mr-2" />
+          <Flag />
           {t("videoAnalysis.detail.report")}
         </Button>
       )}
@@ -101,18 +110,14 @@ export function VideoDetail({
         onClick={() => copyToClipboard(video)}
         disabled={copiedId === video.id}
       >
-        {copiedId === video.id ? (
-          <Check className="h-4 w-4 mr-2" />
-        ) : (
-          <Copy className="h-4 w-4 mr-2" />
-        )}
+        {copiedId === video.id ? <Check /> : <Copy />}
         {copiedId === video.id
           ? t("common.copied")
           : t("videoAnalysis.detail.htmlCopy")}
       </Button>
       {LOCAL_EDIT_ENABLED && (
         <Button onClick={handleStartEdit} size="sm">
-          <Edit3 className="h-4 w-4 mr-2" />
+          <Edit3 />
           {t("videoAnalysis.detail.edit")}
         </Button>
       )}
@@ -130,13 +135,13 @@ export function VideoDetail({
 
   const verifiedIcon = (
     <BadgeCheck
-      className="h-4 w-4 text-emerald-600"
+      className="text-primary"
       aria-label={t("videoAnalysis.detail.verified")}
     />
   );
 
   const feedbackPanel = feedbackOpen && raidId && (
-    <div className="rounded-lg border bg-card p-4">
+    <div className="ba-sheet ba-body">
       <FeedbackPanel
         placeholder={t("feedback.videoPlaceholder")}
         onSubmit={(input) =>
@@ -148,15 +153,13 @@ export function VideoDetail({
   );
 
   return (
-    <div className="space-y-6 min-w-0">
-      <div className="flex items-center">
-        <Link href={VIDEO_LIST_URL}>
-          <Button variant="ghost">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            {t("videoAnalysis.detail.back")}
-          </Button>
-        </Link>
-      </div>
+    <div className="ba-stack">
+      <Link href={VIDEO_LIST_URL} className="justify-self-start">
+        <Button variant="ghost">
+          <ArrowLeft />
+          {t("videoAnalysis.detail.back")}
+        </Button>
+      </Link>
 
       <VideoEmbed
         videoId={currentVideo.video_id}
@@ -166,14 +169,10 @@ export function VideoDetail({
 
       {videos.length > 1 ? (
         <Tabs value={activeTab} onValueChange={handleTabChange}>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+          <div className={TOOLBAR}>
             <TabsList>
               {sortedVideos.map((video) => (
-                <TabsTrigger
-                  key={video.id}
-                  value={video.id.toString()}
-                  className="gap-1.5"
-                >
+                <TabsTrigger key={video.id} value={video.id.toString()}>
                   {analysisLabel(video)}
                   {isVerified(video) && verifiedIcon}
                 </TabsTrigger>
@@ -181,7 +180,7 @@ export function VideoDetail({
             </TabsList>
             {renderActionButtons(currentVideo)}
           </div>
-          {feedbackPanel && <div className="mb-4">{feedbackPanel}</div>}
+          {feedbackPanel}
 
           {sortedVideos.map((video) => (
             <TabsContent key={video.id} value={video.id.toString()}>
@@ -190,19 +189,19 @@ export function VideoDetail({
           ))}
         </Tabs>
       ) : (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-muted px-3 py-1.5 text-sm font-medium">
+        <div className="ba-list">
+          <div className={TOOLBAR}>
+            <Badge variant="secondary">
               {analysisLabel(currentVideo)}
               {isVerified(currentVideo) && (
                 <>
                   {verifiedIcon}
-                  <span className="text-emerald-700 dark:text-emerald-400">
+                  <span className="text-primary">
                     {t("videoAnalysis.detail.verified")}
                   </span>
                 </>
               )}
-            </span>
+            </Badge>
             {renderActionButtons(currentVideo)}
           </div>
           {feedbackPanel}

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/design-system/components/ui/button";
+import { Input } from "@/design-system/components/ui/input";
 import PartyCard from "@/components/features/raid/party-card";
 import SingleParty from "@/components/features/raid/single-party";
 import { useRaids } from "@/hooks/use-raids";
@@ -49,7 +49,7 @@ export function PartyPanel({
     );
   }
   return (
-    <div className="space-y-4">
+    <div className="ba-list">
       <BasicInfoEditor
         score={result.score}
         description={result.description ?? ""}
@@ -90,21 +90,20 @@ export function Candidates({
   return (
     <section
       aria-label={t("videoAnalysis.review.candidates")}
-      className="space-y-1"
+      className="ba-group"
     >
-      <h3 className="text-sm font-medium">
-        {t("videoAnalysis.review.candidates")}
-      </h3>
+      <h3>{t("videoAnalysis.review.candidates")}</h3>
       {candidates.map((candidate) => (
         <button
           key={candidate.rank}
           type="button"
-          className="w-full text-left"
+          className="ba-item w-full text-left"
           aria-pressed={isChosen(candidate)}
           onClick={() => onChoose(candidate)}
         >
-          <span className="text-xs text-muted-foreground">
-            {candidate.rank} · {candidate.score.toLocaleString()}
+          <span className="ba-row ba-dim ba-small">
+            <span>{candidate.rank}</span>
+            <span>{candidate.score.toLocaleString()}</span>
           </span>
           {candidate.partyData.map((party, index) => (
             <SingleParty
@@ -143,7 +142,7 @@ export function RankLoader({
   const entry = ranking.data?.parties.find((p) => p.rank === Number(rank));
   return (
     <form
-      className="flex items-center gap-2"
+      className="ba-row"
       onSubmit={(event) => {
         event.preventDefault();
         if (entry) onLoad(entry);
@@ -162,9 +161,7 @@ export function RankLoader({
         {t("videoAnalysis.review.loadRank")}
       </Button>
       {rank && ranking.isSuccess && !entry && (
-        <span className="text-sm text-muted-foreground">
-          {t("videoAnalysis.review.rankMissing")}
-        </span>
+        <span className="ba-dim">{t("videoAnalysis.review.rankMissing")}</span>
       )}
     </form>
   );
@@ -181,21 +178,14 @@ export function Feedback({
   const { t } = useTranslations();
   if (items.length === 0) return null;
   return (
-    <section className="space-y-2 rounded-lg border p-3">
-      <h3 className="text-sm font-semibold">
-        {t("videoAnalysis.edit.feedbackTitle")}
-      </h3>
-      <ul className="space-y-2">
+    <section className="ba-sheet ba-body ba-section">
+      <h3>{t("videoAnalysis.edit.feedbackTitle")}</h3>
+      <ul className="ba-group">
         {items.map((item) => (
-          <li
-            key={item.id}
-            className="flex items-start justify-between gap-3 rounded-md bg-muted/40 p-3"
-          >
-            <div className="min-w-0 space-y-1">
-              <p className="whitespace-pre-wrap break-words text-sm">
-                {item.comment}
-              </p>
-              <p className="text-xs text-muted-foreground">
+          <li key={item.id} className="ba-note ba-row ba-row-apart items-start">
+            <div className="ba-item">
+              <p className="whitespace-pre-wrap break-words">{item.comment}</p>
+              <p className="ba-dim ba-small">
                 {new Date(item.created_at).toLocaleString("ko-KR")}
               </p>
             </div>
@@ -204,7 +194,7 @@ export function Feedback({
               size="sm"
               onClick={() => onResolve(item.id)}
             >
-              <Check className="mr-1 h-4 w-4" />
+              <Check />
               {t("videoAnalysis.edit.feedbackResolve")}
             </Button>
           </li>

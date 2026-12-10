@@ -2,6 +2,7 @@ import React from "react";
 import { CharacterImage } from "@/components/common/character-image";
 import { CharTableType } from "@/types/raid";
 import { useTranslations } from "@/lib/i18n";
+import { shareWeight } from "@/utils/weight";
 
 interface CharacterUsageTableProps {
   title: string;
@@ -12,23 +13,25 @@ export const CharacterUsageTable = React.memo(
   ({ title, data }: CharacterUsageTableProps) => {
     const { t } = useTranslations();
     return (
-      <div className="min-w-0">
-        <h4 className="font-bold mb-2 text-left text-sm sm:text-base">
+      <div className="ba-group">
+        <h4 className={title === "STRIKER" ? "ba-striker" : "ba-special"}>
           {title}
         </h4>
-        <div className="max-h-80 overflow-y-auto border rounded">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-background">
-              <tr className="border-b">
-                <th className="text-left p-1 sm:p-2">{t("party.summary.charUsage.colName")}</th>
-                <th className="text-right p-1 sm:p-2">{t("party.summary.charUsage.colRate")}</th>
+        <div className="max-h-80 overflow-y-auto">
+          <table className="ba-table">
+            <thead className="sticky top-0">
+              <tr>
+                <th>{t("party.summary.charUsage.colName")}</th>
+                <th className="text-right">
+                  {t("party.summary.charUsage.colRate")}
+                </th>
               </tr>
             </thead>
             <tbody>
               {data.map((char) => (
-                <tr key={char.key} className="border-b hover:bg-muted/50">
-                  <td className="p-1 sm:p-2">
-                    <div className="flex items-center gap-2">
+                <tr key={char.key} className="hover:bg-muted/50">
+                  <td>
+                    <div className="ba-row">
                       <CharacterImage
                         studentId={char.studentId}
                         alt={char.name}
@@ -39,13 +42,8 @@ export const CharacterUsageTable = React.memo(
                     </div>
                   </td>
                   <td
-                    className={`p-1 sm:p-2 text-right ${
-                      char.percent > 90
-                        ? "text-red-600 font-bold"
-                        : char.percent > 20
-                        ? "text-sky-500  font-bold"
-                        : ""
-                    }`}
+                    className="text-right"
+                    data-weight={shareWeight(char.percent)}
                   >
                     {char.percent}%
                   </td>
@@ -56,7 +54,7 @@ export const CharacterUsageTable = React.memo(
         </div>
       </div>
     );
-  }
+  },
 );
 
 CharacterUsageTable.displayName = "CharacterUsageTable";

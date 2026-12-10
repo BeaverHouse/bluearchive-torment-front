@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, memo, useMemo } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from "@/design-system/components/ui/checkbox";
 import { Cascader } from "@/components/shared/cascader";
 import { MultiSelect } from "@/components/shared/multi-select";
 import { FilterOption } from "@/types/raid";
 import { PartyFilterState } from "@/types/filter";
 import { scoreInfo } from "@/constants/score";
 import { StudentSearchData } from "@/utils/search";
-import { RangeChip } from "@/components/ui/range-chip";
-import { ScoreChip } from "@/components/ui/score-chip";
+import { RangeChip } from "@/design-system/components/ui/range-chip";
+import { ScoreChip } from "@/design-system/components/ui/score-chip";
 import { useTranslations } from "@/lib/i18n";
 
 interface PartyFilterProps {
@@ -142,7 +142,7 @@ function PartyFilterComponent({
 
   return (
     <>
-      <div className="mb-4 grid grid-cols-2 gap-2">
+      <div className="ba-group grid-cols-2">
         {showScoreButtons && (
           <ScoreChip
             label={t("common.score")}
@@ -168,17 +168,15 @@ function PartyFilterComponent({
       {!hideIncludeExclude && (
         <>
           {/* 포함 캐릭터 Filter */}
-          <div className="mb-4">
-            <label className="text-sm font-medium mb-2 block">
-              {t("party.filter.include")}
-            </label>
+          <div className="ba-group">
+            <label className="ba-label">{t("party.filter.include")}</label>
             <Cascader
               multiple
               options={filterOptions}
               value={filters.includeList}
               onChange={handleIncludeChange}
               placeholder={t("party.filter.includePlaceholder")}
-              className="w-full px-2"
+              className="w-full"
               allowClear
               showSearch
               studentSearchMap={studentSearchMap}
@@ -186,29 +184,27 @@ function PartyFilterComponent({
           </div>
 
           {/* 제외 캐릭터 Filter */}
-          <div className="mb-4">
-            <label className="text-sm font-medium mb-2 block">
-              {t("party.filter.exclude")}
-            </label>
+          <div className="ba-group">
+            <label className="ba-label">{t("party.filter.exclude")}</label>
             <MultiSelect
               options={excludeOptions}
               value={filters.excludeList}
               onChange={handleExcludeChange}
               placeholder={t("party.filter.excludePlaceholder")}
-              className="w-full px-2"
+              className="w-full"
               allowClear
               showSearch
               studentSearchMap={studentSearchMap}
             />
           </div>
 
-          <div className="flex items-center space-x-2 mb-4">
+          <div className="ba-row">
             <Checkbox
               id="hardExclude"
               checked={filters.hardExclude}
               onCheckedChange={handleHardExcludeChange}
             />
-            <label htmlFor="hardExclude" className="text-sm">
+            <label htmlFor="hardExclude">
               {t("party.filter.excludeFromAssist")}
             </label>
           </div>
@@ -216,16 +212,14 @@ function PartyFilterComponent({
       )}
 
       {/* 조력자 Filter */}
-      <div className="mb-4">
-        <label className="text-sm font-medium mb-2 block">
-          {t("common.assist")}
-        </label>
+      <div className="ba-group">
+        <label className="ba-label">{t("common.assist")}</label>
         <Cascader
           options={assistOptions}
           value={assistValue}
           onChange={handleAssistChange}
           placeholder={t("party.filter.assistPlaceholder")}
-          className="w-full px-2"
+          className="w-full"
           allowClear
           showSearch
           studentSearchMap={studentSearchMap}
@@ -233,29 +227,29 @@ function PartyFilterComponent({
       </div>
 
       {/* 체크박스 옵션들 */}
-      <div className="flex items-center space-x-2 mb-2">
-        <Checkbox
-          id="allowDuplicate"
-          checked={filters.allowDuplicate}
-          onCheckedChange={handleAllowDuplicateChange}
-        />
-        <label htmlFor="allowDuplicate" className="text-sm">
-          {t("party.filter.allowAssistDup")}
-        </label>
-      </div>
-
-      {showYoutubeOnly && (
-        <div className="flex items-center space-x-2">
+      <div className="ba-group">
+        <div className="ba-row">
           <Checkbox
-            id="youtubeOnly"
-            checked={filters.youtubeOnly}
-            onCheckedChange={handleYoutubeOnlyChange}
+            id="allowDuplicate"
+            checked={filters.allowDuplicate}
+            onCheckedChange={handleAllowDuplicateChange}
           />
-          <label htmlFor="youtubeOnly" className="text-sm">
-            {t("party.filter.youtubeOnly")}
+          <label htmlFor="allowDuplicate">
+            {t("party.filter.allowAssistDup")}
           </label>
         </div>
-      )}
+
+        {showYoutubeOnly && (
+          <div className="ba-row">
+            <Checkbox
+              id="youtubeOnly"
+              checked={filters.youtubeOnly}
+              onCheckedChange={handleYoutubeOnlyChange}
+            />
+            <label htmlFor="youtubeOnly">{t("party.filter.youtubeOnly")}</label>
+          </div>
+        )}
+      </div>
     </>
   );
 }
