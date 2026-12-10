@@ -5,13 +5,10 @@
 /* tokens.json generates this file with every color and size. */
 @import "../../../public/design/tokens.css";
 
-/* The game's face for the Korean server, which sets every word of the site. */
-@font-face {
-  font-family: "GyeonggiTitle";
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GyeonggiTitleM.woff")
-    format("woff");
-  font-display: swap;
-}
+/* The game's face for the Korean server, which sets every word of the site. The site serves it
+   in pieces, and a browser fetches the pieces that hold the characters a page shows.
+   scripts/slice_font.py writes this file and the pieces from the whole font. */
+@import "./fonts.css";
 
 /* The names Tailwind and the site's controls ask for, given the system's values. Yellow is the
    system's accent and marks one thing in view, so a control's hover takes the muted fill and
