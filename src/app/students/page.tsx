@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { useTotalAnalysis } from "@/hooks/use-total-analysis";
 import { useStudentMaps } from "@/hooks/use-student-maps";
-import { StudentImage } from "@/components/features/student/student-image";
+import { StudentPortrait } from "@/components/features/student/student-image";
 import { Page } from "@/design-system/components/common/Page";
 import { Input } from "@/design-system/components/ui/input";
 import {
@@ -82,8 +82,8 @@ export default function StudentsPage() {
               href={`/students/${s.id}`}
               className="ba-portrait hover:text-primary"
             >
-              <StudentImage code={s.id} size={72} />
-              <span className="w-full truncate">{s.name}</span>
+              <StudentPortrait code={s.id} size={72} />
+              {s.name}
             </Link>
           ))}
         </div>

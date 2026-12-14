@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import {
   Home,
   Calculator,
-  ChevronDown,
   CircleHelp,
   ClipboardCheck,
+  ListChecks,
   Users,
   Search,
   Video,
@@ -25,21 +25,15 @@ import {
   SidebarMenuButton,
   useSidebar,
 } from "@/design-system/components/ui/sidebar";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/design-system/components/ui/collapsible";
 import { useTranslations } from "@/lib/i18n";
 import { LOCAL_EDIT_ENABLED } from "@/constants/video-edit";
 import { VIDEO_LIST_URL } from "@/constants/video-list";
 
 type MenuItem = {
   titleKey: string;
-  url?: string;
+  url: string;
   icon?: typeof Home;
   image?: string;
-  subItems?: { titleKey: string; url: string }[];
 };
 
 const menuItems: MenuItem[] = [
@@ -47,14 +41,13 @@ const menuItems: MenuItem[] = [
   { titleKey: "common.aronaArchive", url: "/guide", image: "/arona.webp" },
   { titleKey: "common.partyFinder", url: "/party", icon: Search },
   { titleKey: "common.videos", url: VIDEO_LIST_URL, icon: Video },
+  { titleKey: "plan.title", url: "/plan", icon: ListChecks },
   { titleKey: "common.students", url: "/students", icon: Users },
   { titleKey: "common.siteGuide", url: "/help", icon: CircleHelp },
   {
-    titleKey: "nav.calculator",
+    titleKey: "common.scoreCalculator",
+    url: "/calculator/score",
     icon: Calculator,
-    subItems: [
-      { titleKey: "common.scoreCalculator", url: "/calculator/score" },
-    ],
   },
   // The review page exists only on a local server.
   ...(LOCAL_EDIT_ENABLED
@@ -96,44 +89,6 @@ export function AppSidebar() {
             <SidebarMenu>
               {menuItems.map((item) => {
                 const title = t(item.titleKey);
-                if (item.subItems) {
-                  const Icon = item.icon;
-                  return (
-                    <Collapsible
-                      key={item.titleKey}
-                      defaultOpen
-                      className="group/collapsible"
-                    >
-                      <SidebarMenuItem>
-                        <CollapsibleTrigger asChild>
-                          <SidebarMenuButton>
-                            {Icon && <Icon />}
-                            <span>{title}</span>
-                            <ChevronDown className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
-                          </SidebarMenuButton>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent>
-                          <div className="ba-box">
-                            {item.subItems.map((subItem) => (
-                              <SidebarMenuButton
-                                key={subItem.titleKey}
-                                asChild
-                                isActive={pathname === subItem.url}
-                              >
-                                <Link
-                                  href={subItem.url}
-                                  onClick={handleMenuClick}
-                                >
-                                  <span>{t(subItem.titleKey)}</span>
-                                </Link>
-                              </SidebarMenuButton>
-                            ))}
-                          </div>
-                        </CollapsibleContent>
-                      </SidebarMenuItem>
-                    </Collapsible>
-                  );
-                }
                 const Icon = item.icon;
                 return (
                   <SidebarMenuItem key={item.titleKey}>
@@ -146,7 +101,7 @@ export function AppSidebar() {
                             pathname.startsWith(`${item.url}/`)
                       }
                     >
-                      <Link href={item.url!} onClick={handleMenuClick}>
+                      <Link href={item.url} onClick={handleMenuClick}>
                         {item.image ? (
                           <Image
                             src={item.image}

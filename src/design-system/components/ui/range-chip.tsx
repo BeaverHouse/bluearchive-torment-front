@@ -118,14 +118,12 @@ function RangeChipComponent({
               {displayText}
             </span>
           </span>
-          <ChevronDown className="size-4 opacity-50" />
+          <ChevronDown className="opacity-50" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-3" align="start">
         <div className="space-y-3">
-          <p className="">
-            {t("ui.scoreChip.range").replace("{label}", label)}
-          </p>
+          <p>{t("ui.scoreChip.range").replace("{label}", label)}</p>
           <div className="flex items-center gap-2">
             <Select
               value={localMin.toString()}
@@ -163,15 +161,10 @@ function RangeChipComponent({
 
           {/* 버튼 */}
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleReset}
-              className="flex-1"
-            >
+            <Button variant="outline" onClick={handleReset} className="flex-1">
               {t("common.reset")}
             </Button>
-            <Button size="sm" onClick={handleApply} className="flex-1">
+            <Button onClick={handleApply} className="flex-1">
               {t("common.apply")}
             </Button>
           </div>

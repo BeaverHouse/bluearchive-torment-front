@@ -117,7 +117,7 @@ function GuideContent() {
             )}
           >
             <div className="ba-row max-lg:hidden">
-              <BookOpen className="h-4 w-4 text-primary" />
+              <BookOpen className="text-primary" />
               <h2>{t("guide.tab.records")}</h2>
             </div>
             <p className="ba-dim lg:hidden">{t("guide.records.subtitle")}</p>

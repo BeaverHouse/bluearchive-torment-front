@@ -153,21 +153,19 @@ export function AISearchChat({
         <PyroxeneBadge />
         <Button
           variant="ghost"
-          size="sm"
           className="text-muted-foreground"
           onClick={openApiKeyModal}
         >
-          <Key className="h-4 w-4" />
+          <Key />
           <span className={toolbarLabel}>{keyLabel}</span>
         </Button>
         {messages.length > 0 && (
           <Button
             variant="ghost"
-            size="sm"
             className="text-muted-foreground"
             onClick={clearChat}
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 />
             <span className={toolbarLabel}>{t("arona.reset")}</span>
           </Button>
         )}

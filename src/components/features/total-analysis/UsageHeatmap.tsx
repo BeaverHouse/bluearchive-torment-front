@@ -178,7 +178,7 @@ export function UsageHeatmap({
         <div className="overflow-x-auto">
           <div className="ba-section mx-auto w-fit">
             {/* One grid, so the column names stand over their cells. */}
-            <div className="ba-item grid-cols-[90px_repeat(6,68px)] items-center">
+            <div className="ba-item grid-cols-[auto_repeat(6,88px)] items-center">
               <div />
               {COLUMN_TYPES.map((type) => (
                 <div key={type} className="ba-small text-center">
@@ -188,7 +188,7 @@ export function UsageHeatmap({
 
               {ALL_BOSSES.map((boss) => (
                 <Fragment key={boss}>
-                  <div className="ba-small truncate text-right">
+                  <div className="ba-small text-right whitespace-nowrap">
                     {bossDisplayName(boss, t)}
                   </div>
                   {COLUMN_TYPES.map((colType) => {

@@ -6,8 +6,7 @@
 @import "../../../public/design/tokens.css";
 
 /* The game's face for the Korean server, which sets every word of the site. The site serves it
-   in pieces, and a browser fetches the pieces that hold the characters a page shows.
-   scripts/slice_font.py writes this file and the pieces from the whole font. */
+   in pieces, and a browser fetches the pieces that hold the characters a page shows. */
 @import "./fonts.css";
 
 /* The names Tailwind and the site's controls ask for, given the system's values. Yellow is the

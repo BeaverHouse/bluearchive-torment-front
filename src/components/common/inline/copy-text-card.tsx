@@ -28,9 +28,9 @@ export function CopyTextCard({ text }: CopyTextCardProps) {
     >
       <span className="truncate">{text}</span>
       {copied ? (
-        <Check className="h-3.5 w-3.5 flex-shrink-0 text-primary" />
+        <Check className="flex-shrink-0 text-primary" />
       ) : (
-        <Copy className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+        <Copy className="flex-shrink-0 text-muted-foreground" />
       )}
     </button>
   );

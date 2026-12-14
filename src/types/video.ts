@@ -51,15 +51,6 @@ export function buildVideoUrl(
   return `https://www.youtube.com/watch?v=${videoId}`;
 }
 
-export function buildVideoEmbedUrl(
-  platform: VideoPlatform,
-  videoId: string,
-): string {
-  if (platform === "bilibili")
-    return `https://player.bilibili.com/player.html?bvid=${videoId}&high_quality=1&autoplay=0`;
-  return `https://www.youtube.com/embed/${videoId}`;
-}
-
 export interface VideoReference {
   video_id: string;
   platform: VideoPlatform;

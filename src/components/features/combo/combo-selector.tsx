@@ -74,7 +74,7 @@ function StudentSlot({
           className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-background border hover:bg-destructive hover:text-destructive-foreground transition-colors"
           aria-label={t("combo.slot.removeAria")}
         >
-          <X className="h-3 w-3" />
+          <X />
         </button>
       )}
     </div>
@@ -174,11 +174,7 @@ export default function ComboSelector() {
                     />
                     {modeIcon && (
                       <div className="absolute bottom-0 right-0 flex size-4 items-center justify-center bg-slab text-slab-foreground rounded-sm">
-                        {modeIcon === "shield" ? (
-                          <Shield className="h-3 w-3" />
-                        ) : (
-                          <Sword className="h-3 w-3" />
-                        )}
+                        {modeIcon === "shield" ? <Shield /> : <Sword />}
                       </div>
                     )}
                   </div>
@@ -221,16 +217,11 @@ export default function ComboSelector() {
       </div>
 
       <div className="ba-row">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => setOpen(true)}
-        >
+        <Button type="button" variant="outline" onClick={() => setOpen(true)}>
           {t("common.selectStudents")}
         </Button>
         {comboCodes.length > 0 && (
-          <Button type="button" size="sm" variant="ghost" onClick={clearCombo}>
+          <Button type="button" variant="ghost" onClick={clearCombo}>
             {t("combo.clearAll")}
           </Button>
         )}
@@ -241,7 +232,7 @@ export default function ComboSelector() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col">
+        <DialogContent width="wide" className="flex flex-col">
           <DialogHeader>
             <DialogTitle>{t("common.selectStudents")}</DialogTitle>
             <DialogDescription>

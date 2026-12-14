@@ -31,7 +31,7 @@ export function BasicInfoEditor({
             value={score}
             onChange={(e) => onUpdateScore(parseInt(e.target.value) || 0)}
             placeholder={t("videoAnalysis.edit.scorePlaceholder")}
-            className="h-9 w-full"
+            className="w-full"
           />
         </div>
         <div className="ba-group">

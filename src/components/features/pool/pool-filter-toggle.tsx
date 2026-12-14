@@ -83,7 +83,6 @@ export default function PoolFilterToggle({
         </span>
         <Button
           type="button"
-          size="sm"
           variant="outline"
           onClick={() => setEditorOpen(true)}
           className="w-full sm:w-auto"
@@ -103,7 +102,6 @@ export default function PoolFilterToggle({
               <Button
                 key={opt.value}
                 type="button"
-                size="sm"
                 variant={policy === opt.value ? "default" : "outline"}
                 onClick={() => setPolicy(opt.value)}
                 title={t(opt.hintKey)}
@@ -120,7 +118,6 @@ export default function PoolFilterToggle({
               <Button
                 key={opt.value}
                 type="button"
-                size="sm"
                 variant={maxMissing === opt.value ? "default" : "outline"}
                 onClick={() => setMaxMissing(opt.value)}
                 title={t(opt.hintKey)}

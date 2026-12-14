@@ -12,7 +12,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={cn(
-          "ba-field h-10 file:border-0 file:bg-transparent disabled:cursor-not-allowed disabled:opacity-50",
+          "ba-field file:border-0 file:bg-transparent disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         ref={ref}

@@ -17,14 +17,14 @@ export function Footer() {
           className="ba-flat"
           aria-label="GitHub"
         >
-          <Github className="h-5 w-5" />
+          <Github />
         </Link>
         <Link
           href="mailto:haulrest@gmail.com"
           className="ba-flat"
           aria-label="Email"
         >
-          <Mail className="h-5 w-5" />
+          <Mail />
         </Link>
         <SupportButton />
       </div>

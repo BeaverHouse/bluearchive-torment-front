@@ -127,7 +127,7 @@ export function Pagination({
           value={pageSize.toString()}
           onValueChange={(value) => onPageSizeChange(parseInt(value))}
         >
-          <SelectTrigger className="w-23">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

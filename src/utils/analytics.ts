@@ -20,8 +20,7 @@ type SummarySection =
 type TotalAnalysisSection =
   "character_analysis" | "lunatic_clear_chart" | "raid_usage_carousel";
 
-type VideoSource =
-  "party_card" | "video_list" | "video_detail" | "guide" | "home";
+type VideoSource = "party_card" | "video_list" | "guide" | "home";
 
 type HomeFeature =
   | "calculator"
@@ -29,6 +28,7 @@ type HomeFeature =
   | "video"
   | "arona"
   | "guide"
+  | "plan"
   | "total_analysis";
 
 export type AnalyticsEvent =

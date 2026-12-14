@@ -24,7 +24,7 @@ export function TrustFooter({
     <div className="ba-list">
       <hr className="border-rule" />
       <span className="ba-row ba-tag justify-self-start">
-        <Sparkles className="h-3.5 w-3.5" />
+        <Sparkles />
         {t("wiki.trust.aiBadge")}
       </span>
 
@@ -51,7 +51,7 @@ export function TrustFooter({
             data-tone="primary"
             className="ba-key w-fit"
           >
-            <MessageCircle className="h-4 w-4" />
+            <MessageCircle />
             {t("common.askArona")}
           </Link>
         )}

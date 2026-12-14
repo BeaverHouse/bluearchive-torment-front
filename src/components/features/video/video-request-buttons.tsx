@@ -19,7 +19,7 @@ export function VideoRequestButtons({ raidId }: { raidId?: string }) {
   return (
     <div className="ba-row ml-auto">
       {raid && (
-        <Button asChild size="sm" variant="secondary">
+        <Button asChild variant="secondary">
           <a
             href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
               generateSearchKeyword(raid.name_ko ?? raid.name, ""),

@@ -61,7 +61,6 @@ export function FeedbackPanel({
       />
       <div className="ba-row">
         <Button
-          size="sm"
           onClick={submit}
           disabled={state === "sending" || !comment.trim()}
         >

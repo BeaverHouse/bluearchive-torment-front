@@ -13,8 +13,9 @@ student list, the talk with Arona and a record of hers from it, and a sheet of e
 ## Source and consumer
 
 `systems/batorment/tokens.json` owns every color, size and shadow.
-`platforms/web/styles/components.css` owns every part. `node scripts/sync.mjs batorment` will
-distribute them to `web-batorment` once the draft is accepted; until then the site is unchanged.
+`platforms/web/styles/components.css` owns every part. `node systems/batorment/scripts/sync.mjs`
+will distribute them to `web-batorment` once the draft is accepted; until then the site is
+unchanged.
 
 ## One part, one look
 
@@ -88,7 +89,17 @@ body, at one angle, `--slant`, everywhere.
   the footer says it is an unofficial fan site.
 - What is pressed with words leans; what is read stands straight. A sheet, a file, a field, a
   tick box and a portrait have square sides, and so does a key that holds one mark: a mark in a
-  leaning box reads as crooked.
+  leaning box reads as crooked. A selector is a field: it shows what was picked, so it lies
+  flat with a field's edge and never stands on a key's shadow. A leaning key is drawn inside
+  its own box, so its corners touch the box's sides and no edge beside it cuts them.
+- A command, a field and a selector are one height, the control height, on every page. No
+  page picks a smaller or a larger one.
+- A mark beside words takes its size from those words and stands on their line. No page gives
+  a mark a size of its own.
+- A map of shares is one blue, deeper the more a cell took.
+- A figure that matters, such as a score or a rank, is the size of a heading wherever it
+  stands, upright.
+- A name is never cut: a student's name wraps under the portrait.
 - A notice and a label never look alike. A label is a dark slab; a notice is a pale strip.
 - Room shows what belongs together: 4 to 8px inside a group, 16px between groups on one sheet,
   24px between sheets and 40px between a page's sections. What answers a message, such as its
@@ -102,8 +113,8 @@ body, at one angle, `--slant`, everywhere.
   chat bubble. The special clears and the detail stay folds, and a fold's closed line says
   what it holds.
 - A record longer than a window gains its contents beside it on a wide window.
-- The party card is web-batorment's `PartyCard`, a copy of the game's raid screen. It is not
-  restyled here; it lies on a ruled row as it is.
+- The party card is `ba-party`: one sheet with the standing over a row of six students for each
+  team, parted by ruled lines and never by boxes.
 - The four attack colors mean those attacks. No other part uses them. STRIKER red and SPECIAL
   blue mean those roles.
 - Headings, names, numbers and keys are set in the game's face; text read at length is the

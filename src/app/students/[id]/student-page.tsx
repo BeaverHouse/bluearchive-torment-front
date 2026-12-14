@@ -11,10 +11,11 @@ import {
   BookOpen,
   MessageCircle,
   Search,
+  TriangleAlert,
 } from "lucide-react";
 import { useTotalAnalysis } from "@/hooks/use-total-analysis";
 import { useStudentMaps } from "@/hooks/use-student-maps";
-import { StudentImage } from "@/components/features/student/student-image";
+import { StudentPortrait } from "@/components/features/student/student-image";
 import { StarDistChart } from "@/components/features/total-analysis/StarDistChart";
 import { UsageHeatmap } from "@/components/features/total-analysis/UsageHeatmap";
 import { AronaNoteCard } from "@/components/features/wiki/arona-note-card";
@@ -128,7 +129,10 @@ function UsageSection({
     <>
       <section className="ba-group">
         <UsageHeatmap characterData={char} raidAnalyses={raidAnalyses} />
-        <p className="ba-dim ba-small">⚠ {t("students.population")}</p>
+        <p className="ba-row ba-dim ba-small">
+          <TriangleAlert />
+          {t("students.population")}
+        </p>
       </section>
 
       {/* Synergy + star distribution — equal height */}
@@ -148,7 +152,7 @@ function UsageSection({
                   <span className="ba-dim w-4 shrink-0 text-center">
                     {idx + 1}
                   </span>
-                  <StudentImage code={s.studentId} size={36} />
+                  <StudentPortrait code={s.studentId} size={36} />
                   <span className="flex-1 truncate">
                     {studentsMap[s.studentId.toString()] || s.studentId}
                   </span>
@@ -182,7 +186,7 @@ function RelatedReports({ reports }: { reports: ReportRef[] }) {
           <div key={r.slug} className="ba-sheet ba-body ba-group">
             <Link href={`/guide/${r.slug}`} className="group ba-item">
               <span className="ba-row items-start group-hover:text-primary">
-                <BookOpen className="h-4 w-4 shrink-0 text-primary" />
+                <BookOpen className="shrink-0 text-primary" />
                 {r.title}
               </span>
               {r.summary && (
@@ -191,10 +195,10 @@ function RelatedReports({ reports }: { reports: ReportRef[] }) {
             </Link>
             {r.raidIds[0] && (
               <Link
-                href={`/party?season=${encodeURIComponent(r.raidIds[0])}`}
+                href={`/party?season=${encodeURIComponent(r.raidIds[0])}&tab=summary`}
                 className="ba-link ba-small ba-row justify-self-start"
               >
-                <Search className="h-3.5 w-3.5" />
+                <Search />
                 {t("students.related.party")}
               </Link>
             )}
@@ -261,7 +265,7 @@ export default function StudentDetailPage() {
         <div className="ba-row ba-row-apart items-start">
           <div className="ba-row">
             <div className="ba-frame shrink-0">
-              <StudentImage code={studentId} size={72} />
+              <StudentPortrait code={studentId} size={72} />
             </div>
             <div className="ba-row ba-row-wrap">
               <h1 className="ba-heading break-keep">{name}</h1>
@@ -296,7 +300,7 @@ export default function StudentDetailPage() {
                 className="rounded-[3px]"
               />
               <span className="hidden sm:inline">SchaleDB</span>
-              <ExternalLink className="hidden h-3 w-3 sm:block" />
+              <ExternalLink className="hidden sm:block" />
             </a>
           </div>
         </div>

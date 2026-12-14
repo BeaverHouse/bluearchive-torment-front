@@ -189,11 +189,7 @@ export function Feedback({
                 {new Date(item.created_at).toLocaleString("ko-KR")}
               </p>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onResolve(item.id)}
-            >
+            <Button variant="ghost" onClick={() => onResolve(item.id)}>
               <Check />
               {t("videoAnalysis.edit.feedbackResolve")}
             </Button>

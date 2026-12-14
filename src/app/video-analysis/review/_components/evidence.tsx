@@ -30,7 +30,6 @@ export function Evidence({
       <div className="ba-row">
         {frames.length > 0 && (
           <Button
-            size="sm"
             variant={playing ? "outline" : "secondary"}
             onClick={() => setPlaying(false)}
           >
@@ -38,7 +37,6 @@ export function Evidence({
           </Button>
         )}
         <Button
-          size="sm"
           variant={playing ? "secondary" : "outline"}
           onClick={() => setPlaying(true)}
         >

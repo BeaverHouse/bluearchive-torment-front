@@ -34,7 +34,11 @@ export function SingleSelect({
   const { t } = useTranslations();
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="ba-key-wide w-full">
+      <SelectTrigger
+        className="ba-key-wide w-full"
+        // A name too long for the selector is cut there, so hovering tells it whole.
+        title={options.find((option) => option.value === value)?.label}
+      >
         <SelectValue placeholder={placeholder ?? t("ui.select.placeholder")} />
       </SelectTrigger>
       <SelectContent className="max-h-[300px] overflow-y-auto">

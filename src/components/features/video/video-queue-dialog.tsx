@@ -72,12 +72,12 @@ export function VideoQueueDialog({ raids }: VideoQueueDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" onClick={handleFetchQueueStatus}>
-          <Clock className="h-4 w-4" />
+        <Button variant="outline" onClick={handleFetchQueueStatus}>
+          <Clock />
           {t("videoAnalysis.queue.button")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent width="wide">
         <DialogHeader>
           <DialogTitle>{t("videoAnalysis.queue.title")}</DialogTitle>
         </DialogHeader>
@@ -85,7 +85,6 @@ export function VideoQueueDialog({ raids }: VideoQueueDialogProps) {
         <div className="flex justify-end">
           <Button
             variant="outline"
-            size="sm"
             onClick={handleFetchQueueStatus}
             disabled={loading}
           >
@@ -98,7 +97,7 @@ export function VideoQueueDialog({ raids }: VideoQueueDialogProps) {
         ) : queueItems.length === 0 ? (
           <div className="ba-empty">{t("videoAnalysis.queue.empty")}</div>
         ) : (
-          <div className="ba-rows max-h-96 overflow-y-auto">
+          <div className="ba-sheet ba-rows">
             {queueItems.map((item) => {
               const videoUrl = buildVideoUrl(item.platform, item.video_id);
               return (

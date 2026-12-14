@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Search, Users, Video, Calculator, Sprout } from "lucide-react";
+import {
+  Search,
+  Users,
+  Video,
+  Calculator,
+  ListChecks,
+  Sprout,
+} from "lucide-react";
 import { SupportButton } from "@/components/common/support-modal";
 import { AskArona } from "@/components/features/ai-search/AskArona";
 import { Page } from "@/design-system/components/common/Page";
@@ -20,6 +27,7 @@ type Feature = {
     | "video"
     | "arona"
     | "calculator"
+    | "plan"
     | "guide";
 } & ({ icon: typeof Search } | { image: string; badge: string });
 
@@ -52,6 +60,13 @@ const features: Feature[] = [
     href: VIDEO_LIST_URL,
     feature: "video",
     icon: Video,
+  },
+  {
+    titleKey: "plan.title",
+    descKey: "plan.description",
+    href: "/plan",
+    feature: "plan",
+    icon: ListChecks,
   },
   {
     titleKey: "common.scoreCalculator",
@@ -127,7 +142,7 @@ export default function Home() {
           <p>
             {t("home.data.raid.prefix")}
             <a
-              href="https://plana-stats.vercel.app/"
+              href="https://www.plana-stats.com/"
               target="_blank"
               rel="noreferrer"
               className="!underline underline-offset-2 hover:text-foreground"

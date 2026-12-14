@@ -36,7 +36,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
               className="ba-option w-full justify-between"
             >
               {LOCALE_LABELS[l]}
-              {l === locale && <Check className="h-3.5 w-3.5 text-primary" />}
+              {l === locale && <Check className="text-primary" />}
             </button>
           ))}
         </PopoverContent>
@@ -46,15 +46,11 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="ba-row">
-      <Globe
-        className="h-4 w-4 text-muted-foreground"
-        aria-label={t("language")}
-      />
+      <Globe className="text-muted-foreground" aria-label={t("language")} />
       {LOCALES.map((l) => (
         <Button
           key={l}
           variant={locale === l ? "default" : "outline"}
-          size="sm"
           onClick={() => setLocale(l)}
         >
           {LOCALE_LABELS[l]}

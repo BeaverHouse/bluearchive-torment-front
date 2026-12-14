@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { Button } from "@/design-system/components/ui/button";
 import { Input } from "@/design-system/components/ui/input";
@@ -26,6 +25,7 @@ import { RaidInfo } from "@/types/raid";
 import { getRaidName, getRaidStatusText } from "@/hooks/use-raids";
 import { Badge } from "@/design-system/components/ui/badge";
 import { useTranslations } from "@/lib/i18n";
+import { VideoModal } from "./video-modal";
 
 interface AddVideoDialogProps {
   raids: RaidInfo[];
@@ -33,8 +33,12 @@ interface AddVideoDialogProps {
 
 export function AddVideoDialog({ raids }: AddVideoDialogProps) {
   const { t, locale } = useTranslations();
-  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  // The already analyzed video the visitor chose to watch.
+  const [existing, setExisting] = useState<{
+    videoId: string;
+    raidId: string;
+  } | null>(null);
   const [raidId, setRaidId] = useState<string>("");
   const [videoInput, setVideoInput] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
@@ -71,7 +75,6 @@ export function AddVideoDialog({ raids }: AddVideoDialogProps) {
       );
 
       if (result.existingVideo) {
-        const { videoId, raidId: existingRaidId } = result.existingVideo;
         setIsOpen(false);
         setRaidId("");
         setVideoInput("");
@@ -84,9 +87,7 @@ export function AddVideoDialog({ raids }: AddVideoDialogProps) {
           confirmButtonText: t("video.add.existing.go"),
           cancelButtonText: t("common.cancel"),
         });
-        if (swalResult.isConfirmed) {
-          router.push(`/video-analysis/${videoId}?raid_id=${existingRaidId}`);
-        }
+        if (swalResult.isConfirmed) setExisting(result.existingVideo);
         return;
       }
 
@@ -113,62 +114,67 @@ export function AddVideoDialog({ raids }: AddVideoDialogProps) {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button variant="secondary" size="sm">
-          <Plus />
-          {t("video.add.button")}
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t("video.add.title")}</DialogTitle>
-        </DialogHeader>
-        <div className="ba-list">
-          <div className="ba-group">
-            <label className="ba-label">{t("video.add.raidLabel")}</label>
-            <Select value={raidId} onValueChange={setRaidId}>
-              <SelectTrigger>
-                <SelectValue placeholder={t("video.add.raidPlaceholder")} />
-              </SelectTrigger>
-              <SelectContent className="max-h-[300px] overflow-y-auto">
-                {raids.map((raid) => {
-                  const status = getRaidStatusText(raid, t, now);
-                  return (
-                    <SelectItem key={raid.id} value={raid.id}>
-                      {getRaidName(raid, locale)}
-                      {status && <Badge variant="secondary">{status}</Badge>}
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
+    <>
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogTrigger asChild>
+          <Button variant="secondary">
+            <Plus />
+            {t("video.add.button")}
+          </Button>
+        </DialogTrigger>
+        <DialogContent width="narrow">
+          <DialogHeader>
+            <DialogTitle>{t("video.add.title")}</DialogTitle>
+          </DialogHeader>
+          <div className="ba-list">
+            <div className="ba-group">
+              <label className="ba-label">{t("video.add.raidLabel")}</label>
+              <Select value={raidId} onValueChange={setRaidId}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t("video.add.raidPlaceholder")} />
+                </SelectTrigger>
+                <SelectContent className="max-h-[300px] overflow-y-auto">
+                  {raids.map((raid) => {
+                    const status = getRaidStatusText(raid, t, now);
+                    return (
+                      <SelectItem key={raid.id} value={raid.id}>
+                        {getRaidName(raid, locale)}
+                        {status && <Badge variant="secondary">{status}</Badge>}
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="ba-group">
+              <label className="ba-label">{t("video.add.urlLabel")}</label>
+              <Input
+                value={videoInput}
+                onChange={(e) => setVideoInput(e.target.value)}
+                placeholder={t("video.add.urlPlaceholder")}
+              />
+            </div>
+            <div className="ba-row justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setIsOpen(false)}
+                disabled={submitting}
+              >
+                {t("common.cancel")}
+              </Button>
+              <Button
+                onClick={handleAddToQueue}
+                disabled={submitting || !raidId || !videoInput}
+              >
+                {submitting ? t("common.saving") : t("video.add.submit")}
+              </Button>
+            </div>
           </div>
-          <div className="ba-group">
-            <label className="ba-label">{t("video.add.urlLabel")}</label>
-            <Input
-              value={videoInput}
-              onChange={(e) => setVideoInput(e.target.value)}
-              placeholder={t("video.add.urlPlaceholder")}
-            />
-          </div>
-          <div className="ba-row justify-end">
-            <Button
-              variant="outline"
-              onClick={() => setIsOpen(false)}
-              disabled={submitting}
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button
-              onClick={handleAddToQueue}
-              disabled={submitting || !raidId || !videoInput}
-            >
-              {submitting ? t("common.saving") : t("video.add.submit")}
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+      {existing && (
+        <VideoModal {...existing} open onOpenChange={() => setExisting(null)} />
+      )}
+    </>
   );
 }

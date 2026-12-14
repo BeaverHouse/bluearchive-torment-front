@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import { Card, CardContent } from "@/design-system/components/ui/card";
 import { Badge } from "@/design-system/components/ui/badge";
@@ -13,6 +12,7 @@ import {
 } from "@/hooks/use-raids";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
+import { VideoModal } from "./video-modal";
 
 interface VideoListProps {
   videos: VideoListItem[];
@@ -141,7 +141,7 @@ export function VerifyMark({
       aria-hidden="true"
       className={`ba-tag ${level === 1 ? "bg-slab text-mark" : "bg-mark text-mark-foreground"} ${className ?? ""}`}
     >
-      <Icon className="h-3 w-3" />
+      <Icon />
     </div>
   );
 }
@@ -149,6 +149,7 @@ export function VerifyMark({
 export function VideoList({ videos }: VideoListProps) {
   const { raids } = useRaids();
   const { t, locale } = useTranslations();
+  const [opened, setOpened] = useState<VideoListItem | null>(null);
 
   const getRaidName = (raidId: string | null): string | null => {
     if (!raidId) return null;
@@ -158,57 +159,64 @@ export function VideoList({ videos }: VideoListProps) {
 
   return (
     <div className="ba-list sm:grid-cols-2 lg:grid-cols-3">
-      {videos.map((video) => {
-        // 각 비디오의 raid_id는 필수로 전달
-        const href = `/video-analysis/${video.video_id}?raid_id=${video.raid_id}`;
-
-        return (
-          <Link
-            key={video.video_id}
-            href={href}
-            onClick={() =>
-              trackEvent("video_open", {
-                video_source: "video_list",
-                video_id: video.video_id,
-                raid_id: video.raid_id || "unknown",
-                ...(video.score !== undefined ? { score: video.score } : {}),
-              })
-            }
-          >
-            <Card className="h-full overflow-hidden">
-              <div className="relative aspect-video bg-muted overflow-hidden">
-                <VideoThumbnail video={video} />
-                <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                  <Play className="h-10 w-10 text-white" />
+      {videos.map((video) => (
+        <button
+          key={video.video_id}
+          type="button"
+          className="cursor-pointer text-left"
+          onClick={() => {
+            trackEvent("video_open", {
+              video_source: "video_list",
+              video_id: video.video_id,
+              raid_id: video.raid_id || "unknown",
+              ...(video.score !== undefined ? { score: video.score } : {}),
+            });
+            setOpened(video);
+          }}
+        >
+          <Card className="h-full overflow-hidden">
+            <div className="relative aspect-video bg-muted overflow-hidden">
+              <VideoThumbnail video={video} />
+              <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                <Play className="h-10 w-10 text-white" />
+              </div>
+            </div>
+            <CardContent className="ba-item relative flex-1">
+              <div className="ba-row ba-row-apart">
+                <h3 className="line-clamp-1">{video.title}</h3>
+                <PlatformIcon video={video} className="h-6 w-auto shrink-0" />
+              </div>
+              <div className="ba-row ba-row-apart">
+                <Badge>{video.score.toLocaleString()}</Badge>
+                <div className="ba-row ba-small ba-dim">
+                  <Calendar />
+                  {new Date(video.created_at).toLocaleDateString("ko-KR")}
                 </div>
               </div>
-              <CardContent className="ba-item relative flex-1">
-                <div className="ba-row ba-row-apart">
-                  <h3 className="line-clamp-1">{video.title}</h3>
-                  <PlatformIcon video={video} className="h-6 w-auto shrink-0" />
+              {video.raid_id && (
+                <div className="ba-row ba-small">
+                  <span>{t("common.raidLabel")}</span>
+                  <span className="ba-dim">{getRaidName(video.raid_id)}</span>
                 </div>
-                <div className="ba-row ba-row-apart">
-                  <Badge>{video.score.toLocaleString()}</Badge>
-                  <div className="ba-row ba-small ba-dim">
-                    <Calendar className="h-3 w-3" />
-                    {new Date(video.created_at).toLocaleDateString("ko-KR")}
-                  </div>
-                </div>
-                {video.raid_id && (
-                  <div className="ba-row ba-small">
-                    <span>{t("common.raidLabel")}</span>
-                    <span className="ba-dim">{getRaidName(video.raid_id)}</span>
-                  </div>
-                )}
-                <VerifyMark
-                  level={video.verify_level}
-                  className="absolute right-1 bottom-1"
-                />
-              </CardContent>
-            </Card>
-          </Link>
-        );
-      })}
+              )}
+              <VerifyMark
+                level={video.verify_level}
+                className="absolute right-1 bottom-1"
+              />
+            </CardContent>
+          </Card>
+        </button>
+      ))}
+      {opened && (
+        <VideoModal
+          videoId={opened.video_id}
+          raidId={opened.raid_id}
+          title={opened.title}
+          platform={opened.platform}
+          open
+          onOpenChange={() => setOpened(null)}
+        />
+      )}
     </div>
   );
 }

@@ -33,7 +33,7 @@ export function SupportModal({ children }: SupportModalProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-sm">
+      <DialogContent width="narrow">
         <DialogHeader>
           <DialogTitle>{t("support.title")}</DialogTitle>
         </DialogHeader>
@@ -48,7 +48,7 @@ export function SupportModal({ children }: SupportModalProps) {
               href="mailto:haulrest@gmail.com"
               className="ba-item flex items-center text-foreground underline underline-offset-2 hover:text-primary"
             >
-              <Mail className="w-3 h-3" />
+              <Mail />
               {t("support.line.contact.mail")}
             </a>
             {t("support.line.contact.suffix")}

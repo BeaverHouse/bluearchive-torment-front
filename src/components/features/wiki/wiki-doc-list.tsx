@@ -61,7 +61,7 @@ export function WikiDocList({ match }: { match: (slug: string) => boolean }) {
                 </span>
               )}
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+            <ChevronRight className="shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
           </Link>
         </li>
       ))}

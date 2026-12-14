@@ -7,7 +7,7 @@ type MarkProps = { className?: string };
 export function Github({ className }: MarkProps) {
   return (
     <svg
-      className={className}
+      className={`ba-mark ${className ?? ""}`}
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
@@ -20,7 +20,7 @@ export function Github({ className }: MarkProps) {
 export function Youtube({ className }: MarkProps) {
   return (
     <svg
-      className={className}
+      className={`ba-mark ${className ?? ""}`}
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"

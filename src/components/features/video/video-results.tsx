@@ -1,18 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Play } from "lucide-react";
 import { Badge } from "@/design-system/components/ui/badge";
 import PartyCard from "@/components/features/raid/party-card";
 import { ResultColumn } from "@/components/features/raid/result-column";
 import { PlatformIcon, VideoThumbnail } from "./video-list";
+import { VideoModal } from "./video-modal";
 import { VideoRequestButtons } from "./video-request-buttons";
-import {
-  VideoListItem,
-  buildVideoUrl,
-  platformFromVideoId,
-} from "@/types/video";
+import { VideoListItem } from "@/types/video";
 import type { PartyData } from "@/types/raid";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
@@ -51,7 +47,7 @@ function rankLabel(
 }
 
 /**
- * One video as a search result. Its thumbnail and title open the video itself.
+ * One video as a search result. Its thumbnail and title play the video in a modal.
  * A verified video's parties show as a ranking entry's do; one not verified
  * yet has no party, so it shows its score alone. Either shows where it stands
  * in the ranking.
@@ -65,58 +61,57 @@ function VideoCard({
 }) {
   const { t } = useTranslations();
   const scoreSuffix = t("party.filter.score").replace("{n}", "").trim();
-  const videoLink = {
-    href: buildVideoUrl(
-      video.platform ?? platformFromVideoId(video.video_id),
-      video.video_id,
-    ),
-    target: "_blank",
-    rel: "noopener noreferrer",
-    onClick: () =>
-      trackEvent("video_open", {
-        video_source: "video_list",
-        video_id: video.video_id,
-        raid_id: video.raid_id || "unknown",
-        score: video.score,
-      }),
+  const [open, setOpen] = useState(false);
+  const openVideo = () => {
+    trackEvent("video_open", {
+      video_source: "video_list",
+      video_id: video.video_id,
+      raid_id: video.raid_id || "unknown",
+      score: video.score,
+    });
+    setOpen(true);
   };
 
   return (
     <div className="ba-party" data-framed>
-      <div className="ba-row items-stretch">
-        <a
-          {...videoLink}
+      <figure>
+        <button
+          type="button"
+          onClick={openVideo}
           aria-label={`${t("party.video.watch")}: ${video.title}`}
-          className="ba-frame group relative block aspect-video w-40 shrink-0"
+          className="ba-frame group relative block aspect-video w-40 shrink-0 cursor-pointer"
         >
           <VideoThumbnail video={video} />
           <span className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
             <Play className="h-8 w-8 text-white" />
           </span>
-        </a>
-        <div className="ba-item flex-1 content-between">
-          {/* Two lines exactly, so a long title cannot push the card taller. */}
-          <a
-            {...videoLink}
+        </button>
+        <figcaption>
+          <button
+            type="button"
+            onClick={openVideo}
             title={video.title}
-            className="line-clamp-2 h-[2lh] hover:underline"
+            className="cursor-pointer text-left hover:underline"
           >
-            {video.title}
-          </a>
+            {/* Two lines exactly, so a long title cannot push the card taller. */}
+            <span className="line-clamp-2 h-[2lh]">{video.title}</span>
+          </button>
           <div className="ba-row ba-small ba-dim">
             <PlatformIcon video={video} className="h-4 w-auto" />
             <span>
               {new Date(video.created_at).toLocaleDateString("ko-KR")}
             </span>
-            <Link
-              href={`/video-analysis/${video.video_id}?raid_id=${video.raid_id}`}
-              className="ml-auto text-primary hover:underline"
-            >
-              {t("party.video.detail")}
-            </Link>
           </div>
-        </div>
-      </div>
+        </figcaption>
+      </figure>
+      <VideoModal
+        videoId={video.video_id}
+        raidId={video.raid_id}
+        title={video.title}
+        platform={video.platform}
+        open={open}
+        onOpenChange={setOpen}
+      />
       {video.party_data.length > 0 ? (
         <PartyCard
           embedded
@@ -134,10 +129,10 @@ function VideoCard({
             </Badge>
             {standing && <Badge variant="outline">{standing}</Badge>}
           </div>
-          <div className="ba-row">
+          <p>
             <b>{video.score}</b>
             <span className="ba-dim ba-small">{scoreSuffix}</span>
-          </div>
+          </p>
         </header>
       )}
     </div>
@@ -155,6 +150,10 @@ interface VideoResultsProps {
   heading: React.ReactNode;
   /** Message shown when no video is left. */
   emptyMessage: string;
+  page: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
 }
 
 /** The raid's verified videos the search keeps, a page at a time. */
@@ -164,6 +163,10 @@ export function VideoResults({
   ranking,
   heading,
   emptyMessage,
+  page,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
 }: VideoResultsProps) {
   const { t } = useTranslations();
   const rankByVideo = useMemo(
@@ -175,14 +178,7 @@ export function VideoResults({
       ),
     [ranking],
   );
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  // A narrower search can leave fewer pages than the one being shown.
-  const currentPage = Math.min(
-    page,
-    Math.max(1, Math.ceil(videos.length / pageSize)),
-  );
-  const start = (currentPage - 1) * pageSize;
+  const start = (page - 1) * pageSize;
 
   return (
     <ResultColumn
@@ -195,10 +191,10 @@ export function VideoResults({
       }
       emptyMessage={emptyMessage}
       total={videos.length}
-      page={currentPage}
+      page={page}
       pageSize={pageSize}
-      onPageChange={setPage}
-      onPageSizeChange={setPageSize}
+      onPageChange={onPageChange}
+      onPageSizeChange={onPageSizeChange}
     >
       {videos.slice(start, start + pageSize).map((video) => (
         <VideoCard

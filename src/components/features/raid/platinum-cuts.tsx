@@ -52,7 +52,7 @@ export function PlatinumStats({
             value={selectedRank.toString()}
             onValueChange={(value) => setSelectedRank(parseInt(value))}
           >
-            <SelectTrigger className="w-[115px] h-8">
+            <SelectTrigger className="w-[115px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="min-w-0 w-[115px]">

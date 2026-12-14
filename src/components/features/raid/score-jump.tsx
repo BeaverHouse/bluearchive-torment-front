@@ -28,7 +28,7 @@ export function ScoreJump({ onJump }: { onJump: (score: number) => void }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="secondary" size="sm" className="w-full">
+        <Button variant="secondary" className="w-full">
           <Crosshair />
           <span>{t("party.filter.scoreMove")}</span>
         </Button>
@@ -45,7 +45,7 @@ export function ScoreJump({ onJump }: { onJump: (score: number) => void }) {
               if (e.key === "Enter") jump();
             }}
           />
-          <Button className="w-full" size="sm" onClick={jump} disabled={!score}>
+          <Button className="w-full" onClick={jump} disabled={!score}>
             {t("video.add.existing.go")}
           </Button>
         </div>

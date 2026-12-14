@@ -63,7 +63,7 @@ function DocArticle({ doc }: { doc: WikiDoc }) {
           {typeLabel && <span className="ba-tag">{typeLabel}</span>}
           {terrain && (
             <span className="ba-row ba-tag">
-              <MapPin className="h-3 w-3" />
+              <MapPin />
               {terrain}
             </span>
           )}

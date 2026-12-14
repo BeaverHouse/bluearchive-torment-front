@@ -21,6 +21,8 @@ import { scoreInfo } from "@/constants/score";
 import { parseTimeToSeconds, formatSecondsToTime } from "@/utils/time";
 import { useTranslations } from "@/lib/i18n";
 import { ContextHelp } from "@/components/common/context-help";
+import { useSeasonScores } from "@/hooks/use-season-scores";
+import { RaidScoreRank, SeasonField, type Clear } from "./raid-score-rank";
 
 type Difficulty =
   | "normal"
@@ -92,8 +94,28 @@ function calculateTimeFromScore(
   return Math.max(0, Math.min(MAX_TIME_SECONDS, timeSeconds));
 }
 
+// The clear a score comes from: at one time limit each difficulty reaches its
+// own band of scores, so the score names its difficulty and its time.
+function clearOfScore(score: number, timeLimit: TimeLimit): Clear | undefined {
+  const difficulty = (Object.keys(DIFFICULTY_LABELS) as Difficulty[]).find(
+    (level) => {
+      const base = getBaseScore(level, timeLimit);
+      const top = base + MAX_TIME_SECONDS * scoreInfo[level].timeBonus;
+      return score >= base && score <= top;
+    },
+  );
+  return (
+    difficulty && {
+      difficulty: DIFFICULTY_LABELS[difficulty],
+      seconds: calculateTimeFromScore(score, difficulty, timeLimit),
+    }
+  );
+}
+
 export function RaidScoreCalculator() {
   const { t } = useTranslations();
+  const [season, setSeason] = useState("");
+  const { scores, isLoading } = useSeasonScores(season);
   const [items, setItems] = useState<CalculatorItem[]>([
     {
       id: 1,
@@ -261,6 +283,7 @@ export function RaidScoreCalculator() {
         <CardDescription>{t("calc.raid.cardDesc")}</CardDescription>
       </CardHeader>
       <div className="ba-rows">
+        <SeasonField value={season} onChange={setSeason} />
         {items.map((item, index) => (
           <div key={item.id} className="ba-list">
             <div className="ba-row ba-row-apart">
@@ -363,6 +386,17 @@ export function RaidScoreCalculator() {
                 )}
               </p>
             </div>
+
+            {season &&
+              (isLoading ? (
+                <p className="ba-dim ba-small">{t("common.loading")}</p>
+              ) : (
+                <RaidScoreRank
+                  scores={scores}
+                  score={parseInt(item.scoreInput)}
+                  toClear={(score) => clearOfScore(score, item.timeLimit)}
+                />
+              ))}
           </div>
         ))}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Pin } from "@/design-system/components/common/Pin";
 import { Pagination } from "@/components/shared/pagination";
 
 /** The header row the conditions panel and the results share, so their tops line up. */
@@ -44,10 +45,10 @@ export function ResultColumn({
 }: ResultColumnProps) {
   return (
     <section className="ba-section text-left [grid-template-areas:'head'_'pager'_'note'_'body'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'head_pager'_'note_note'_'body_body']">
-      <div className={`${COLUMN_HEADER} ba-pin-wide [grid-area:head]`}>
+      <Pin wide className={`${COLUMN_HEADER} [grid-area:head]`}>
         {heading}
-      </div>
-      <div className="ba-pin [grid-area:pager]">
+      </Pin>
+      <Pin className="[grid-area:pager]">
         <Pagination
           currentPage={page}
           totalItems={total}
@@ -56,7 +57,7 @@ export function ResultColumn({
           onPageSizeChange={onPageSizeChange}
           pageSizeOptions={PAGE_SIZES}
         />
-      </div>
+      </Pin>
       {note && (
         <div className="ba-row ba-row-wrap ba-small ba-dim [grid-area:note]">
           {note}

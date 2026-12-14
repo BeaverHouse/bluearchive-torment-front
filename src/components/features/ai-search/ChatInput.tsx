@@ -77,7 +77,7 @@ export function ChatInput({
           onClick={onStop}
           className="ba-send rounded-full"
         >
-          <Square className="h-3.5 w-3.5 fill-current" />
+          <Square className="fill-current" />
         </Button>
       ) : (
         <Button
@@ -87,7 +87,7 @@ export function ChatInput({
           aria-label={submitLabel}
           className="ba-send rounded-full hover:bg-momo-sensei/90 hover:text-white"
         >
-          <ArrowUp className="h-4 w-4" />
+          <ArrowUp />
         </Button>
       )}
     </form>

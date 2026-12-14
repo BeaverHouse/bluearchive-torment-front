@@ -8,7 +8,7 @@ import { PanelLeftIcon } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { Button } from "@/design-system/components/ui/button";
+import { IconButton } from "@/design-system/components/ui/button";
 import { useTranslations } from "@/lib/i18n";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
@@ -201,30 +201,19 @@ function Sidebar({
   );
 }
 
-function SidebarTrigger({
-  className,
-  onClick,
-  ...props
-}: React.ComponentProps<typeof Button>) {
+function SidebarTrigger() {
   const { toggleSidebar } = useSidebar();
   const { t } = useTranslations();
 
   return (
-    <Button
+    <IconButton
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
-      variant="ghost"
-      size="icon"
-      className={cn("size-7", className)}
-      onClick={(event) => {
-        onClick?.(event);
-        toggleSidebar();
-      }}
-      {...props}
+      label={t("ui.sidebar.toggle")}
+      onClick={toggleSidebar}
     >
       <PanelLeftIcon />
-      <span className="sr-only">{t("ui.sidebar.toggle")}</span>
-    </Button>
+    </IconButton>
   );
 }
 

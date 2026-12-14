@@ -29,6 +29,15 @@ import { PartyFilterState } from "@/types/filter";
 import PoolFilterToggle from "@/components/features/pool/pool-filter-toggle";
 import ComboSelector from "@/components/features/combo/combo-selector";
 import { useTranslations } from "@/lib/i18n";
+import {
+  isOwnLink,
+  linkChoices,
+  linkCodes,
+  linkFlag,
+  linkUnless,
+  readCodes,
+  writeLink,
+} from "@/lib/search-link";
 import { VideoResults } from "@/components/features/video/video-results";
 import type { VideoListItem } from "@/types/video";
 import { Badge } from "@/design-system/components/ui/badge";
@@ -222,6 +231,7 @@ function PartyPage({
         raid_id={party.video_id ? party.raid_id || season : undefined}
         matchedSubPartyIndexes={matchedSubPartyIndexes}
         missingCodes={missingCodes}
+        planRaid={season}
       />
     ));
 }
@@ -243,13 +253,13 @@ function ResultListSwitch({
       value={shown}
       onValueChange={(value) => onChange(value as ResultList)}
     >
-      <TabsList className="h-9">
+      <TabsList>
         <TabsTrigger value="party">
-          <Users className="h-4 w-4" />
+          <Users />
           {partyLabel}
         </TabsTrigger>
         <TabsTrigger value="video">
-          <Youtube className="h-4 w-4" />
+          <Youtube />
           {videoLabel}
         </TabsTrigger>
       </TabsList>
@@ -290,19 +300,13 @@ function FilterDialog({
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-9 shrink-0"
-          aria-label={t("party.search.filter")}
-        >
-          <SlidersHorizontal className="h-4 w-4" />
+        <Button variant="outline" aria-label={t("party.search.filter")}>
+          <SlidersHorizontal />
           <span className="max-sm:hidden">{t("party.search.filter")}</span>
           {activeCount > 0 && <Badge variant="secondary">{activeCount}</Badge>}
         </Button>
       </DialogTrigger>
-      {/* A phone gets the whole screen, so no page shows around the conditions. */}
-      <DialogContent className="max-h-[90vh] overflow-y-auto max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:border-0">
+      <DialogContent fillsPhone>
         {/* An empty first row, so the conditions start under the close mark. */}
         <DialogHeader>
           <DialogTitle className="sr-only">
@@ -380,6 +384,63 @@ function SearchLayout({
   );
 }
 
+const DEFAULT_PAGE_SIZE = 10;
+
+/**
+ * The page the list shows, opened on the one the address names. A change of
+ * what the list holds starts it from its first page again.
+ */
+function useListPage(link: URLSearchParams, holds: unknown[]) {
+  const [pageSize, setPageSize] = useState(
+    () => Number(link.get("size")) || DEFAULT_PAGE_SIZE,
+  );
+  const listed = [...holds, pageSize];
+  const [shown, setShown] = useState(() => ({
+    page: Number(link.get("page")) || 1,
+    listed,
+  }));
+  const unchanged = shown.listed.every((held, i) => held === listed[i]);
+  return {
+    page: unchanged ? shown.page : 1,
+    setPage: (page: number) => setShown({ page, listed }),
+    pageSize,
+    setPageSize,
+  };
+}
+
+const SEARCH_KEYS = [
+  "score",
+  "in",
+  "ex",
+  "as",
+  "n",
+  "hard",
+  "dup",
+  "yt",
+  "mode",
+  "combo",
+  "page",
+  "size",
+] as const;
+
+/**
+ * Keeps the search in the address, so a copied address opens the same search.
+ * A link the page has not read yet is left as it came. The address drops the
+ * search when the search leaves the screen.
+ */
+function useSearchAddress(
+  search: Record<(typeof SEARCH_KEYS)[number], string | undefined>,
+) {
+  useEffect(() => {
+    if (isOwnLink(window.location.search.slice(1))) writeLink(search);
+  });
+  useEffect(
+    () => () =>
+      writeLink(Object.fromEntries(SEARCH_KEYS.map((key) => [key, undefined]))),
+    [],
+  );
+}
+
 const RaidSearch = ({
   season,
   studentsMap,
@@ -398,9 +459,13 @@ const RaidSearch = ({
   onResultListChange: (list: ResultList) => void;
 }) => {
   const { t } = useTranslations();
-  const [PartyCountRange, setPartyCountRange] = useState([0, 99]);
-  const [Page, setPage] = useState(1);
-  const [PageSize, setPageSize] = useState(10);
+  // The search opens as its address has it.
+  const [link] = useState(() => new URLSearchParams(window.location.search));
+  // Untouched, the range is the raid's own bounds.
+  const [pickedCountRange, setPartyCountRange] = useState(() => {
+    const range = link.get("n");
+    return range ? readCodes(range) : undefined;
+  });
 
   const {
     ScoreRange,
@@ -420,18 +485,22 @@ const RaidSearch = ({
     removeFilters,
   } = useBAStore();
   const searchMode = useSearchModeStore((s) => s.mode);
+  const comboCodes = useSearchModeStore((s) => s.comboCodes);
   const searchModeContext = useSearchModeContext();
 
-  useEffect(() => {
-    setPage(1);
-  }, [
+  const {
+    page: Page,
+    setPage,
+    pageSize: PageSize,
+    setPageSize,
+  } = useListPage(link, [
     ScoreRange,
     Assist,
-    PartyCountRange,
-    PageSize,
+    pickedCountRange,
     AllowDuplicate,
     YoutubeOnly,
     season,
+    resultList,
     searchModeContext,
   ]);
 
@@ -444,19 +513,30 @@ const RaidSearch = ({
     highUsageStudentIds,
     highUsageLunaticStudentIds,
   } = useSearchData(season, rankingPublished);
+  const PartyCountRange = useMemo(
+    () => pickedCountRange ?? [data.minPartys, data.maxPartys],
+    [pickedCountRange, data],
+  );
 
-  // Drop selections the loaded raid cannot satisfy, and start the party count
-  // range at the raid's own bounds.
+  useSearchAddress({
+    score: linkCodes(ScoreRange),
+    in: linkChoices(IncludeList),
+    ex: linkCodes(ExcludeList),
+    as: linkCodes(Assist),
+    n: linkCodes(pickedCountRange),
+    hard: linkFlag(HardExclude),
+    dup: linkFlag(!AllowDuplicate),
+    yt: linkFlag(YoutubeOnly),
+    mode: linkUnless(searchMode, "filter"),
+    combo: linkCodes(comboCodes),
+    page: linkUnless(Page, 1),
+    size: linkUnless(PageSize, DEFAULT_PAGE_SIZE),
+  });
+
+  // Drop selections the loaded raid cannot satisfy.
   useEffect(() => {
     if (isLoading) return;
 
-    if (
-      rankingPublished &&
-      PartyCountRange[0] === 0 &&
-      PartyCountRange[1] === 99
-    ) {
-      setPartyCountRange([data.minPartys, data.maxPartys]);
-    }
     const validIncludeList = IncludeList.filter((item) =>
       isIncludeAvailable(item, filterData.filters),
     );
@@ -474,13 +554,10 @@ const RaidSearch = ({
     }
   }, [
     isLoading,
-    rankingPublished,
-    data,
     filterData,
     IncludeList,
     ExcludeList,
     Assist,
-    PartyCountRange,
     setIncludeList,
     setExcludeList,
     setAssist,
@@ -586,19 +663,23 @@ const RaidSearch = ({
   }, [results, searchModeContext.kind]);
 
   const displayCount = groupedResults?.length ?? results.length;
-
-  const handleScoreJump = useCallback(
-    (targetScore: number) => {
-      const scores = groupedResults
-        ? groupedResults.map((group) => group.representative.party.score)
-        : results.map(({ party }) => party.score);
-      if (scores.length === 0) return;
-      setPage(
-        Math.floor(closestScoreIndex(scores, targetScore) / PageSize) + 1,
-      );
-    },
-    [results, groupedResults, PageSize],
+  const listLength = {
+    party: displayCount,
+    video: videoResults.length,
+  }[rankingPublished ? resultList : "video"];
+  // A narrower search can leave fewer pages than the one being shown.
+  const shownPage = Math.min(
+    Page,
+    Math.max(1, Math.ceil(listLength / PageSize)),
   );
+
+  const handleScoreJump = (targetScore: number) => {
+    const scores = groupedResults
+      ? groupedResults.map((group) => group.representative.party.score)
+      : results.map(({ party }) => party.score);
+    if (scores.length === 0) return;
+    setPage(Math.floor(closestScoreIndex(scores, targetScore) / PageSize) + 1);
+  };
 
   const currentFilters: PartyFilterState = useMemo(
     () => ({
@@ -660,6 +741,10 @@ const RaidSearch = ({
       ranking={data.parties}
       heading={heading}
       emptyMessage={t(videosFailed ? "ui.errorPage.title" : videoEmptyKey)}
+      page={shownPage}
+      pageSize={PageSize}
+      onPageChange={setPage}
+      onPageSizeChange={setPageSize}
     />
   );
   const renderParties = (heading: React.ReactNode) => (
@@ -667,7 +752,7 @@ const RaidSearch = ({
       heading={heading}
       emptyMessage={t("party.filter.noResults")}
       total={displayCount}
-      page={Page}
+      page={shownPage}
       pageSize={PageSize}
       onPageChange={setPage}
       onPageSizeChange={setPageSize}
@@ -676,7 +761,7 @@ const RaidSearch = ({
         results={results}
         groupedResults={groupedResults}
         season={season}
-        page={Page}
+        page={shownPage}
         pageSize={PageSize}
       />
     </ResultColumn>

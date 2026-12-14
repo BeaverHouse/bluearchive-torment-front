@@ -40,10 +40,7 @@ export default function SearchModeSelector() {
       }}
       className="w-full"
     >
-      <TabsList
-        aria-label={t("party.help.mode.title")}
-        className="grid w-full grid-cols-3"
-      >
+      <TabsList aria-label={t("party.help.mode.title")} className="w-full">
         {MODES.map((m) => (
           <TabsTrigger key={m.value} value={m.value}>
             {t(m.tkey)}

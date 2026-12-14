@@ -169,11 +169,12 @@ function SummaryNav({
           ref={(el) => {
             if (el) btnRefs.current.set(id, el);
           }}
-          onClick={() =>
-            document
-              .getElementById(id)
-              ?.scrollIntoView({ behavior: "smooth", block: "start" })
-          }
+          onClick={() => {
+            const section = document.getElementById(id);
+            // A folded section opens as the bar jumps to it.
+            section?.querySelector("details")?.setAttribute("open", "");
+            section?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
           className={`ba-tag cursor-pointer ${
             id === active ? "bg-slab text-mark" : ""
           }`}
@@ -232,16 +233,11 @@ function SearchKeywordCard({ keyword }: { keyword: string }) {
         onFocus={(event) => event.target.select()}
         className="ba-field min-w-[calc(100%-3.5rem)] flex-1 truncate sm:min-w-48"
       />
-      <Button
-        type="button"
-        size="sm"
-        variant="secondary"
-        onClick={handleCopyKeyword}
-      >
+      <Button type="button" variant="secondary" onClick={handleCopyKeyword}>
         {copied ? <Check /> : <Copy />}
         {copied ? t("common.copied") : t("common.copy")}
       </Button>
-      <Button asChild size="sm" variant="secondary">
+      <Button asChild variant="secondary">
         <a href={youtubeSearchUrl} target="_blank" rel="noopener noreferrer">
           <Youtube className="text-destructive" />
           YouTube
@@ -256,7 +252,7 @@ function VideoLinkButton() {
   const { t } = useTranslations();
   const { setPartyTab } = useBAStore();
   return (
-    <Button type="button" size="sm" onClick={() => setPartyTab("search")}>
+    <Button type="button" onClick={() => setPartyTab("search")}>
       {t("party.summary.videoLink")}
     </Button>
   );
@@ -307,9 +303,9 @@ function KeyStudent({
   children: React.ReactNode;
 }) {
   return (
-    <div className="ba-portrait justify-items-start text-left">
+    <div className="ba-portrait">
       <Link href={`/students/${studentId}`}>
-        <CharacterAvatar studentId={studentId} name={name} />
+        <CharacterAvatar studentId={studentId} name={name} size="sm" />
       </Link>
       {name}
       <span data-weight={weight}>{children}</span>
@@ -318,9 +314,14 @@ function KeyStudent({
 }
 
 // The three kinds of key student share one grid, so their portraits stand in
-// the same columns; a column is wide enough for the longest figure.
-const KEY_STUDENTS =
-  "ba-portraits grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]";
+// the same columns.
+function KeyStudents({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="ba-portraits" data-dense>
+      {children}
+    </div>
+  );
+}
 
 function EssentialGrid({
   characters,
@@ -330,7 +331,7 @@ function EssentialGrid({
   studentsMap: StudentsMap;
 }) {
   return (
-    <div className={KEY_STUDENTS}>
+    <KeyStudents>
       {characters.map((char) => (
         <KeyStudent
           key={char.studentId}
@@ -341,7 +342,7 @@ function EssentialGrid({
           {(char.ratio * 100).toFixed(1)}%
         </KeyStudent>
       ))}
-    </div>
+    </KeyStudents>
   );
 }
 
@@ -354,7 +355,7 @@ function HighImpactList({
 }) {
   const { t } = useTranslations();
   return (
-    <div className={KEY_STUDENTS}>
+    <KeyStudents>
       {characters.map((char) => (
         <KeyStudent
           key={char.studentId}
@@ -375,7 +376,7 @@ function HighImpactList({
           )}
         </KeyStudent>
       ))}
-    </div>
+    </KeyStudents>
   );
 }
 
@@ -384,7 +385,7 @@ function AssistsList({ assists }: { assists: CharTableType[] }) {
   const [showAll, setShowAll] = useState(false);
   return (
     <>
-      <div className={KEY_STUDENTS}>
+      <KeyStudents>
         {(showAll ? assists : assists.slice(0, 3)).map((char) => (
           <KeyStudent
             key={char.studentId}
@@ -395,7 +396,7 @@ function AssistsList({ assists }: { assists: CharTableType[] }) {
             {char.percent.toFixed(1)}%
           </KeyStudent>
         ))}
-      </div>
+      </KeyStudents>
       {assists.length > 3 && (
         <button
           type="button"
@@ -676,9 +677,7 @@ function SummaryBody({
     ),
     top_5_party: <TopParties top5Partys={data.top5Partys} />,
     party_composition: (
-      <PartyCompositionChart
-        data={createPartyCountData(data.partyCounts, data.clearCount || 0)}
-      />
+      <PartyCompositionChart data={createPartyCountData(data.partyCounts)} />
     ),
     special_clears: (
       <SpecialClears

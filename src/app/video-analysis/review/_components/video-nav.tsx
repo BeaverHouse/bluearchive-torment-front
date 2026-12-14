@@ -153,7 +153,6 @@ function AllList({
       </ul>
       {hasNext && (
         <Button
-          size="sm"
           variant="outline"
           className="w-full"
           onClick={() => setPage((p) => p + 1)}

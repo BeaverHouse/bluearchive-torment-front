@@ -21,7 +21,7 @@ export function LinkCard({ url }: LinkCardProps) {
       rel="noopener noreferrer"
       className="ba-row ba-tag not-prose max-w-full bg-strip align-middle text-primary hover:bg-muted transition-colors no-underline"
     >
-      <ExternalLink className="h-3.5 w-3.5 flex-shrink-0" />
+      <ExternalLink className="flex-shrink-0" />
       <span className="truncate">{display}</span>
     </a>
   );

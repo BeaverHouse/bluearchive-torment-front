@@ -85,7 +85,7 @@ function SortableSlot({
           {...attributes}
           {...listeners}
         >
-          <GripVertical className="h-3 w-3 text-muted-foreground" />
+          <GripVertical className="text-muted-foreground" />
         </button>
       </div>
 
@@ -140,7 +140,6 @@ function SortableSlot({
           </label>
 
           <Button
-            size="sm"
             variant="outline"
             className="w-full"
             onClick={() => onUpdateParty(partyIndex, charIndex, 0)}
@@ -232,14 +231,13 @@ function SortableParty({
               {...attributes}
               {...listeners}
             >
-              <GripVertical className="h-4 w-4 text-muted-foreground" />
+              <GripVertical className="text-muted-foreground" />
             </button>
             <Badge variant="outline">
               {t("common.partyN").replace("{n}", String(partyIndex + 1))}
             </Badge>
           </div>
           <Button
-            size="sm"
             variant="destructive"
             onClick={() => onRemoveParty(partyIndex)}
             disabled={partyCount <= 1}
@@ -348,7 +346,7 @@ export function PartyEditor({
     <Card>
       <CardHeader className="justify-between">
         <CardTitle>{t("common.partyComposition")}</CardTitle>
-        <Button size="sm" onClick={onAddParty}>
+        <Button onClick={onAddParty}>
           <Plus />
           {t("videoAnalysis.edit.partyAdd")}
         </Button>

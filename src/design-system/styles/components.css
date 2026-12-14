@@ -5,6 +5,12 @@
 :root {
   /* The lean of every slab in the game's menus. */
   --slant: -10deg;
+  /* How far a leaning control's corner stands out from its middle. A key's body is drawn that
+     much inside its box, so its corners touch the box's sides and nothing around it cuts them. */
+  --slant-reach: calc(var(--layout-control-height) * tan(calc(-1 * var(--slant))) / 2);
+  /* The edge of what is filled in, a field or a selector: a line around it and a shade under its
+     top, as if set into the sheet. */
+  --field-edge: inset 0 0 0 1px var(--key-edge), inset 0 2px 0 var(--muted);
   /* The game's own face for the Korean server. Every word of the site is set in it, in its one
      weight; the system faces only stand in until it loads. */
   --font-title: "GyeonggiTitle", -apple-system, "Segoe UI", system-ui, sans-serif;
@@ -69,6 +75,7 @@
   cursor: pointer;
 }
 .ba-key::before {
+  inset-inline: var(--slant-reach);
   background: linear-gradient(var(--key-top), var(--key-bottom));
   box-shadow: inset 0 0 0 1px var(--key-edge), var(--key-shadow);
 }
@@ -106,8 +113,26 @@
   width: var(--layout-control-height);
   padding: 0;
 }
-.ba-key-square::before {
+.ba-key-square::before,
+.ba-key-wide::before,
+.ba-key[role="combobox"]::before {
+  inset-inline: 0;
   transform: none;
+}
+/* A key that shows what was picked is a field: it is read as one, so it lies flat as one, and
+   only a command stands on a shadow and leans. */
+.ba-key-wide::before,
+.ba-key[role="combobox"]::before {
+  background: var(--card);
+  box-shadow: var(--field-edge);
+}
+.ba-key-wide:active,
+.ba-key[role="combobox"]:active {
+  translate: none;
+}
+/* Its words start where a field's do. */
+.ba-key[role="combobox"] {
+  padding-inline: var(--space-md);
 }
 /* A key that fills its row, such as a selector: its value at the start, its arrow at the end.
    It grows with what was picked, and the picks wrap inside it. */
@@ -244,7 +269,8 @@
   cursor: pointer;
 }
 
-/* The keyboard's place is ringed the same way on everything pressable. */
+/* The keyboard's place is ringed the same way on everything pressable, inside its edge, so a
+   list that scrolls never cuts the ring. */
 .ba-key:focus-visible,
 .ba-tab:focus-visible {
   outline: 0;
@@ -256,21 +282,18 @@
 .ba-round:focus-visible,
 .ba-field:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-/* An icon as tall as the line of text beside it. */
-.ba-key svg,
-.ba-tab svg,
-.ba-cell svg,
-.ba-flat svg,
-.ba-round svg,
-.ba-slab svg,
-.ba-notice svg,
-.ba-strip svg {
+/* A mark beside words, anywhere on a page: its box is one line tall and its drawing is as tall
+   as the words' letters, in the middle of that line. So it stands level with the words whether
+   the row is set by its middle or by its top, at any size of type and in any language. */
+.lucide,
+.ba-mark {
   flex: none;
-  width: var(--line-14);
-  height: var(--line-14);
+  width: 1.15em;
+  width: round(1.15em, 1px);
+  height: 1lh;
 }
 
 /* The header: one straight bar with the key that opens the side menu, then what applies to
@@ -463,8 +486,9 @@ h1.ba-heading {
   overflow-x: auto;
   margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg)) 0;
   padding: var(--space-sm) var(--space-lg);
-  background: var(--card);
-  box-shadow: inset 0 -1px 0 var(--border), inset 0 1px 0 var(--border);
+  border-start-end-radius: var(--radius-panel);
+  background: var(--strip);
+  box-shadow: inset 0 0 0 1px var(--border);
   scrollbar-width: none;
 }
 .ba-file > nav > * {
@@ -651,7 +675,7 @@ h1.ba-heading {
 }
 .ba-figures b {
   color: var(--foreground);
-  font: italic var(--type-28) / var(--line-28) var(--font-title);
+  font: var(--type-20) / var(--line-20) var(--font-title);
   font-variant-numeric: tabular-nums;
 }
 /* What the writer remarks on a finding, on a slip of the strip's pale paper. */
@@ -695,29 +719,28 @@ h1.ba-heading {
 .ba-page [data-weight="low"] {
   color: var(--muted-foreground);
 }
-/* How much of a whole something took, as one cell of a map: paler to the page's blue, then its
-   dark slab, and red only where it took nearly all. */
+/* How much of a whole something took, as one cell of a map: one blue, deeper the more it took. */
 .ba-heat {
   border-radius: 2px;
   background: var(--muted);
 }
 .ba-heat[data-heat="1"] {
-  background: color-mix(in srgb, var(--primary) 18%, var(--card));
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
 }
 .ba-heat[data-heat="2"] {
-  background: color-mix(in srgb, var(--primary) 40%, var(--card));
+  background: color-mix(in srgb, var(--primary) 28%, var(--card));
 }
 .ba-heat[data-heat="3"] {
-  background: color-mix(in srgb, var(--primary) 70%, var(--card));
+  background: color-mix(in srgb, var(--primary) 46%, var(--card));
 }
 .ba-heat[data-heat="4"] {
-  background: var(--primary);
+  background: color-mix(in srgb, var(--primary) 64%, var(--card));
 }
 .ba-heat[data-heat="5"] {
-  background: var(--slab);
+  background: color-mix(in srgb, var(--primary) 82%, var(--card));
 }
 .ba-heat[data-heat="6"] {
-  background: var(--destructive);
+  background: var(--primary);
 }
 
 /* Shares of one whole on one bar, such as how many parties a clear took. */
@@ -772,7 +795,7 @@ h1.ba-heading {
   overflow: hidden;
   border-radius: var(--radius-tile);
   background: var(--muted);
-  box-shadow: 0 2px 0 var(--key-edge);
+  box-shadow: var(--key-shadow);
 }
 .ba-frame > * {
   display: block;
@@ -787,7 +810,7 @@ h1.ba-heading {
   border: 0;
   border-radius: var(--radius-control);
   background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--key-edge), inset 0 2px 0 var(--muted);
+  box-shadow: var(--field-edge);
   color: var(--foreground);
   font: inherit;
 }
@@ -858,41 +881,103 @@ h1.ba-heading {
   font: var(--type-12) / var(--line-12) var(--font-title);
   text-align: center;
   text-decoration: none;
+  /* A long name wraps under its portrait and is never cut. */
+  overflow-wrap: anywhere;
 }
 .ba-portrait img {
   width: var(--layout-portrait);
   height: var(--layout-portrait);
   border-radius: var(--radius-tile);
   background: var(--muted);
-  box-shadow: 0 2px 0 var(--key-edge);
+  box-shadow: var(--key-shadow);
   object-fit: cover;
 }
 
+/* Many students in little room, such as a raid's key students: a small portrait with the name
+   and its figure beside it. */
+.ba-portraits[data-dense] {
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-md);
+}
+.ba-portraits[data-dense] > .ba-portrait {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  justify-items: start;
+  column-gap: var(--space-sm);
+  text-align: start;
+}
+.ba-portraits[data-dense] > .ba-portrait > :first-child {
+  grid-row: span 2;
+}
+
 /* A party as the game's raid screen lists one: its standing on one line, then a row of six
-   students for each team. The standing sits on its rows, so each party reads as one thing. */
+   students for each team. Nothing in it is boxed: a ruled line parts the standing from the
+   teams and each team from the next. */
 .ba-party {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-xs);
   min-width: 0;
 }
-/* A party that stands alone on the sky, as a search lists them, takes a card of its own. */
+.ba-party > * + *,
+.ba-roster + .ba-roster {
+  border-top: 1px solid var(--rule);
+}
+/* A party that stands alone on the sky, as a search lists them, is one sheet, and its lines run
+   from edge to edge; so do the lines of a party set on that sheet under its video. */
 .ba-party[data-framed] {
-  padding: var(--space-md);
+  overflow: clip;
   border-radius: var(--radius-panel);
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--border), var(--panel-shadow);
 }
+.ba-party[data-framed] > :not(.ba-party),
+.ba-party[data-framed] > .ba-party > * {
+  padding-inline: var(--space-lg);
+}
+/* The video a party was taken from: its shot beside its title. */
+.ba-party > figure {
+  display: flex;
+  gap: var(--space-md);
+  margin: 0;
+  padding-block: var(--space-md);
+}
+.ba-party > figure > figcaption {
+  display: grid;
+  flex: 1;
+  align-content: space-between;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+/* The standing's line is as tall as a control, with or without one on it. The figure and what
+   follows it stand at the line's end; the figure is the size of a heading, and the word after
+   it stands on its baseline. The face draws its figures a twentieth of their size above the
+   middle of their line, so the figure is set down by that much and its middle is the line's. */
 .ba-party > header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-xs) var(--space-sm);
+  min-height: calc(var(--layout-control-height) + 2 * var(--space-md));
+  padding-block: var(--space-md);
+}
+.ba-party > header > p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+  translate: 0 calc(var(--type-20) / 20);
+}
+/* The face draws Hangul a quarter of its size below the baseline of its figures, and Chinese a
+   twelfth, so the word is raised by that much and stands on the figure's foot. */
+.ba-party > header > p > span:lang(ko) {
+  translate: 0 -0.25em;
+}
+.ba-party > header > p > span:lang(zh) {
+  translate: 0 calc(-1em / 12);
 }
 .ba-party > header b {
   color: var(--primary);
-  font: var(--type-16) / var(--line-16) var(--font-title);
+  font: var(--type-20) / var(--line-20) var(--font-title);
   font-variant-numeric: tabular-nums;
 }
 .ba-roster {
@@ -900,10 +985,7 @@ h1.ba-heading {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   justify-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm);
-  border-radius: var(--radius-tile);
-  background: color-mix(in srgb, var(--muted) 40%, transparent);
-  box-shadow: inset 0 0 0 1px var(--border);
+  padding-block: var(--space-md);
 }
 /* The team a search matched. */
 .ba-roster[data-matched] {
@@ -1013,6 +1095,37 @@ h1.ba-heading {
   background: var(--talk-student);
   color: #fff;
 }
+/* The markdown of an answer, in light ink on the slate: both kinds of list hang their marks at
+   one inset, and a heading takes the accent. */
+.ba-says {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+.ba-says :is(ul, ol) {
+  display: grid;
+  gap: var(--space-xs);
+  padding-left: var(--space-xl);
+}
+.ba-says ul {
+  list-style: square;
+}
+.ba-says ol {
+  list-style: decimal;
+}
+.ba-says :is(h1, h2, h3, h4) {
+  color: var(--accent);
+}
+.ba-says th {
+  color: var(--foreground);
+}
+.ba-says code {
+  border-radius: var(--radius-tile);
+  background: rgb(255 255 255 / 0.15);
+}
+.ba-says hr {
+  border-color: rgb(255 255 255 / 0.25);
+}
 .ba-talk[data-me] {
   display: flex;
   align-items: start;
@@ -1060,22 +1173,29 @@ h1.ba-heading {
 
 /* A line kept in view under the header while its list scrolls: always, or on a wide window only.
    Its band is taller than the line, and takes that from the room around it, so the line stands
-   where it would without the band. */
+   where it would without the band. Pin draws the band only while the line is held. The band
+   hides the list whole: it reaches over the room beside it, so two lines pinned side by side
+   make one band. */
 .ba-pin,
 .ba-pin-wide {
+  top: var(--layout-header-height);
   z-index: 5;
   margin-block: calc(-1 * var(--space-sm));
   padding-block: var(--space-sm);
-  background: color-mix(in srgb, var(--background) 94%, transparent);
+}
+.ba-pin[data-held],
+.ba-pin-wide[data-held] {
+  background: var(--background);
+  box-shadow:
+    calc(-1 * var(--space-md)) 0 var(--background),
+    var(--space-md) 0 var(--background);
 }
 .ba-pin {
   position: sticky;
-  top: var(--layout-header-height);
 }
 @media (min-width: 1024px) {
   .ba-pin-wide {
     position: sticky;
-    top: var(--layout-header-height);
   }
 }
 /* The round key that returns to the top, held at the window's corner. */

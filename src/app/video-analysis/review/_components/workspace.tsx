@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import Swal from "sweetalert2";
 import { Badge } from "@/design-system/components/ui/badge";
 import { Button } from "@/design-system/components/ui/button";
@@ -109,7 +108,9 @@ function Header({
           {t(`videoAnalysis.review.decision.${ws.proposal.decision}`)}
         </Badge>
       )}
-      <RaidPicker raidId={ws.video.raid_id ?? ""} onMove={onMove} />
+      <div className="w-80 shrink-0">
+        <RaidPicker raidId={ws.video.raid_id ?? ""} onMove={onMove} />
+      </div>
       <a
         className="underline-offset-2 hover:underline"
         href={buildVideoUrl(platform, ws.video.video_id)}
@@ -118,12 +119,6 @@ function Header({
       >
         {ws.video.title}
       </a>
-      <Link
-        className="ba-dim underline-offset-2 hover:underline"
-        href={`/video-analysis/${ws.video.video_id}?raid_id=${ws.video.raid_id}`}
-      >
-        {t("videoAnalysis.review.detail")}
-      </Link>
       {dirty && (
         <span className="ba-row ba-fill justify-end">
           <span className="ba-tag bg-mark text-mark-foreground">
@@ -276,7 +271,7 @@ function Editor({
   return (
     <div className="ba-stack">
       <Header ws={ws} verified={verified} dirty={dirty} onMove={actions.move} />
-      <div className="ba-stack lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Evidence
           key={ws.video.video_id}
           frames={frames}
@@ -284,7 +279,7 @@ function Editor({
           title={ws.video.title}
           platform={ws.video.platform ?? platformFromVideoId(ws.video.video_id)}
         />
-        <div className="ba-list">
+        <div className="ba-list min-w-0">
           <div className="ba-row ba-row-wrap">
             <Button variant="outline" onClick={() => setEditing((on) => !on)}>
               {t(

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Megaphone, Sparkles } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Loader2, Megaphone } from "lucide-react";
 import {
   submitWikiFeedback,
   type BuildSlot,
@@ -34,22 +33,24 @@ const ALL_MAX: BuildSlot[] = (["ex", "basic", "enhanced", "sub"] as const).map(
 
 function SlotTable({ slots }: { slots: BuildSlot[] }) {
   return (
-    <div className="grid grid-cols-4 overflow-hidden rounded-sm border border-rule text-center">
-      {slots.map((s) => (
-        <div
-          key={s.key}
-          className={cn(
-            "ba-item ba-box border-r last:border-r-0",
-            s.low ? "bg-mark/25" : "bg-strip",
-          )}
-        >
-          <span className="ba-label">{SLOT_LABEL[s.key]}</span>
-          <span className="font-heading">
-            {s.level === "M" ? "MAX" : s.level}
-          </span>
-        </div>
-      ))}
-    </div>
+    <table className="ba-table">
+      <thead>
+        <tr>
+          {slots.map((s) => (
+            <th key={s.key}>{SLOT_LABEL[s.key]}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          {slots.map((s) => (
+            <td key={s.key} className={s.low ? "bg-mark/25" : undefined}>
+              {s.level === "M" ? "MAX" : s.level}
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
   );
 }
 
@@ -94,9 +95,9 @@ function NoSample({ studentName }: { studentName: string }) {
           className="ba-key shrink-0"
         >
           {state === "sending" ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="animate-spin" />
           ) : (
-            <Megaphone className="h-4 w-4" />
+            <Megaphone />
           )}
           {t("feedback.submit")}
         </button>
@@ -110,12 +111,14 @@ function NoSample({ studentName }: { studentName: string }) {
 
 type Build = NonNullable<StudentBuild>;
 
-/** The slots to show for a build, with the line over them and the reason under them. */
+/** The slots to show for a build, with the line and its tag over them and the reason under them. */
 function buildSummary(build: Build, t: (key: string) => string) {
   if (build.kind === "low-invest") {
     return {
       slots: build.slots,
       headline: t("students.build.recommend"),
+      tag:
+        build.freq && t("students.build.observed").replace("{n}", build.freq),
       reason: build.reason,
     };
   }
@@ -123,13 +126,15 @@ function buildSummary(build: Build, t: (key: string) => string) {
     const key = slotKeyFromText(build.slot);
     return {
       slots: ALL_MAX.map((s) => (s.key === key ? { ...s, low: true } : s)),
-      headline: `${t("students.build.compromise")} — ${build.role}`,
+      headline: t("students.build.compromise"),
+      tag: build.role,
       reason: `${t("students.build.compromiseSlot")}: ${build.slot}`,
     };
   }
   return {
     slots: ALL_MAX,
     headline: t("students.build.full"),
+    tag: undefined,
     reason: t(
       build.group === "healer"
         ? "students.build.fullHealer"
@@ -147,18 +152,15 @@ function WeaponNote({ build, slots }: { build: Build; slots: BuildSlot[] }) {
   );
   if (!effect || !enhancedHeldBack) return null;
   return (
-    <div className="ba-row ba-note items-start">
-      <Sparkles className="h-4 w-4 shrink-0 text-primary" />
-      <div className="ba-item ba-small">
-        <p>{t("students.build.weaponTitle")}</p>
-        <p className="ba-dim">
-          {t(
-            effect === "beneficial"
-              ? "students.build.weaponBeneficial"
-              : "students.build.weaponHarmful",
-          )}
-        </p>
-      </div>
+    <div className="ba-item">
+      <p>{t("students.build.weaponTitle")}</p>
+      <p className="ba-dim ba-small">
+        {t(
+          effect === "beneficial"
+            ? "students.build.weaponBeneficial"
+            : "students.build.weaponHarmful",
+        )}
+      </p>
     </div>
   );
 }
@@ -177,7 +179,7 @@ export function BuildNote({
 
   if (!build) return <NoSample studentName={studentName} />;
 
-  const { slots, headline, reason } = buildSummary(build, t);
+  const { slots, headline, tag, reason } = buildSummary(build, t);
   const hasLow = slots.some((s) => s.low);
 
   return (
@@ -185,11 +187,7 @@ export function BuildNote({
       <div className="ba-group">
         <div className="ba-row ba-label">
           {headline}
-          {build.kind === "low-invest" && build.freq && (
-            <span className="ba-tag">
-              {t("students.build.observed").replace("{n}", build.freq)}
-            </span>
-          )}
+          {tag && <span className="ba-tag">{tag}</span>}
         </div>
         <SlotTable slots={slots} />
         {hasLow && <p className="ba-label">{t("students.build.lowHint")}</p>}

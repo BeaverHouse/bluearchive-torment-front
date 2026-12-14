@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check, ChevronDown, X, Search } from "lucide-react";
+import { ChevronDown, X, Search } from "lucide-react";
 import { Button } from "@/design-system/components/ui/button";
 import {
   Popover,
@@ -116,7 +116,7 @@ export const MultiSelect = React.memo(function MultiSelect({
                         onClick={(e) => removeValue(item, e)}
                         className="cursor-pointer flex-shrink-0"
                       >
-                        <X className="h-3 w-3" />
+                        <X />
                       </div>
                     </span>
                   );
@@ -134,10 +134,10 @@ export const MultiSelect = React.memo(function MultiSelect({
                 onClick={clearAll}
                 className="hover:text-foreground rounded-sm hover:bg-muted cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                <X />
               </div>
             )}
-            <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+            <ChevronDown className="shrink-0 opacity-50" />
           </div>
         </Button>
       </PopoverTrigger>
@@ -148,7 +148,7 @@ export const MultiSelect = React.memo(function MultiSelect({
       >
         {showSearch && (
           <div className="ba-box ba-row">
-            <Search className="h-4 w-4 shrink-0 opacity-50" />
+            <Search className="shrink-0 opacity-50" />
             <input
               className="ba-field"
               placeholder={t("ui.search.placeholder")}
@@ -169,16 +169,13 @@ export const MultiSelect = React.memo(function MultiSelect({
                   className="ba-option"
                   onClick={() => handleSelect(option.value)}
                 >
-                  <div
-                    className={cn(
-                      "w-4 h-4 shrink-0 rounded-sm border border-input flex items-center justify-center",
-                      isOptionSelected && "bg-primary border-primary",
-                    )}
-                  >
-                    {isOptionSelected && (
-                      <Check className="h-3 w-3 text-primary-foreground" />
-                    )}
-                  </div>
+                  <span className="ba-check">
+                    <input
+                      type="checkbox"
+                      checked={isOptionSelected}
+                      onChange={() => {}}
+                    />
+                  </span>
                   <span>{option.label}</span>
                 </div>
               );

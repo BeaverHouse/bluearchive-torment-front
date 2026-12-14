@@ -100,12 +100,12 @@ export function AronaNoteCard({
                   rel="noopener noreferrer"
                   className="ba-key"
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon />
                   {l.label}
                 </a>
               ) : (
                 <Link key={l.href} href={l.href} className="ba-key">
-                  <Icon className="h-4 w-4" />
+                  <Icon />
                   {l.label}
                 </Link>
               );

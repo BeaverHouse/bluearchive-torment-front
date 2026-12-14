@@ -64,7 +64,7 @@ function PoolStudentTileInner({
           className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-background hover:bg-destructive hover:text-destructive-foreground transition-colors"
           aria-label={t("pool.tile.remove").replace("{name}", name)}
         >
-          <X className="w-3 h-3" />
+          <X />
         </button>
       )}
       <Image

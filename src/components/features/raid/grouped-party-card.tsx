@@ -39,6 +39,7 @@ export default function GroupedPartyCard({
         video_id={party.video_id}
         raid_id={party.video_id ? party.raid_id || season : undefined}
         missingCodes={representative.missingCodes}
+        planRaid={season}
       />
     );
   }
@@ -59,13 +60,14 @@ export default function GroupedPartyCard({
         video_id={party.video_id}
         raid_id={party.video_id ? party.raid_id || season : undefined}
         missingCodes={representative.missingCodes}
+        planRaid={season}
       />
 
       <Collapsible className="ba-group">
         <div className="ba-row ba-row-apart ba-box rounded-md bg-muted/40">
           {visible.length > 0 ? (
             <CollapsibleTrigger className="ba-row ba-dim hover:text-foreground transition-colors">
-              <ChevronDown className="h-4 w-4" />
+              <ChevronDown />
               {t("party.party.otherCompositions").replace(
                 "{n}",
                 String(visible.length),
@@ -96,6 +98,7 @@ export default function GroupedPartyCard({
                       : undefined
                   }
                   missingCodes={member.missingCodes}
+                  planRaid={season}
                 />
               ))}
             </div>

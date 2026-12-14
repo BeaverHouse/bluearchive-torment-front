@@ -61,7 +61,7 @@ export default function PoolEditorDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col">
+      <DialogContent width="wide" className="flex flex-col">
         <DialogHeader>
           <DialogTitle className="ba-row">
             {t("pool.title")}

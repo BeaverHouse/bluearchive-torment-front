@@ -257,31 +257,21 @@ export default function PresetPopover(props: PresetPopoverProps) {
           />
           {error && <p className="ba-small text-destructive">{error}</p>}
           <div className="ba-row">
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex-1"
-              onClick={handleCopy}
-            >
-              {copied ? (
-                <Check className="h-4 w-4" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )}
+            <Button variant="outline" className="flex-1" onClick={handleCopy}>
+              {copied ? <Check /> : <Copy />}
               <span>{copied ? t("common.copied") : t("common.copy")}</span>
             </Button>
             <Button
               variant="outline"
-              size="sm"
               className="flex-1"
               onClick={handleDownload}
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>{t("preset.download")}</span>
             </Button>
           </div>
-          <Button size="sm" className="w-full" onClick={handleLoad}>
-            <Upload className="h-4 w-4" />
+          <Button className="w-full" onClick={handleLoad}>
+            <Upload />
             <span>{t("preset.load")}</span>
           </Button>
         </div>

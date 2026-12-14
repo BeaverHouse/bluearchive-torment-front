@@ -54,10 +54,10 @@ export function ApiKeyModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent width="narrow">
         <DialogHeader>
           <DialogTitle className="ba-row">
-            <Key className="h-5 w-5" />
+            <Key />
             {t("apiKey.title")}
           </DialogTitle>
           <DialogDescription>
@@ -82,7 +82,7 @@ export function ApiKeyModal({
           </div>
 
           <div className="ba-row ba-dim">
-            <ExternalLink className="h-4 w-4 flex-shrink-0" />
+            <ExternalLink className="flex-shrink-0" />
             <a
               href="https://aistudio.google.com/app/apikey"
               target="_blank"
@@ -95,7 +95,7 @@ export function ApiKeyModal({
 
           <div className="ba-note ba-group">
             <div className="ba-row">
-              <AlertTriangle className="h-4 w-4" />
+              <AlertTriangle />
               {t("apiKey.notice.title")}
             </div>
             <ul className="ba-item ba-small ba-dim list-inside list-disc">

@@ -132,12 +132,6 @@ function hasItemCard(data: ItemCardData | undefined): boolean {
   return !!data && !!resolveItemCard(data.tool);
 }
 
-// The site has no typography plugin, so the answer's Markdown is styled here,
-// in light ink for the slate bubble. A list's marks stand inside its lines,
-// so an item's first paragraph runs on from its mark.
-const BUBBLE_MARKDOWN =
-  "ba-group [&_ul]:list-inside [&_ul]:list-disc [&_ol]:list-inside [&_ol]:list-decimal [&_li>p:first-child]:inline [&_:is(h1,h2,h3,h4)]:text-mark [&_th]:text-foreground [&_code]:rounded [&_code]:bg-white/15 [&_hr]:border-white/25";
-
 /**
  * One answer from Arona: its text in her bubble, opened by `lead` (the steps
  * taken or the step under way), with the cited cards, the sources and the
@@ -195,7 +189,7 @@ function AronaAnswer({
         className="ba-row inline-flex text-mark underline underline-offset-2 hover:text-white"
       >
         {children}
-        <ExternalLink className="h-3 w-3 flex-shrink-0" />
+        <ExternalLink className="flex-shrink-0" />
       </a>
     ),
     table: ({ children }: { children?: ReactNode }) => (
@@ -306,7 +300,7 @@ function AronaAnswer({
             rel="noopener noreferrer"
             className="ba-row max-w-full text-primary hover:underline"
           >
-            <ExternalLink className="h-3 w-3 flex-shrink-0" />
+            <ExternalLink className="flex-shrink-0" />
             <span className="truncate">{sourceDisplayTitle(src)}</span>
           </a>
           <span className="ba-tag">
@@ -347,11 +341,7 @@ function AronaAnswer({
               className="ba-row ba-small ba-dim justify-self-start transition-colors hover:text-foreground"
               aria-expanded={showUncitedSources}
             >
-              {showUncitedSources ? (
-                <ChevronDown className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronRight className="h-3.5 w-3.5" />
-              )}
+              {showUncitedSources ? <ChevronDown /> : <ChevronRight />}
               <span>{t("arona.sources.more")}</span>
               <span>{uncited.length}</span>
             </button>
@@ -380,7 +370,7 @@ function AronaAnswer({
     <AronaMessage below={below}>
       {lead}
       {processed.trim() && (
-        <div className={BUBBLE_MARKDOWN}>
+        <div className="ba-says">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeRaw]}
@@ -408,11 +398,7 @@ function CollapsedSteps({ titles }: { titles: string[] }) {
         className="ba-row justify-self-start transition-colors hover:text-white"
         aria-expanded={open}
       >
-        {open ? (
-          <ChevronDown className="h-3.5 w-3.5" />
-        ) : (
-          <ChevronRight className="h-3.5 w-3.5" />
-        )}
+        {open ? <ChevronDown /> : <ChevronRight />}
         <span>{t("arona.steps.title")}</span>
         <span>{titles.length}</span>
       </button>
@@ -420,7 +406,7 @@ function CollapsedSteps({ titles }: { titles: string[] }) {
         <div className="ba-item">
           {titles.map((title, i) => (
             <div key={`step-${i}`} className="ba-row items-start">
-              <Check className="h-3.5 w-3.5 shrink-0 text-mark" />
+              <Check className="shrink-0 text-mark" />
               <span>{title}</span>
             </div>
           ))}
@@ -480,7 +466,7 @@ export function ChatMessages({
           lead={
             currentStatus && (
               <div className="ba-row text-white/80">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="animate-spin" />
                 {currentStatus}
               </div>
             )

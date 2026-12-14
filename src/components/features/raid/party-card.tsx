@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { Check, Copy, ListChecks, ListPlus } from "lucide-react";
+import usePlanStore, { type PlannedParty } from "@/store/usePlanStore";
 import { Badge } from "@/design-system/components/ui/badge";
-import { Button } from "@/design-system/components/ui/button";
+import { Button, IconButton } from "@/design-system/components/ui/button";
 import { Youtube } from "@/design-system/components/ui/brand-icons";
 import {
   Accordion,
@@ -11,6 +13,9 @@ import {
   AccordionTrigger,
 } from "@/design-system/components/ui/accordion";
 import SingleParty from "./single-party";
+import { partyClipboard, type CopiedParty } from "./party-html";
+import { VideoModal } from "@/components/features/video/video-modal";
+import { useStudentMaps } from "@/hooks/use-student-maps";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
 
@@ -29,18 +34,27 @@ interface PartyCardProps {
   showModeBadge?: boolean;
   missingCodes?: ReadonlySet<number>;
   embedded?: boolean;
+  /** The raid whose plan the card's party can be picked for. */
+  planRaid?: string;
 }
 
-// The card's rank, or the label in its place, and how many students the pool lacks.
+// The card's rank, or the label in its place.
+function standingText(
+  { rank, rankLabel }: Pick<PartyCardProps, "rank" | "rankLabel">,
+  t: (key: string) => string,
+) {
+  return (
+    rankLabel ?? (rank > 0 ? t("common.rank").replace("{n}", String(rank)) : "")
+  );
+}
+
+// The card's standing and how many students the pool lacks.
 function StandingBadges({
-  rank,
-  rankLabel,
   missingCodes,
+  ...standing
 }: Pick<PartyCardProps, "rank" | "rankLabel" | "missingCodes">) {
   const { t } = useTranslations();
-  const rankText =
-    rankLabel ??
-    (rank > 0 ? t("common.rank").replace("{n}", String(rank)) : "");
+  const rankText = standingText(standing, t);
   return (
     <div className="ba-row">
       {rankText && <Badge variant="outline">{rankText}</Badge>}
@@ -50,6 +64,98 @@ function StandingBadges({
         </Badge>
       )}
     </div>
+  );
+}
+
+// The party's video, played in a modal over the card.
+function VideoCommand({
+  videoId,
+  raidId,
+  score,
+}: {
+  videoId: string;
+  raidId: string;
+  score: number;
+}) {
+  const { t } = useTranslations();
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          trackEvent("video_open", {
+            video_source: "party_card",
+            video_id: videoId,
+            raid_id: raidId,
+            score,
+          });
+          setOpen(true);
+        }}
+      >
+        <Youtube className="text-destructive" />
+        {t("party.party.video")}
+      </Button>
+      <VideoModal
+        videoId={videoId}
+        raidId={raidId}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </>
+  );
+}
+
+// Copies the party: a rich editor pastes it formatted, a plain field pastes its lines.
+function CopyCommand({ party }: { party: CopiedParty }) {
+  const { t } = useTranslations();
+  const { studentsMap } = useStudentMaps();
+  const [copied, setCopied] = React.useState(false);
+  const copy = async () => {
+    const { html, text } = partyClipboard(party, studentsMap, t);
+    if (typeof ClipboardItem === "undefined") {
+      await navigator.clipboard.writeText(text);
+    } else {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" }),
+        }),
+      ]);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <IconButton
+      label={t(copied ? "common.copied" : "party.party.copy")}
+      onClick={copy}
+    >
+      {copied ? <Check /> : <Copy />}
+    </IconButton>
+  );
+}
+
+// Puts the party in the plan as its raid's pick, or takes it out again.
+function PlanCommand(party: PlannedParty) {
+  const { t } = useTranslations();
+  const { pick, drop } = usePlanStore();
+  const picked = usePlanStore((state) =>
+    state.parties.some(
+      (planned) =>
+        planned.raidId === party.raidId &&
+        planned.score === party.score &&
+        String(planned.partyData) === String(party.partyData),
+    ),
+  );
+  return (
+    <IconButton
+      label={t(picked ? "plan.drop" : "plan.pick")}
+      aria-pressed={picked}
+      onClick={() => (picked ? drop(party.raidId) : pick(party))}
+    >
+      {picked ? <ListChecks className="text-primary" /> : <ListPlus />}
+    </IconButton>
   );
 }
 
@@ -66,23 +172,13 @@ const PartyCard: React.FC<PartyCardProps> = ({
   showModeBadge,
   missingCodes,
   embedded = false,
+  planRaid,
 }) => {
   const { t } = useTranslations();
   const matchedSet = React.useMemo(
     () => new Set(matchedSubPartyIndexes ?? []),
     [matchedSubPartyIndexes],
   );
-  const handleVideoClick = React.useCallback(() => {
-    if (video_id && raid_id) {
-      trackEvent("video_open", {
-        video_source: "party_card",
-        video_id,
-        raid_id,
-        score: value,
-      });
-      window.open(`/video-analysis/${video_id}?raid_id=${raid_id}`, "_blank");
-    }
-  }, [video_id, raid_id, value]);
 
   return (
     <div className="ba-party" data-framed={!embedded || undefined}>
@@ -92,16 +188,32 @@ const PartyCard: React.FC<PartyCardProps> = ({
           rankLabel={rankLabel}
           missingCodes={missingCodes}
         />
-        <div className="ba-row">
+        <p>
           <b>{value}</b>
           <span className="ba-dim ba-small">{valueSuffix}</span>
-          {video_id && raid_id && (
-            <Button variant="secondary" size="sm" onClick={handleVideoClick}>
-              <Youtube className="text-destructive" />
-              {t("party.party.video")}
-            </Button>
-          )}
-        </div>
+        </p>
+        {video_id && raid_id && (
+          <VideoCommand videoId={video_id} raidId={raid_id} score={value} />
+        )}
+        {!embedded && (
+          <CopyCommand
+            party={{
+              standing: standingText({ rank, rankLabel }, t),
+              value,
+              valueSuffix,
+              parties,
+              videoId: video_id,
+            }}
+          />
+        )}
+        {planRaid && (
+          <PlanCommand
+            raidId={planRaid}
+            score={value}
+            partyData={parties}
+            videoId={video_id}
+          />
+        )}
       </header>
 
       {parties.slice(0, 4).map((party, partyIdx) => (
