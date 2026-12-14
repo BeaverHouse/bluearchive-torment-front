@@ -7,7 +7,7 @@ import { Pagination } from "@/components/shared/pagination";
 /** The header row the conditions panel and the results share, so their tops line up. */
 export const COLUMN_HEADER = "ba-row ba-row-wrap min-h-9";
 
-const PAGE_SIZES = [10, 20];
+export const PAGE_SIZES = [10, 20];
 
 interface ResultColumnProps {
   /** What picks the list: the party and video switch, or a plain title. */

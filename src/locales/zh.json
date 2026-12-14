@@ -115,6 +115,7 @@
   "calc.raid.cardTitle": "总力战 / 大决战分数计算器",
   "calc.raid.timeBonus": "每秒加分:{n} 分",
   "calc.rank.expected": "该分数的排名",
+  "calc.rank.loadError": "无法加载该赛季的排名。",
   "calc.rank.neededScore": "目标排名的分数",
   "calc.rank.neededTime": "所需通关时间 ({difficulty})",
   "calc.rank.noSeason": "不选择",

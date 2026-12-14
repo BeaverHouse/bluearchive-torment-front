@@ -115,7 +115,7 @@ function clearOfScore(score: number, timeLimit: TimeLimit): Clear | undefined {
 export function RaidScoreCalculator() {
   const { t } = useTranslations();
   const [season, setSeason] = useState("");
-  const { scores, isLoading } = useSeasonScores(season);
+  const { scores, isLoading, isError } = useSeasonScores(season);
   const [items, setItems] = useState<CalculatorItem[]>([
     {
       id: 1,
@@ -390,6 +390,8 @@ export function RaidScoreCalculator() {
             {season &&
               (isLoading ? (
                 <p className="ba-dim ba-small">{t("common.loading")}</p>
+              ) : isError ? (
+                <p className="text-destructive">{t("calc.rank.loadError")}</p>
               ) : (
                 <RaidScoreRank
                   scores={scores}

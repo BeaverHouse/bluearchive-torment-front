@@ -115,6 +115,7 @@ function VideoCard({
       {video.party_data.length > 0 ? (
         <PartyCard
           embedded
+          copyable
           rank={-1}
           rankLabel={standing}
           value={video.score}

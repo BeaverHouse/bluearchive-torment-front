@@ -24,7 +24,7 @@ import {
 import { FilterData, FilterOption, RaidComponentProps } from "@/types/raid";
 import Loading from "../../common/loading";
 import { SearchPanel, countActiveFilters } from "./search-panel";
-import { ResultColumn } from "./result-column";
+import { PAGE_SIZES, ResultColumn } from "./result-column";
 import { PartyFilterState } from "@/types/filter";
 import PoolFilterToggle from "@/components/features/pool/pool-filter-toggle";
 import ComboSelector from "@/components/features/combo/combo-selector";
@@ -384,21 +384,22 @@ function SearchLayout({
   );
 }
 
-const DEFAULT_PAGE_SIZE = 10;
+const DEFAULT_PAGE_SIZE = PAGE_SIZES[0];
 
 /**
  * The page the list shows, opened on the one the address names. A change of
  * what the list holds starts it from its first page again.
  */
 function useListPage(link: URLSearchParams, holds: unknown[]) {
-  const [pageSize, setPageSize] = useState(
-    () => Number(link.get("size")) || DEFAULT_PAGE_SIZE,
-  );
+  const [pageSize, setPageSize] = useState(() => {
+    const size = Number(link.get("size"));
+    return PAGE_SIZES.includes(size) ? size : DEFAULT_PAGE_SIZE;
+  });
   const listed = [...holds, pageSize];
-  const [shown, setShown] = useState(() => ({
-    page: Number(link.get("page")) || 1,
-    listed,
-  }));
+  const [shown, setShown] = useState(() => {
+    const page = Number(link.get("page"));
+    return { page: Number.isInteger(page) && page > 0 ? page : 1, listed };
+  });
   const unchanged = shown.listed.every((held, i) => held === listed[i]);
   return {
     page: unchanged ? shown.page : 1,

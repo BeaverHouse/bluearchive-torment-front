@@ -8,7 +8,7 @@ import type { RaidData } from "@/types/raid";
  * loaded only once a season is chosen, from the cache the party search fills.
  */
 export function useSeasonScores(season: string) {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     ...createCDNQueryOptions<RaidData>("party", season),
     enabled: season !== "",
   });
@@ -17,7 +17,7 @@ export function useSeasonScores(season: string) {
       (data?.parties ?? []).map((party) => party.score).sort((a, b) => b - a),
     [data],
   );
-  return { scores, isLoading };
+  return { scores, isLoading, isError };
 }
 
 /** One more than the number of `scores`, sorted highest first, above `score`. */

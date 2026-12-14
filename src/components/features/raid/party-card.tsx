@@ -34,6 +34,8 @@ interface PartyCardProps {
   showModeBadge?: boolean;
   missingCodes?: ReadonlySet<number>;
   embedded?: boolean;
+  /** Offers the party's copy; a card set inside another shows none unless asked. */
+  copyable?: boolean;
   /** The raid whose plan the card's party can be picked for. */
   planRaid?: string;
 }
@@ -172,6 +174,7 @@ const PartyCard: React.FC<PartyCardProps> = ({
   showModeBadge,
   missingCodes,
   embedded = false,
+  copyable = !embedded,
   planRaid,
 }) => {
   const { t } = useTranslations();
@@ -195,7 +198,7 @@ const PartyCard: React.FC<PartyCardProps> = ({
         {video_id && raid_id && (
           <VideoCommand videoId={video_id} raidId={raid_id} score={value} />
         )}
-        {!embedded && (
+        {copyable && (
           <CopyCommand
             party={{
               standing: standingText({ rank, rankLabel }, t),

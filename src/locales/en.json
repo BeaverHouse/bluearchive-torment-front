@@ -115,6 +115,7 @@
   "calc.raid.cardTitle": "Total Assault / Grand Assault Score Calculator",
   "calc.raid.timeBonus": "Per-second bonus: {n} pts",
   "calc.rank.expected": "Rank of this score",
+  "calc.rank.loadError": "Couldn't load this season's ranking.",
   "calc.rank.neededScore": "Score at target rank",
   "calc.rank.neededTime": "Clear time needed ({difficulty})",
   "calc.rank.noSeason": "None",

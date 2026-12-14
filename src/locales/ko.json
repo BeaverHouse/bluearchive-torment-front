@@ -115,6 +115,7 @@
   "calc.raid.cardTitle": "총력전/대결전 점수 계산기",
   "calc.raid.timeBonus": "1초당 점수: {n}점",
   "calc.rank.expected": "이 점수의 순위",
+  "calc.rank.loadError": "이 시즌의 랭킹을 불러오지 못했어요.",
   "calc.rank.neededScore": "목표 순위의 점수",
   "calc.rank.neededTime": "필요한 클리어 시간 ({difficulty})",
   "calc.rank.noSeason": "선택 안 함",
