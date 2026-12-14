@@ -967,11 +967,8 @@ h1.ba-heading {
   margin-inline-start: auto;
   translate: 0 calc(var(--type-20) / 20);
 }
-/* The face draws Hangul a quarter of its size below the baseline of its figures, and Chinese a
-   twelfth, so the word is raised by that much and stands on the figure's foot. */
-.ba-party > header > p > span:lang(ko) {
-  translate: 0 -0.25em;
-}
+/* The face holds no Chinese, and the face the browser borrows for it draws the word a twelfth of
+   its size below the figure's foot, so the word is raised by that much. */
 .ba-party > header > p > span:lang(zh) {
   translate: 0 calc(-1em / 12);
 }
