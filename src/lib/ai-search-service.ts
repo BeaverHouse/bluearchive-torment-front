@@ -66,6 +66,7 @@ class AISearchService {
       language: language ?? "ko",
       session_id: sessionId,
       fixed_service_ids: ["batorment", "gamewiki"],
+      evidence_only: true,
     };
 
     // 이전 대화가 있으면 포함

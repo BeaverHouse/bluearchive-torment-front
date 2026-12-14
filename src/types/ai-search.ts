@@ -126,6 +126,8 @@ export interface AISearchRequest {
   /** UUID v4 shared by every turn of one chat. */
   session_id: string;
   fixed_service_ids: string[];
+  /** The answer states only what the tools returned, never the model's own knowledge of the game. */
+  evidence_only: boolean;
   messages?: Message[];
   persona_prompt?: string;
   instruction_prompt?: string;
