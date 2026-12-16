@@ -24,7 +24,11 @@ const gradeLabelKeys = [
   "starRating.label.weapon4",
 ];
 
-export function StarRating({ value, onChange, className = "" }: StarRatingProps) {
+export function StarRating({
+  value,
+  onChange,
+  className = "",
+}: StarRatingProps) {
   const { t } = useTranslations();
   // gradeKey를 1-9 인덱스로 변환
   const starIndex = gradeKeyMap.indexOf(value);
@@ -37,7 +41,7 @@ export function StarRating({ value, onChange, className = "" }: StarRatingProps)
   };
 
   return (
-    <div className={`flex items-center gap-0.5 ${className}`}>
+    <div className={`flex items-center ${className}`}>
       {Array.from({ length: 9 }).map((_, index) => {
         const isActive = index < activeStars;
         const isWeaponStar = index >= 5; // 6번째 별(인덱스 5)부터 전무
@@ -47,19 +51,13 @@ export function StarRating({ value, onChange, className = "" }: StarRatingProps)
             key={index}
             type="button"
             onClick={() => handleStarClick(index)}
-            className="p-0 hover:scale-110 transition-transform focus:outline-none"
+            className="hover:scale-110 transition-transform focus:outline-none"
             title={t(gradeLabelKeys[index])}
           >
             <Star
               className={`w-4 h-4 ${
-                isActive
-                  ? isWeaponStar
-                    ? "fill-blue-500 text-blue-500" // 전무: 파란색 채워진 별
-                    : "fill-yellow-500 text-yellow-500" // 성급: 노란색 채워진 별
-                  : isWeaponStar
-                  ? "fill-none text-blue-300" // 전무: 파란색 테두리만
-                  : "fill-none text-yellow-300" // 성급: 노란색 테두리만
-              }`}
+                isWeaponStar ? "text-primary" : "text-(--palette-star)"
+              } ${isActive ? "fill-current" : "fill-none opacity-50"}`}
             />
           </button>
         );

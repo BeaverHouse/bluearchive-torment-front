@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system/components/ui/button";
 import { VideoEmbed } from "@/components/features/video/video-embed";
 import { useTranslations } from "@/lib/i18n";
 import { VideoPlatform } from "@/types/video";
@@ -25,12 +25,11 @@ export function Evidence({
   return (
     <section
       aria-label={t("videoAnalysis.review.frames")}
-      className="space-y-2 lg:sticky lg:top-16 lg:self-start"
+      className="ba-group lg:sticky lg:top-16 lg:self-start"
     >
-      <div className="flex gap-2">
+      <div className="ba-row">
         {frames.length > 0 && (
           <Button
-            size="sm"
             variant={playing ? "outline" : "secondary"}
             onClick={() => setPlaying(false)}
           >
@@ -38,7 +37,6 @@ export function Evidence({
           </Button>
         )}
         <Button
-          size="sm"
           variant={playing ? "secondary" : "outline"}
           onClick={() => setPlaying(true)}
         >
@@ -56,7 +54,7 @@ export function Evidence({
         />
       )}
       {!playing && frames.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="ba-row overflow-x-auto">
           {frames.map((url, index) => (
             <button
               key={url}

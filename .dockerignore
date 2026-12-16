@@ -1,0 +1,17 @@
+# The image is built from the source alone: no local build output, no dependencies and no
+# local environment files, which hold secrets.
+.git
+.github
+.next
+out
+node_modules
+env*.yaml
+.env*
+.agent-*
+netlify
+netlify.toml
+docs
+*.md
+tsconfig.tsbuildinfo
+Dockerfile
+.dockerignore

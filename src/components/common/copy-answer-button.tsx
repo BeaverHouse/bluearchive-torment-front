@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/design-system/components/ui/button";
 import { useTranslations } from "@/lib/i18n";
 
 interface CopyAnswerButtonProps {
@@ -29,7 +29,10 @@ function safeEncodeUrl(raw: string): string {
 function stripInlineTags(raw: string): string {
   return raw
     .replace(/<copy-text>([\s\S]*?)<\/copy-text>/g, "$1")
-    .replace(/\s*<open-link>([\s\S]*?)<\/open-link>\s*/g, (_m, url) => ` ${safeEncodeUrl(url)} `)
+    .replace(
+      /\s*<open-link>([\s\S]*?)<\/open-link>\s*/g,
+      (_m, url) => ` ${safeEncodeUrl(url)} `,
+    )
     .replace(/<item-ref\s+id="[^"]*"\s*\/?>(?:\s*<\/item-ref>)?/g, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+\n/g, "\n")
@@ -56,18 +59,15 @@ export function CopyAnswerButton({
   };
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="h-7 w-7"
+    <IconButton
+      label={copied ? resolvedCopiedLabel : resolvedLabel}
       onClick={handleCopy}
-      title={copied ? resolvedCopiedLabel : resolvedLabel}
     >
       {copied ? (
-        <Check className="w-4 h-4 text-green-500" />
+        <Check className="text-primary" />
       ) : (
-        <Copy className="w-4 h-4 text-muted-foreground" />
+        <Copy className="text-muted-foreground" />
       )}
-    </Button>
+    </IconButton>
   );
 }

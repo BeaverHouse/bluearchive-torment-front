@@ -6,11 +6,10 @@ BA Torment lets you explore Total Assault and Grand Assault data through **parti
 
 ## Party Finder & Summary
 
-Choose a season at the top, then use the three tabs:
+Choose a season at the top, then use the two tabs:
 
 - **Party Finder** finds real clear parties that match your conditions.
 - **Summary** shows the Platinum cutoff, key students, common parties, and special clears at a glance.
-- **Trends** shows how scores and usage patterns changed across seasons.
 
 ![Party Finder page](/data/pages/images/guide-party.png)
 

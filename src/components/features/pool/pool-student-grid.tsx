@@ -79,7 +79,7 @@ export default function PoolStudentGrid({
     return matchesStudentSearchWithAliases(
       String(id),
       searchQuery,
-      studentSearchMap
+      studentSearchMap,
     );
   };
 
@@ -108,48 +108,50 @@ export default function PoolStudentGrid({
   const renderSection = (
     title: string,
     list: StudentEntry[],
-    totalCount: number
+    totalCount: number,
   ) => (
-    <section>
-      <h3 className="text-sm font-semibold mb-2 text-muted-foreground">
+    <section className="ba-section">
+      <h3 className="ba-dim">
         {title} ({isSearching ? `${list.length}/${totalCount}` : totalCount})
       </h3>
       {list.length > 0 ? (
-        <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(110px,1fr))]">
+        <div className="ba-group grid-cols-[repeat(auto-fill,minmax(110px,1fr))]">
           {list.map(renderTile)}
         </div>
       ) : (
-        <div className="text-xs text-muted-foreground">
-          {t("common.noResults")}
-        </div>
+        <div className="ba-small ba-dim">{t("common.noResults")}</div>
       )}
     </section>
   );
 
   if (!isLoaded) {
-    return (
-      <div className="text-center text-muted-foreground py-8">
-        {t("common.loadingStudents")}
-      </div>
-    );
+    return <div className="ba-empty">{t("common.loadingStudents")}</div>;
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="ba-stack">
       {highOverall.length > 0 &&
         renderSection(
           t("pool.grid.section.highOverall"),
           filteredOverall,
-          highOverall.length
+          highOverall.length,
         )}
       {highLunaticOnly.length > 0 &&
         renderSection(
           t("pool.grid.section.highLunatic"),
           filteredLunatic,
-          highLunaticOnly.length
+          highLunaticOnly.length,
         )}
-      {renderSection(t("pool.grid.section.striker"), filteredStrikers, strikers.length)}
-      {renderSection(t("pool.grid.section.special"), filteredSpecials, specials.length)}
+      {renderSection(
+        t("pool.grid.section.striker"),
+        filteredStrikers,
+        strikers.length,
+      )}
+      {renderSection(
+        t("pool.grid.section.special"),
+        filteredSpecials,
+        specials.length,
+      )}
     </div>
   );
 }

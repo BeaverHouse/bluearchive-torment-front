@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/design-system/components/ui/button";
+import { Badge } from "@/design-system/components/ui/badge";
 import useStudentPoolStore from "@/store/useStudentPoolStore";
 import type { MaxMissing, StarMatchPolicy } from "@/types/pool";
 import PoolEditorDialog from "./pool-editor-dialog";
@@ -73,9 +73,9 @@ export default function PoolFilterToggle({
   const { policy, maxMissing } = filter;
 
   return (
-    <div className="mb-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <span className="flex items-center gap-2 text-sm font-medium">
+    <div className="ba-group">
+      <div className="ba-group sm:flex sm:items-center sm:justify-between">
+        <span className="ba-row">
           {t("pool.title")}
           <Badge variant="secondary">
             {t("pool.filter.ownedCount").replace("{n}", String(ownedCount))}
@@ -83,7 +83,6 @@ export default function PoolFilterToggle({
         </span>
         <Button
           type="button"
-          size="sm"
           variant="outline"
           onClick={() => setEditorOpen(true)}
           className="w-full sm:w-auto"
@@ -93,19 +92,16 @@ export default function PoolFilterToggle({
       </div>
 
       {ownedCount === 0 && (
-        <p className="text-xs text-muted-foreground mt-2">
-          {t("pool.filter.empty")}
-        </p>
+        <p className="ba-small ba-dim">{t("pool.filter.empty")}</p>
       )}
 
       {ownedCount > 0 && (
         <>
-          <div className="mt-3 flex flex-wrap justify-center gap-1">
+          <div className="ba-row ba-row-wrap justify-center">
             {POLICY_OPTIONS.map((opt) => (
               <Button
                 key={opt.value}
                 type="button"
-                size="sm"
                 variant={policy === opt.value ? "default" : "outline"}
                 onClick={() => setPolicy(opt.value)}
                 title={t(opt.hintKey)}
@@ -114,15 +110,14 @@ export default function PoolFilterToggle({
               </Button>
             ))}
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
-            <span className="text-xs text-muted-foreground mr-1">
+          <div className="ba-row ba-row-wrap justify-center">
+            <span className="ba-small ba-dim">
               {t("pool.filter.missingAllowed")}
             </span>
             {MAX_MISSING_OPTIONS.map((opt) => (
               <Button
                 key={opt.value}
                 type="button"
-                size="sm"
                 variant={maxMissing === opt.value ? "default" : "outline"}
                 onClick={() => setMaxMissing(opt.value)}
                 title={t(opt.hintKey)}

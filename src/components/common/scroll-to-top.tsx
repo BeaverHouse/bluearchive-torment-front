@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { ArrowUp } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "@/lib/i18n";
 
@@ -32,17 +31,17 @@ export function ScrollToTop() {
   };
 
   return (
-    <Button
-      size="icon"
-      variant="outline"
+    <button
+      type="button"
+      data-float
       className={cn(
-        "fixed bottom-6 right-6 z-50 rounded-full shadow-lg transition-opacity duration-300",
-        isVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+        "ba-round transition-opacity duration-300",
+        isVisible ? "opacity-100" : "opacity-0 pointer-events-none",
       )}
-      onClick={scrollToTop}
       aria-label={t("ui.scrollTop.label")}
+      onClick={scrollToTop}
     >
-      <ArrowUp className="h-4 w-4" />
-    </Button>
+      <ArrowUp />
+    </button>
   );
 }

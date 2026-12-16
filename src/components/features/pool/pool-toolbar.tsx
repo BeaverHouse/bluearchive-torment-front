@@ -3,7 +3,7 @@
 import React from "react";
 import Swal from "sweetalert2";
 import { RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/design-system/components/ui/button";
 import useStudentPoolStore from "@/store/useStudentPoolStore";
 import { useTranslations } from "@/lib/i18n";
 
@@ -20,7 +20,7 @@ export default function PoolToolbar({ ownedCount }: PoolToolbarProps) {
     // Radix Dialog focus trap이 외부 portal을 inert 처리하므로,
     // Swal을 Dialog 내부로 렌더링해서 interactive 유지
     const dialogContent = document.querySelector(
-      '[data-slot="dialog-content"]'
+      '[data-slot="dialog-content"]',
     ) as HTMLElement | null;
     const result = await Swal.fire({
       title: t("pool.clear"),
@@ -36,16 +36,14 @@ export default function PoolToolbar({ ownedCount }: PoolToolbarProps) {
   };
 
   return (
-    <Button
+    <IconButton
       type="button"
-      variant="destructive"
-      size="icon"
-      className="h-8 w-8"
+      label={t("pool.clear")}
+      tone="danger"
       onClick={confirmClear}
       disabled={ownedCount === 0}
-      title={t("pool.clear")}
     >
-      <RotateCcw className="h-4 w-4" />
-    </Button>
+      <RotateCcw />
+    </IconButton>
   );
 }
