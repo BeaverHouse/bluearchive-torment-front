@@ -55,6 +55,9 @@ const DIALOG_WIDTH = {
   wide: "sm:max-w-3xl",
 };
 
+/** The dialog a popup opens from. A dialog lets nothing outside it scroll, so its popups are drawn inside it. */
+const DialogSurface = React.createContext<HTMLElement | null>(null);
+
 /** A dialog never outgrows the window: what does not fit scrolls inside it. */
 function DialogContent({
   className,
@@ -69,6 +72,7 @@ function DialogContent({
   /** A phone gets the whole screen, so no page shows around the dialog. */
   fillsPhone?: boolean;
 }) {
+  const [surface, setSurface] = React.useState<HTMLElement | null>(null);
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -82,8 +86,9 @@ function DialogContent({
           className,
         )}
         {...props}
+        ref={setSurface}
       >
-        {children}
+        <DialogSurface value={surface}>{children}</DialogSurface>
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
@@ -156,6 +161,7 @@ export {
   DialogHeader,
   DialogOverlay,
   DialogPortal,
+  DialogSurface,
   DialogTitle,
   DialogTrigger,
 };

@@ -157,7 +157,6 @@ export default function PresetPopover(props: PresetPopoverProps) {
   const [presetText, setPresetText] = useState("");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [container, setContainer] = useState<HTMLElement | null>(null);
 
   const isFilterMode = mode === "filter";
   const headerText = isFilterMode
@@ -170,12 +169,6 @@ export default function PresetPopover(props: PresetPopoverProps) {
   const handleOpen = (isOpen: boolean) => {
     setOpen(isOpen);
     if (isOpen) {
-      // Radix Dialog 내부에서 사용될 경우, dialog 안으로 portal해서 inert 회피
-      const dialogContent = document.querySelector(
-        '[data-slot="dialog-content"]',
-      ) as HTMLElement | null;
-      setContainer(dialogContent);
-
       const payload = buildExport(
         mode,
         isFilterMode ? props.filter : undefined,
@@ -239,7 +232,7 @@ export default function PresetPopover(props: PresetPopoverProps) {
   return (
     <Popover open={open} onOpenChange={handleOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent className="w-80" align="end" container={container}>
+      <PopoverContent className="w-80" align="end">
         <div className="ba-section">
           <div className="ba-item">
             <p>{headerText}</p>

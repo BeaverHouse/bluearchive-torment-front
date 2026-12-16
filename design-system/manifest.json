@@ -1,7 +1,7 @@
 {
   "system": "batorment",
   "version": "0.2.0",
-  "source": "4855be544b7b50fa2d28b32fc1c51ad01dca6f5c6c832de0b49ac827469b40f8",
+  "source": "84c5db70c85e26a59403df4e837a8680e00c90c942b71c8e9ec211b3482747de",
   "platform": "web",
   "folders": [
     "src/design-system",
@@ -152,9 +152,9 @@
     "src/design-system/components/ui/command.tsx": "41078b5455d573c7970da7db63caa4dcf072a16e9b3f1abfd52af9c885d8fb23",
     "src/design-system/components/ui/custom/hybrid-tooltip.tsx": "88609ccbe7089c9753f60a4ceaecde80666a800942a9b6da2a6f48101fa1f3d0",
     "src/design-system/components/ui/custom/single-select.tsx": "619a05991b2d3e9017dc44d05883fa7f57150c887417f8c5618924a1dad04432",
-    "src/design-system/components/ui/dialog.tsx": "09b2ff17311fdddd78b59699207c59f6c9853f1507eacd0ceb07e2f9715cc7b1",
+    "src/design-system/components/ui/dialog.tsx": "d1b8462bdc0df7595800cf1fa9ce19c856e12c50bd02355aabcfad5f43fe3d8a",
     "src/design-system/components/ui/input.tsx": "e7215e0eaea69e588d6d33242c5de95e21f00de99a5348551961e69062716f82",
-    "src/design-system/components/ui/popover.tsx": "e11bae06114e032ef0b8c89d65c12ae9d239b5b508a5a787cc622f325ebbe347",
+    "src/design-system/components/ui/popover.tsx": "79bd2f4aba8113ce462ed32ba7fe8d62b36bf6d8b8c6b23ee6a7a78bdbec0a1c",
     "src/design-system/components/ui/range-chip.tsx": "f01920b3d99250d0dc186d70428179ea5d3eb2373efc1d8fe1727889c42ca5db",
     "src/design-system/components/ui/score-chip.tsx": "eb6d83d75f405b482e8ba703201dcb8e0b7750341154f70606b822cde8f3a84c",
     "src/design-system/components/ui/select.tsx": "631be0f8627c8ffa2765bf292844d5d2506b4126ca33b20547b66817aeb45b51",
