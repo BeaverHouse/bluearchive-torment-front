@@ -7,6 +7,17 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { cn } from "@/lib/utils";
 import { DialogSurface } from "@/design-system/components/ui/dialog";
 
+// What the reader last reached for the page with: "touch", "pen", "mouse" or "keyboard".
+let lastInput = "";
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "pointerdown",
+    (event) => (lastInput = event.pointerType),
+    true,
+  );
+  window.addEventListener("keydown", () => (lastInput = "keyboard"), true);
+}
+
 function Popover({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
@@ -51,8 +62,7 @@ function PopoverContent({
         }}
         // A phone raises its keyboard for a focused field, so a popup opened by touch leaves focus on its trigger.
         onOpenAutoFocus={(event) => {
-          if (window.matchMedia("(pointer: coarse)").matches)
-            event.preventDefault();
+          if (lastInput === "touch") event.preventDefault();
         }}
         className={cn(
           "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-md border shadow-(--popup-shadow) outline-hidden",
