@@ -20,6 +20,7 @@ import {
   resolveItemSummary,
 } from "@/components/features/ai-search/item-cards/registry";
 import { useTranslations } from "@/lib/i18n";
+import { wikiDocHref } from "@/lib/wiki-link";
 import type { ChatMessage, ItemCardData, SourceData } from "@/types/ai-search";
 import { AronaMessage } from "./ba-style";
 
@@ -186,9 +187,11 @@ function AronaAnswer({
   };
 
   const components = {
+    // The wiki tools name a document by its path, not by an address, so a link
+    // to that path is turned into the document's page here.
     a: ({ href, children }: { href?: string; children?: ReactNode }) => (
       <a
-        href={href}
+        href={(href && wikiDocHref(href)) ?? href}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1 font-medium text-sky-200 underline underline-offset-2 hover:text-white"
