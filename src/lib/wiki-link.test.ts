@@ -1,15 +1,22 @@
 import { expect, test } from "vitest";
-import { wikiDocHref } from "./wiki-link";
+import { linkWikiDocs } from "./wiki-link";
 
-// The wiki tools give a document's path and no address, so without this a link
-// Arona writes to a document would open a page that does not exist.
-test("a document path becomes the document's page", () => {
-  expect(wikiDocHref("raids/binah.md")).toBe("/guide/raids/binah");
+// The answer is not told how to write a document link, so each way it names a
+// document must open that document's page.
+test("a document path opens its page however the answer wrote it", () => {
+  expect(linkWikiDocs("<open-link>guides/beginner.md</open-link>")).toBe(
+    "<open-link>/guide/guides/beginner</open-link>",
+  );
+  expect(linkWikiDocs("[입문](guides/beginner.md)")).toBe(
+    "[입문](/guide/guides/beginner)",
+  );
+  expect(linkWikiDocs("입문 (guides/beginner.md)와 `glossary.md`")).toBe(
+    "입문 ([guides/beginner.md](/guide/guides/beginner))와 [glossary.md](/guide/glossary)",
+  );
 });
 
-// A web source or a page of this site must open as written.
-test("an address, a site path and an anchor are left alone", () => {
-  expect(wikiDocHref("https://example.com/a.md")).toBeNull();
-  expect(wikiDocHref("/party")).toBeNull();
-  expect(wikiDocHref("#top")).toBeNull();
+// A web address that ends in .md and a code block are not document paths.
+test("a web address and a code block are left alone", () => {
+  const text = "https://example.com/a/b.md\n```\nraids/binah.md\n```";
+  expect(linkWikiDocs(text)).toBe(text);
 });

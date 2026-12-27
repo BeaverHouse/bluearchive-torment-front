@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/lib/i18n";
+import { linkWikiDocs } from "@/lib/wiki-link";
 
 interface CopyAnswerButtonProps {
   text: string;
@@ -29,7 +30,10 @@ function safeEncodeUrl(raw: string): string {
 function stripInlineTags(raw: string): string {
   return raw
     .replace(/<copy-text>([\s\S]*?)<\/copy-text>/g, "$1")
-    .replace(/\s*<open-link>([\s\S]*?)<\/open-link>\s*/g, (_m, url) => ` ${safeEncodeUrl(url)} `)
+    .replace(
+      /\s*<open-link>([\s\S]*?)<\/open-link>\s*/g,
+      (_m, url) => ` ${safeEncodeUrl(url)} `,
+    )
     .replace(/<item-ref\s+id="[^"]*"\s*\/?>(?:\s*<\/item-ref>)?/g, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+\n/g, "\n")
@@ -48,7 +52,9 @@ export function CopyAnswerButton({
   const resolvedCopiedLabel = copiedLabel ?? t("common.copied");
 
   const handleCopy = () => {
-    const cleaned = stripInlineTags(text);
+    // A copied answer is read outside this site, so its document links carry
+    // the site's address.
+    const cleaned = stripInlineTags(linkWikiDocs(text, window.location.origin));
     const textWithAttribution = `${cleaned}\n\n${t("arona.copy.attribution")}`;
     navigator.clipboard.writeText(textWithAttribution);
     setCopied(true);
