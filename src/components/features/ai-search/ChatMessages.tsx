@@ -20,6 +20,7 @@ import {
   resolveItemSummary,
 } from "@/components/features/ai-search/item-cards/registry";
 import { useTranslations } from "@/lib/i18n";
+import { linkWikiDocs } from "@/lib/wiki-link";
 import type { ChatMessage, ItemCardData, SourceData } from "@/types/ai-search";
 import { AronaMessage } from "./ba-style";
 
@@ -394,7 +395,7 @@ function AronaAnswer({
             rehypePlugins={[rehypeRaw]}
             components={components}
           >
-            {fixCjkStrongEmphasis(processed)}
+            {fixCjkStrongEmphasis(linkWikiDocs(processed))}
           </ReactMarkdown>
         </div>
       )}
