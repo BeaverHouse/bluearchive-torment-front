@@ -5,6 +5,7 @@ import { getRaidDataUrl } from "@/lib/cdn";
 import { getVideoList } from "@/lib/api";
 import { getCanonicalCode } from "@/constants/student-aliases";
 import type { FilterData, PartyData, RaidData } from "@/types/raid";
+import type { VideoListItem } from "@/types/video";
 
 const CACHE = { staleTime: 1000 * 60 * 5, gcTime: 1000 * 60 * 10 };
 const NO_FILTER: FilterData = { filters: {}, assistFilters: {} };
@@ -14,6 +15,20 @@ async function fetchOptionalJSON<T>(url: string): Promise<T | null> {
   const response = await fetch(url);
   if (!response.ok) return null;
   return response.json() as Promise<T>;
+}
+
+const VIDEO_PAGE_SIZE = 100;
+
+// Every video of the raid, since the search judges each by its own party: the
+// first page tells how many pages follow, and those load together.
+async function fetchRaidVideos(season: string): Promise<VideoListItem[]> {
+  const first = (await getVideoList(season, 1, VIDEO_PAGE_SIZE)).data;
+  const rest = await Promise.all(
+    Array.from({ length: first.pagination.total_pages - 1 }, (_, index) =>
+      getVideoList(season, index + 2, VIDEO_PAGE_SIZE),
+    ),
+  );
+  return [first, ...rest.map((page) => page.data)].flatMap((page) => page.data);
 }
 
 function addCounts(
@@ -90,7 +105,7 @@ export function useSearchData(season: string, rankingPublished: boolean) {
   // Without the video list the search shows the ranking alone.
   const videoQuery = useQuery({
     queryKey: ["getVideoList", season],
-    queryFn: async () => (await getVideoList(season, 1, 1000)).data.data,
+    queryFn: () => fetchRaidVideos(season),
     retry: false,
     ...CACHE,
   });

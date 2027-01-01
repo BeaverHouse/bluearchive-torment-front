@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/design-system/components/ui/button";
 import { useTranslations } from "@/lib/i18n";
 import { linkWikiDocs } from "@/lib/wiki-link";
 
@@ -62,18 +62,15 @@ export function CopyAnswerButton({
   };
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="h-7 w-7"
+    <IconButton
+      label={copied ? resolvedCopiedLabel : resolvedLabel}
       onClick={handleCopy}
-      title={copied ? resolvedCopiedLabel : resolvedLabel}
     >
       {copied ? (
-        <Check className="w-4 h-4 text-green-500" />
+        <Check className="text-primary" />
       ) : (
-        <Copy className="w-4 h-4 text-muted-foreground" />
+        <Copy className="text-muted-foreground" />
       )}
-    </Button>
+    </IconButton>
   );
 }

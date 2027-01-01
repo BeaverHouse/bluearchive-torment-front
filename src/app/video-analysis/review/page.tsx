@@ -30,7 +30,8 @@ function useSelection() {
 }
 
 // The editor: every video can be opened and edited at any time; the unverified ones are listed first,
-// surest verdict first, and confirming one moves on to the next.
+// surest verdict first, and confirming one moves on to the next. An admin tool, so it stands outside
+// the design system's frame and takes the whole window.
 function Desk() {
   const { t } = useTranslations();
   const { selected, select } = useSelection();
@@ -74,11 +75,9 @@ function Desk() {
 
   return (
     <div className="min-w-0 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6">
-      <aside className="mb-6 lg:mb-0">
-        <h1 className="mb-3 text-xl font-bold">
-          {t("videoAnalysis.review.title")}
-        </h1>
-        {error && <p className="mb-2 text-sm text-destructive">{error}</p>}
+      <aside className="ba-stack mb-6 lg:mb-0">
+        <h1 className="ba-heading">{t("videoAnalysis.review.title")}</h1>
+        {error && <p className="text-destructive">{error}</p>}
         {pending ? (
           <VideoNav pending={pending} selected={selected} onSelect={select} />
         ) : (
@@ -104,8 +103,10 @@ function Desk() {
 export default function VideoReviewPage() {
   if (!LOCAL_EDIT_ENABLED) notFound();
   return (
-    <Suspense>
-      <Desk />
-    </Suspense>
+    <main className="flex-1 px-4 py-6">
+      <Suspense>
+        <Desk />
+      </Suspense>
+    </main>
   );
 }

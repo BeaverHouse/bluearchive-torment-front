@@ -60,7 +60,7 @@ export function CharacterImage({
   );
 }
 
-// CharacterAvatar - 원형 wrapper + CharacterImage
+// CharacterAvatar - a portrait tile around CharacterImage
 interface CharacterAvatarProps {
   studentId: number | string;
   name: string;
@@ -79,7 +79,7 @@ export function CharacterAvatar({
   size = "md",
 }: CharacterAvatarProps) {
   return (
-    <div className={`relative ${sizeClasses[size]} flex-shrink-0 rounded-full overflow-hidden`}>
+    <div className={`ba-frame relative ${sizeClasses[size]} flex-shrink-0`}>
       <CharacterImage studentId={studentId} alt={name} fill />
     </div>
   );

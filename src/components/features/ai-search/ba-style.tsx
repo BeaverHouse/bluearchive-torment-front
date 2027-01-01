@@ -18,23 +18,13 @@ export function AronaMessage({
 }) {
   const { t } = useTranslations();
   return (
-    <div className="flex gap-2.5">
-      <Image
-        src="/arona.webp"
-        alt=""
-        width={36}
-        height={36}
-        className="size-9 shrink-0 rounded-full bg-sky-100 object-cover"
-      />
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <span className="text-xs font-semibold text-muted-foreground">
-          {t("arona.name")}
-        </span>
-        <div className="max-w-full rounded-2xl rounded-tl-sm bg-momo-student px-3.5 py-2.5 text-sm leading-relaxed text-white">
-          {children}
-        </div>
-        {below}
-      </div>
+    <div className="ba-talk">
+      <Image src="/arona.webp" alt="" width={40} height={40} />
+      <b className="ba-dim">{t("arona.name")}</b>
+      <div className="ba-bubble ba-group">{children}</div>
+      {below && (
+        <div className="ba-item w-full justify-items-start">{below}</div>
+      )}
     </div>
   );
 }

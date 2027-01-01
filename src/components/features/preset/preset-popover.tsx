@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Textarea } from "@/components/ui/textarea";
+} from "@/design-system/components/ui/popover";
+import { Textarea } from "@/design-system/components/ui/textarea";
 import { Download, Upload, Copy, Check } from "lucide-react";
 import type { PartyFilterState } from "@/types/filter";
 import type { GradeKey, StudentPool } from "@/types/pool";
@@ -48,17 +48,17 @@ function extractFilter(value: unknown): Partial<PartyFilterState> | undefined {
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
+const asObject = (value: unknown) =>
+  value && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : undefined;
+
 function extractPool(value: unknown): StudentPool | undefined {
-  if (!value || typeof value !== "object") return undefined;
-  const obj = value as Record<string, unknown>;
-  const rawStudents =
-    obj.students && typeof obj.students === "object" ? obj.students : obj;
-  if (!rawStudents || typeof rawStudents !== "object") return undefined;
+  const obj = asObject(value);
+  if (!obj) return undefined;
   const students: Record<string, GradeKey> = {};
-  for (const [code, grade] of Object.entries(rawStudents)) {
-    if (!/^\d+$/.test(code)) continue;
-    if (!isGradeKey(grade)) continue;
-    students[code] = grade;
+  for (const [code, grade] of Object.entries(asObject(obj.students) ?? obj)) {
+    if (/^\d+$/.test(code) && isGradeKey(grade)) students[code] = grade;
   }
   return Object.keys(students).length > 0 ? { students } : undefined;
 }
@@ -66,7 +66,7 @@ function extractPool(value: unknown): StudentPool | undefined {
 function buildExport(
   mode: "filter" | "pool",
   filter?: PartyFilterState,
-  pool?: StudentPool
+  pool?: StudentPool,
 ): UnifiedPreset {
   const payload: UnifiedPreset = {
     schemaVersion: SCHEMA_VERSION,
@@ -80,7 +80,10 @@ function buildExport(
 
 /** Error with a translation key + optional placeholder values. */
 class PresetError extends Error {
-  constructor(public key: string, public values?: Record<string, string>) {
+  constructor(
+    public key: string,
+    public values?: Record<string, string>,
+  ) {
     super(key);
   }
 }
@@ -154,10 +157,11 @@ export default function PresetPopover(props: PresetPopoverProps) {
   const [presetText, setPresetText] = useState("");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [container, setContainer] = useState<HTMLElement | null>(null);
 
   const isFilterMode = mode === "filter";
-  const headerText = isFilterMode ? t("preset.filter.header") : t("preset.pool.header");
+  const headerText = isFilterMode
+    ? t("preset.filter.header")
+    : t("preset.pool.header");
   const filename = isFilterMode
     ? `ba-torment-filter-${formatDate()}.json`
     : `ba-torment-pool-${formatDate()}.json`;
@@ -165,16 +169,10 @@ export default function PresetPopover(props: PresetPopoverProps) {
   const handleOpen = (isOpen: boolean) => {
     setOpen(isOpen);
     if (isOpen) {
-      // Radix Dialog 내부에서 사용될 경우, dialog 안으로 portal해서 inert 회피
-      const dialogContent = document.querySelector(
-        '[data-slot="dialog-content"]'
-      ) as HTMLElement | null;
-      setContainer(dialogContent);
-
       const payload = buildExport(
         mode,
         isFilterMode ? props.filter : undefined,
-        !isFilterMode ? props.pool : undefined
+        !isFilterMode ? props.pool : undefined,
       );
       setPresetText(JSON.stringify(payload, null, 2));
       setError(null);
@@ -234,15 +232,15 @@ export default function PresetPopover(props: PresetPopoverProps) {
   return (
     <Popover open={open} onOpenChange={handleOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent className="w-80" align="end" container={container}>
-        <div className="space-y-3">
-          <p className="text-sm font-medium">{headerText}</p>
-          <p className="text-xs text-muted-foreground">
-            {t("preset.description")}
-          </p>
+      <PopoverContent className="w-80" align="end">
+        <div className="ba-section">
+          <div className="ba-item">
+            <p>{headerText}</p>
+            <p className="ba-small ba-dim">{t("preset.description")}</p>
+          </div>
           <Textarea
             rows={8}
-            className="font-mono text-xs"
+            className="font-mono"
             value={presetText}
             onChange={(e) => {
               setPresetText(e.target.value);
@@ -250,33 +248,23 @@ export default function PresetPopover(props: PresetPopoverProps) {
             }}
             placeholder={t("preset.placeholder")}
           />
-          {error && <p className="text-xs text-destructive">{error}</p>}
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex-1 gap-1"
-              onClick={handleCopy}
-            >
-              {copied ? (
-                <Check className="h-4 w-4" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )}
+          {error && <p className="ba-small text-destructive">{error}</p>}
+          <div className="ba-row">
+            <Button variant="outline" className="flex-1" onClick={handleCopy}>
+              {copied ? <Check /> : <Copy />}
               <span>{copied ? t("common.copied") : t("common.copy")}</span>
             </Button>
             <Button
               variant="outline"
-              size="sm"
-              className="flex-1 gap-1"
+              className="flex-1"
               onClick={handleDownload}
             >
-              <Download className="h-4 w-4" />
+              <Download />
               <span>{t("preset.download")}</span>
             </Button>
           </div>
-          <Button size="sm" className="w-full gap-1" onClick={handleLoad}>
-            <Upload className="h-4 w-4" />
+          <Button className="w-full" onClick={handleLoad}>
+            <Upload />
             <span>{t("preset.load")}</span>
           </Button>
         </div>

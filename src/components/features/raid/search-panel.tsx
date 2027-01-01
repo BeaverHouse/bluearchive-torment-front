@@ -2,8 +2,8 @@
 
 import Swal from "sweetalert2";
 import { Download, RotateCcw } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/design-system/components/ui/badge";
+import { IconButton } from "@/design-system/components/ui/button";
 import { PartyFilter } from "./party-filter";
 import SearchModeSelector from "./search-mode-selector";
 import { ScoreJump } from "./score-jump";
@@ -79,17 +79,15 @@ export function SearchPanel({
   };
 
   return (
-    <div className="text-left">
+    <div className="ba-list text-left">
       <div className={COLUMN_HEADER}>
-        <h2 className="shrink-0 text-sm font-semibold">
-          {t("party.search.filter")}
-        </h2>
+        <h2 className="ba-heading shrink-0">{t("party.search.filter")}</h2>
         {activeCount > 0 && (
           <Badge variant="secondary">
             {t("party.filter.appliedCount").replace("{n}", String(activeCount))}
           </Badge>
         )}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ba-row ml-auto">
           <ContextHelp
             label={t("common.contextHelp")}
             title={t("party.help.filter.title")}
@@ -117,25 +115,18 @@ export function SearchPanel({
               filter={filters}
               onLoadFilter={onFilterChange}
             >
-              <Button
-                variant="secondary"
-                size="icon"
-                className="h-8 w-8"
-                title={t("party.preset.title")}
-              >
-                <Download className="h-4 w-4" />
-              </Button>
+              <IconButton label={t("party.preset.title")}>
+                <Download />
+              </IconButton>
             </PresetPopover>
           )}
-          <Button
-            variant="destructive"
-            size="icon"
-            className="h-8 w-8"
+          <IconButton
+            label={t("common.reset")}
+            tone="danger"
             onClick={handleReset}
-            title={t("common.reset")}
           >
-            <RotateCcw className="h-4 w-4" />
-          </Button>
+            <RotateCcw />
+          </IconButton>
         </div>
       </div>
       <SearchModeSelector />
@@ -147,9 +138,7 @@ export function SearchPanel({
         hideIncludeExclude={!usesStudentLists}
         {...filterProps}
       />
-      <div className="mt-4 border-t pt-3">
-        <ScoreJump onJump={onScoreJump} />
-      </div>
+      <ScoreJump onJump={onScoreJump} />
     </div>
   );
 }

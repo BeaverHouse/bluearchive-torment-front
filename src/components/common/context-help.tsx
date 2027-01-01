@@ -1,12 +1,11 @@
 "use client";
 
 import { CircleHelp } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/design-system/components/ui/popover";
 
 interface ContextHelpProps {
   label: string;
@@ -24,25 +23,19 @@ export function ContextHelp({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-7 w-7 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
-          aria-label={label}
-        >
-          <CircleHelp className="h-4 w-4" />
-        </Button>
+        <button type="button" className="ba-flat" aria-label={label}>
+          <CircleHelp />
+        </button>
       </PopoverTrigger>
       <PopoverContent
         align={align}
         collisionPadding={16}
-        className="w-[min(20rem,calc(100vw-2rem))] p-3"
+        className="ba-group w-[min(20rem,calc(100vw-2rem))]"
       >
-        <p className="text-sm font-semibold">{title}</p>
-        <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted-foreground">
+        <p>{title}</p>
+        <ul className="ba-item ba-dim ba-small">
           {items.map((item) => (
-            <li key={item} className="flex gap-2">
+            <li key={item} className="ba-row items-start">
               <span aria-hidden="true">•</span>
               <span>{item}</span>
             </li>

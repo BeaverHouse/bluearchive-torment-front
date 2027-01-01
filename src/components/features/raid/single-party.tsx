@@ -34,14 +34,14 @@ export function SingleParty({
     const strikers = slots.filter(({ student }) => {
       if (student === 0) return false;
       const firstDigit = Math.floor(
-        student / Math.pow(10, Math.floor(Math.log10(student)))
+        student / Math.pow(10, Math.floor(Math.log10(student))),
       );
       return firstDigit === 1;
     });
     const specials = slots.filter(({ student }) => {
       if (student === 0) return false;
       const firstDigit = Math.floor(
-        student / Math.pow(10, Math.floor(Math.log10(student)))
+        student / Math.pow(10, Math.floor(Math.log10(student))),
       );
       return firstDigit === 2;
     });
@@ -54,18 +54,14 @@ export function SingleParty({
     return [...strikers, ...zeros, ...specials];
   }, [party, skillOrders]);
 
-  const containerCls = highlighted
-    ? "grid grid-cols-6 gap-2 p-2 mb-1 rounded border bg-sky-500/10"
-    : "grid grid-cols-6 gap-2 p-2 mb-1 rounded border bg-muted/20";
-
   return (
-    <div className={containerCls}>
+    <div className="ba-roster" data-matched={highlighted || undefined}>
       {finalParty.map(({ student, skillOrder }, idx) => {
         const key = "student" + idx;
-        if (student === 0)
-          return <div key={key} className="w-10 h-10 sm:w-12 sm:h-12"></div>;
+        if (student === 0) return <div key={key} />;
 
-        const studentCode = student < 100000 ? student : Math.floor(student / 1000);
+        const studentCode =
+          student < 100000 ? student : Math.floor(student / 1000);
         const isMissing = missingCodes?.has(studentCode) ?? false;
         return (
           <StudentImage

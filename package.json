@@ -7,9 +7,13 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "design:check": "node design-system/verify.mjs",
+    "predev": "node design-system/verify.mjs",
     "dev": "next dev --turbopack -p 3001",
+    "prebuild": "node design-system/verify.mjs",
     "build": "next build --turbopack",
     "start": "next start",
+    "pretest": "node design-system/verify.mjs",
     "test": "vitest run",
     "lint": "eslint"
   },

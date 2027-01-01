@@ -3,7 +3,12 @@
 import { useMemo } from "react";
 import { CharacterAnalysis } from "@/types/total-analysis";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/design-system/components/ui/card";
 import { categoryMap } from "@/constants/assault";
 import { useTranslations } from "@/lib/i18n";
 
@@ -11,15 +16,15 @@ interface StarDistChartProps {
   characterData: CharacterAnalysis;
 }
 
-// 성급(키) 별 색상
+// Star levels deepen in the game's star yellow, weapon levels in its blue.
 const STAR_COLORS: Record<string, string> = {
-  "30": "#dc2626",
-  "40": "#ea580c",
-  "50": "#ca8a04",
-  "51": "#65a30d",
-  "52": "#16a34a",
-  "53": "#0d9488",
-  "54": "#2563eb",
+  "30": "color-mix(in srgb, var(--accent) 40%, var(--muted))",
+  "40": "color-mix(in srgb, var(--accent) 70%, var(--muted))",
+  "50": "var(--accent)",
+  "51": "color-mix(in srgb, var(--primary) 40%, var(--muted))",
+  "52": "color-mix(in srgb, var(--primary) 60%, var(--muted))",
+  "53": "color-mix(in srgb, var(--primary) 80%, var(--muted))",
+  "54": "var(--primary)",
 };
 
 // 성급 키 순서
@@ -78,34 +83,30 @@ export function StarDistChart({ characterData }: StarDistChartProps) {
 
   if (chartData.length === 0) {
     return (
-      <Card className="md:flex-1 flex flex-col w-full max-w-full overflow-hidden rounded-2xl shadow-sm h-full">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">{t("totalAnalysis.starDist.title")}</CardTitle>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("totalAnalysis.starDist.title")}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-center h-[200px] text-muted-foreground">
-            {t("totalAnalysis.starDist.empty")}
-          </div>
+        <CardContent className="ba-dim grid h-[200px] place-items-center">
+          {t("totalAnalysis.starDist.empty")}
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card className="md:flex-1 flex flex-col max-w-full overflow-hidden rounded-2xl shadow-sm h-full">
-      <CardHeader className="pb-1 px-3">
-        <CardTitle className="text-sm flex items-center justify-between">
-          <span>{t("totalAnalysis.starDist.title")}</span>
-          <span className="text-xs font-normal text-muted-foreground">
-            {t("totalAnalysis.starDist.basis").replace("{n}", latestRaidName)}
-          </span>
-        </CardTitle>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("totalAnalysis.starDist.title")}</CardTitle>
+        <span className="ba-dim ba-small ml-auto">
+          {t("totalAnalysis.starDist.basis").replace("{n}", latestRaidName)}
+        </span>
       </CardHeader>
-      <CardContent className="px-3 py-0 flex-1 flex items-center justify-center">
+      <CardContent className="flex flex-1 items-center justify-center">
         {/* PC: 가로 배치, 모바일: 세로 배치 */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="ba-section sm:flex sm:items-center">
           {/* Pie Chart - 모바일에서 크기 축소 */}
-          <div className="h-[140px] w-[140px] sm:h-[180px] sm:w-[180px] flex-shrink-0 mx-auto sm:mx-0">
+          <div className="h-[140px] w-[140px] sm:h-[180px] sm:w-[180px] flex-shrink-0 justify-self-center">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -122,7 +123,7 @@ export function StarDistChart({ characterData }: StarDistChartProps) {
                   {chartData.map((entry) => (
                     <Cell
                       key={entry.name}
-                      fill={STAR_COLORS[entry.key] || "#888"}
+                      style={{ fill: STAR_COLORS[entry.key] }}
                       stroke="transparent"
                     />
                   ))}
@@ -133,12 +134,15 @@ export function StarDistChart({ characterData }: StarDistChartProps) {
                       return null;
                     const data = payload[0].payload;
                     return (
-                      <div className="bg-popover border border-border rounded-lg shadow-lg p-2 text-sm">
-                        <p className="font-semibold text-popover-foreground">
-                          {data.name}
-                        </p>
-                        <p className="text-popover-foreground">
-                          {data.value}% ({t("totalAnalysis.starDist.persons").replace("{n}", data.count.toLocaleString())})
+                      <div className="ba-box rounded-sm bg-popover shadow-(--popup-shadow)">
+                        <p>{data.name}</p>
+                        <p>
+                          {data.value}% (
+                          {t("totalAnalysis.starDist.persons").replace(
+                            "{n}",
+                            data.count.toLocaleString(),
+                          )}
+                          )
                         </p>
                       </div>
                     );
@@ -149,17 +153,15 @@ export function StarDistChart({ characterData }: StarDistChartProps) {
           </div>
 
           {/* Legend - 색깔과 퍼센트 붙임 */}
-          <div className="flex flex-wrap sm:flex-col gap-x-4 gap-y-1.5 justify-center sm:justify-start">
+          <div className="ba-row ba-row-wrap justify-center sm:flex-col sm:items-start sm:justify-start">
             {chartData.map((entry) => (
-              <div key={entry.name} className="flex items-center gap-1.5">
+              <div key={entry.name} className="ba-item flex items-center">
                 <div
-                  className="w-3 h-3 rounded-full flex-shrink-0"
-                  style={{
-                    backgroundColor: STAR_COLORS[entry.key] || "#888",
-                  }}
+                  className="w-3 h-3 rounded-sm flex-shrink-0"
+                  style={{ backgroundColor: STAR_COLORS[entry.key] }}
                 />
-                <span className="text-xs">{entry.name}</span>
-                <span className="text-xs font-medium">{entry.value}%</span>
+                <span className="ba-label">{entry.name}</span>
+                <span className="ba-small">{entry.value}%</span>
               </div>
             ))}
           </div>

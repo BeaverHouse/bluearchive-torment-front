@@ -40,16 +40,11 @@ batorment-front/
 │   │   │       └── page.tsx        # 점수 계산기
 │   │   │
 │   │   └── video-analysis/
-│   │       ├── page.tsx            # 영상 분석 목록
 │   │       ├── _components/        # Private: 이 경로에서만 사용
-│   │       │   ├── video-list.tsx
-│   │       │   └── video-detail.tsx
-│   │       └── [id]/
-│   │           ├── page.tsx        # 영상 상세
-│   │           ├── _components/    # Private: [id]에서만 사용
-│   │           │   └── editable-analysis-result.tsx
-│   │           └── edit/
-│   │               └── page.tsx    # 영상 편집
+│   │       │   └── party-editor/
+│   │       └── review/
+│   │           ├── page.tsx        # 영상 검수
+│   │           └── _components/    # Private: review에서만 사용
 │   │
 │   ├── components/                 # 전역 공유 컴포넌트
 │   │   ├── ui/                     # shadcn/ui 기본 컴포넌트
@@ -141,8 +136,8 @@ batorment-front/
 
 **예시**:
 ```
-app/video-analysis/page.tsx        → /video-analysis
-app/video-analysis/[id]/page.tsx   → /video-analysis/123
+app/students/page.tsx              → /students
+app/students/[id]/page.tsx         → /students/123
 app/video-analysis/_components/    → 라우팅 X, video-analysis에서만 사용
 ```
 

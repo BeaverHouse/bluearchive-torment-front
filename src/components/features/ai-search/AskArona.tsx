@@ -4,13 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { trackEvent } from "@/utils/analytics";
 import { useTranslations } from "@/lib/i18n";
-import { AronaMessage } from "./ba-style";
 import { ChatInput } from "./ChatInput";
 import { PyroxeneBadge } from "./PyroxeneBadge";
 
 /**
- * The home page's start of a chat with Arona, in the same bubbles and input
- * row as the chat itself, which continues in Arona's Archive.
+ * The home page's start of a chat with Arona, in the same input row as the
+ * chat itself, which continues in Arona's Archive.
  */
 export function AskArona() {
   const { t } = useTranslations();
@@ -26,9 +25,8 @@ export function AskArona() {
   };
 
   return (
-    <section className="relative mb-8 space-y-3">
-      <PyroxeneBadge className="absolute top-0 right-0" />
-      <AronaMessage>{t("arona.empty.greeting")}</AronaMessage>
+    <section className="ba-group">
+      <PyroxeneBadge className="justify-self-end" />
       <ChatInput
         input={question}
         onInputChange={setQuestion}

@@ -53,7 +53,7 @@ export function getRaidName(raid: RaidInfo, locale: Locale): string {
 export type RaidStatus = "upcoming" | "ongoing" | "ended";
 
 // Every Total Assault and Grand Assault season runs for exactly one week.
-const RAID_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+export const RAID_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Where the season stands at `now`; null when the payload has no start date. */
 export function getRaidStatus(raid: RaidInfo, now: number): RaidStatus | null {

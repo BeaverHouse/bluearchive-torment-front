@@ -37,7 +37,3 @@ export const translations: Record<string, string> = {
   "드럼통 게": "ドラム缶ガニ",
   "악몽 열차": "悪夢急行",
 };
-
-export const basePartyCounts: number[] = [
-  100, 200, 500, 1000, 2000, 5000, 10000, 20000,
-];

@@ -10,6 +10,8 @@ export interface RaidInfo {
   party_updated: boolean;
   /** ISO timestamp of the season start. Absent on payloads data-process wrote before it added the field. */
   start_date?: string;
+  /** ISO timestamp of the season's start on the Korean and global servers; absent until announced. */
+  ko_start_date?: string;
 }
 
 export interface PartyData {
@@ -47,7 +49,10 @@ export interface FilterOption {
 export interface RaidComponentProps {
   season: string;
   studentsMap: Record<string, string>;
-  studentSearchMap?: Record<string, { nameJa: string; nameKo: string; searchKeywords: string[] | null }>;
+  studentSearchMap?: Record<
+    string,
+    { nameJa: string; nameKo: string; searchKeywords: string[] | null }
+  >;
   level: string;
   seasonDescription?: string;
   seasonNameKo?: string;
